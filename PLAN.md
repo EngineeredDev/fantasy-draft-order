@@ -71,7 +71,10 @@ we rethink before investing further.
   - [ ] Elimination Ceremony takeover (pause sim, obituary card, pick lock, countdown)
   - [ ] Big Board overlay (tracker rail + minimap shipped early in Phase 1)
   - [ ] World events system + basic scheduler (supply drop, horde breach, blackout…)
-  - [ ] Camera polish: killcam slow-mo, zoom punches on ceremonies
+  - [ ] Camera polish: killcam slow-mo, zoom punches on ceremonies; use the full-town
+        wide shot (zoom 0.34, whole map in frame) as an **establishing shot** the
+        director cuts to between ceremonies / during quiet stretches — 14 dots
+        scattering between buildings with the horde filtering in reads like a war map
 - [ ] **Phase 3 — The commentary booth**
   - [ ] Node sidecar; sim → sidecar event stream
   - [ ] Claude prompt w/ league lore file; Brick & Howie personas
