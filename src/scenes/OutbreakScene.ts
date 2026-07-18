@@ -14,6 +14,7 @@ import {
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { WorldEvents } from '../broadcast/WorldEvents';
+import { Booth, type HypeTape } from '../broadcast/Booth';
 
 const VIEW_W = 960, VIEW_H = 540;
 const WALL = 16;                       // map border thickness
@@ -49,6 +50,8 @@ export class OutbreakScene extends Phaser.Scene {
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
   worldEvents!: WorldEvents;
+  booth!: Booth;
+  pregameWait = false;   // ?pregame: freeze the sim until the hype tapes arrive
 
   simNow = 0;
   realNow = 0;
@@ -147,6 +150,8 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
     document.getElementById('blackout')!.classList.remove('on');
+    this.pregameWait = new URLSearchParams(location.search).has('pregame');
+    this.booth = new Booth(this);
     this.ceremony = new Ceremony(this);
     this.bigBoard = new BigBoard();
     this.bigBoard.build(MANAGERS.length);
@@ -165,15 +170,18 @@ export class OutbreakScene extends Phaser.Scene {
       const el = document.getElementById('bigboard')!;
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
+    kb.on('keydown-M', () => this.booth.toggleMute());
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
     kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));
     kb.on('keydown-PLUS', () => this.zoomBy(1.25));
     this.input.on('wheel',
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
-    this.events.once('shutdown', () => { b2DestroyWorld(this.worldId); });
+    this.events.once('shutdown', () => { b2DestroyWorld(this.worldId); this.booth.destroy(); });
 
     this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
+    this.booth.ev('start', 'The outbreak begins: 14 managers scattered across town. Last one standing takes pick 1.');
+    if (this.pregameWait) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
   }
 
   // ---------- world construction ----------
@@ -269,8 +277,11 @@ export class OutbreakScene extends Phaser.Scene {
     this.realNow += realDt * 1000;
     this.ceremony.update(realDt);
 
+    // pregame: hold the sim dark until the hype tapes arrive (or give up at 90s)
+    if (this.pregameWait && this.realNow > 90000) this.pregameWait = false;
+
     // ceremonies own time: slow-mo during the killcam, frozen under the card
-    const dt = realDt * this.speedMult * this.ceremony.simScale();
+    const dt = realDt * this.speedMult * this.ceremony.simScale() * (this.pregameWait ? 0 : 1);
     if (dt > 0) {
       this.simNow += dt * 1000;
 
@@ -284,6 +295,7 @@ export class OutbreakScene extends Phaser.Scene {
         }
         if (this.simNow - this.lastScentMsg > 30000) {
           this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
+          this.booth.ev('scent', 'Too quiet for too long — the horde catches a scent and converges on the survivors.');
           this.lastScentMsg = this.simNow;
         }
       }
@@ -367,6 +379,7 @@ export class OutbreakScene extends Phaser.Scene {
     const z = new Zombie(this, a.x, a.y, { index: a.index, name: a.name });
     this.zombies.push(z);
     this.feed(`🧟 <b>☠ ${a.name}</b> RISES — the horde grows`, 'event');
+    this.booth.ev('rise', `☠ ${a.name} rises from the dead and joins the horde, hunting former league mates.`);
     const near = this.nearestSurvivorTo(a.x, a.y, 400);
     if (near) near.heat += 5;
     this.updateAliveCounter();
@@ -486,6 +499,35 @@ export class OutbreakScene extends Phaser.Scene {
     this.establishActive = true;
     this.establishUntil = this.realNow + ms;
     this.nextEstablishAt = this.realNow + 40000;
+  }
+
+  // ---------- commentary booth hooks ----------
+
+  // hype tapes arrived: run them as ceremony cards (sim frozen under each),
+  // then the outbreak proper begins when the queue drains
+  startPregame(tapes: HypeTape[]) {
+    if (!this.pregameWait) return;
+    this.pregameWait = false;
+    tapes.forEach((tape, i) => {
+      const idx = MANAGERS.findIndex(m => m.name === tape.name);
+      const def = idx >= 0 ? MANAGERS[idx] : null;
+      this.ceremony.enqueueEvent({
+        icon: '🎙', title: tape.name,
+        subtitle: def ? `AGG ${def.agg} · LCK ${def.lck} · CWD ${def.cwd}` : 'TALE OF THE TAPE',
+        flavor: [tape.lines[tape.lines.length - 1]?.t ?? 'No comment.'],
+        header: `THE TALE OF THE TAPE — ${i + 1} OF ${tapes.length}`,
+        cls: 'hype',
+        portraitIndex: idx >= 0 ? idx : undefined,
+        titleColor: def ? '#' + def.c1.toString(16).padStart(6, '0') : undefined,
+        tag: `hype-${i}`,
+        holdMs: 30000,
+      });
+    });
+  }
+
+  // booth went away mid-pregame — don't leave the show frozen on a black screen
+  boothOffline() {
+    this.pregameWait = false;
   }
 
   // called by the Ceremony when a card closes; queueEmpty=false means another
@@ -656,15 +698,19 @@ export class OutbreakScene extends Phaser.Scene {
   onKnockdown(who: Agent, by: Foe) {
     if (by.kind === 'survivor') {
       this.feed(`<b>${by.name}</b> ${pick(DOWN_VERBS)} <b>${who.name}</b> — down, crawling`);
+      this.booth.ev('knockdown', `PVP! ${by.name} knocked down ${who.name} — ${who.name} is crawling, may recover, be finished off, or bleed out.`);
     } else if (by.named) {
       this.feed(`<b>☠ ${by.named.name}</b> dragged down <b>${who.name}</b>`, 'kill');
+      this.booth.ev('knockdown', `Zombie ☠ ${by.named.name} dragged down former league mate ${who.name} — revenge is close.`);
     } else {
       this.feed(`<b>${who.name}</b> is down — the horde closes in`, 'kill');
+      this.booth.ev('knockdown', `${who.name} is down and crawling — the horde is closing in.`);
     }
   }
 
   onRecover(who: Agent) {
     this.feed(`<b>${who.name}</b> is back on their feet!`, 'good');
+    this.booth.ev('recover', `${who.name} fought back to their feet — still in it.`);
   }
 
   onLoot(who: Agent, L: LootItem) {
@@ -672,6 +718,7 @@ export class OutbreakScene extends Phaser.Scene {
     if (L.type === 'snack') return;
     const item = L.type === 'medkit' ? 'a med kit' : L.type === 'bat' ? 'a bat' : 'the machete';
     this.feed(`<b>${who.name}</b> grabbed ${item} at ${L.at}`, L.type === 'machete' ? 'good' : '');
+    if (L.type === 'machete') this.booth.ev('loot', `${who.name} grabbed THE MACHETE at ${L.at} — the best weapon in town.`);
   }
 
   onMedkit(who: Agent) {
@@ -683,8 +730,10 @@ export class OutbreakScene extends Phaser.Scene {
     by.heat += z.named ? 5 : 1;
     if (z.named) {
       this.feed(`<b>${by.name}</b> put <b>☠ ${z.named.name}</b> down for good`, 'kill');
+      this.booth.ev('zkill', `${by.name} put zombie ☠ ${z.named.name} down for good — a former league mate, twice dead.`);
     } else if (by.zKills === 1 || by.zKills % 4 === 0) {
       this.feed(`<b>${by.name}</b> has put down ${by.zKills} walker${by.zKills > 1 ? 's' : ''}`);
+      this.booth.ev('zkill', `${by.name} is up to ${by.zKills} walker kills.`);
     }
   }
 
@@ -703,6 +752,10 @@ export class OutbreakScene extends Phaser.Scene {
       case 'bleed': this.feed(`<b>${who.name}</b> bled out`, 'kill'); break;
     }
     this.updateAliveCounter();
+    const byText = cause === 'revenge' ? ` by zombie ☠ ${(by as Zombie).named!.name}`
+      : cause === 'finished' ? ` by ${(by as Agent).name}` : '';
+    this.booth.ev('death',
+      `${who.name} was ELIMINATED (№${this.elimOrder.length} of 14, cause: ${cause}${byText}) — pick №${15 - this.elimOrder.length} locked.`);
     this.ceremony.enqueue(who, cause, by);
 
     // camera: hold on the corpse long enough to catch the rise
@@ -716,6 +769,7 @@ export class OutbreakScene extends Phaser.Scene {
     if (!this.sirenOn && alive.length <= 3 && alive.length > 1) {
       this.sirenOn = true;
       this.feed('🚨 FINAL SIREN — THE WHOLE HORDE CONVERGES', 'event');
+      this.booth.ev('siren', `FINAL SIREN — only ${alive.length} managers left (${alive.map(a => a.name).join(', ')}) and the ENTIRE horde is converging on them.`);
     }
     if (alive.length <= 1 && !this.ended) {
       // freeze the hunt now; the winner banner waits for the last ceremony
@@ -762,6 +816,9 @@ export class OutbreakScene extends Phaser.Scene {
     this.feed(allDead
       ? `🏆 nobody made it out — <b>${winner.name}</b> outlasted them all, takes PICK №1`
       : `🚁 EXTRACTION — <b>${winner.name}</b> SURVIVES THE NIGHT, takes PICK №1`, 'good');
+    this.booth.ev('winner', allDead
+      ? `IT'S OVER — nobody survived, but ${winner.name} fell LAST and takes pick №1. Send them off like a champion.`
+      : `IT'S OVER — ${winner.name} SURVIVES THE NIGHT and takes pick №1. Send them off like a champion.`);
     console.log(`RUN COMPLETE in ${(this.simNow / 1000).toFixed(0)}s sim time`);
   }
 }

@@ -46,6 +46,7 @@ export class WorldEvents {
       s.blackoutOn = false;
       document.getElementById('blackout')!.classList.remove('on');
       s.feed('💡 the grid sputters back to life', 'event');
+      s.booth.ev('worldevent-end', 'The blackout ends — the grid sputters back to life.');
     }
     if (s.ended || now < this.nextAt) return;
     if (s.ceremony.active) { this.nextAt = now + 5000; return; }
@@ -76,10 +77,13 @@ export class WorldEvents {
     const near = POIS.reduce((b, p) =>
       Math.hypot(p.x - x, p.y - y) < Math.hypot(b.x - x, b.y - y) ? p : b);
     s.feed(`📦 SUPPLY DROP INBOUND — flare spotted near the ${near.name}`, 'event');
+    const tag = `evt-supply-${now | 0}`;
+    s.booth.ev('worldevent',
+      `SUPPLY DROP: a crate of med kits and weapons is dropping near the ${near.name} — its crash will ring the dinner bell for survivors AND the horde.`, tag);
     s.ceremony.enqueueEvent({
       icon: '📦', title: 'SUPPLY DROP',
       subtitle: `FLARE SPOTTED NEAR THE ${near.name}`,
-      flavor: FLAVOR.supply,
+      flavor: FLAVOR.supply, tag,
     });
     const flare = s.add.circle(x, y, 7, 0xe8b23c).setDepth(30);
     s.tweens.add({ targets: flare, alpha: 0.25, scale: 2.2, duration: 320, yoyo: true, repeat: 12 });
@@ -135,10 +139,13 @@ export class WorldEvents {
     }
     s.updateAliveCounter();
     s.feed(`🧟 HORDE BREACH — they're pouring in from the ${side.name}`, 'event');
+    const tag = `evt-breach-${_now | 0}`;
+    s.booth.ev('worldevent',
+      `HORDE BREACH: the ${side.name} fence gave way — ${n} fresh walkers pouring in, half already locked onto the nearest survivors.`, tag);
     s.ceremony.enqueueEvent({
       icon: '🧟', title: 'HORDE BREACH',
       subtitle: `THE ${side.name} FENCE GAVE WAY — ${n} MORE INSIDE`,
-      flavor: FLAVOR.breach,
+      flavor: FLAVOR.breach, tag,
     });
     const closest = s.nearestSurvivorTo(side.x, side.y, 1e5);
     if (closest) closest.heat += 4;
@@ -152,10 +159,13 @@ export class WorldEvents {
     this.blackoutUntil = now + 20000;
     document.getElementById('blackout')!.classList.add('on');
     s.feed('🌑 BLACKOUT — the grid is down, and they hunt in the dark', 'event');
+    const tag = `evt-blackout-${now | 0}`;
+    s.booth.ev('worldevent',
+      'BLACKOUT: the grid is down for 20 seconds — the town goes dark and the walkers see farther than the living.', tag);
     s.ceremony.enqueueEvent({
       icon: '🌑', title: 'BLACKOUT',
       subtitle: 'THE GRID IS DOWN — THEY SEE FARTHER THAN YOU',
-      flavor: FLAVOR.blackout,
+      flavor: FLAVOR.blackout, tag,
     });
   }
 }

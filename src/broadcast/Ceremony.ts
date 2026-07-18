@@ -47,15 +47,23 @@ interface Obit {
   elimNo: number;
   pickNo: number;
   simSec: number;
+  tag: string;
 }
 
-// world-event announcement: same takeover treatment, amber instead of blood
+// world-event announcement: same takeover treatment, amber instead of blood.
+// Also reused for pregame hype tapes (cls: 'hype', portraitIndex set).
 export interface EventCard {
   kind: 'event';
   icon: string;
   title: string;
   subtitle: string;
   flavor: string[];
+  header?: string;        // default 'WORLD EVENT'
+  cls?: string;           // card class variant, default 'evt'
+  portraitIndex?: number; // manager portrait instead of the emoji icon
+  titleColor?: string;    // css color for the title (hype tapes use team color)
+  tag?: string;           // booth audio tag — card holds while these lines play
+  holdMs?: number;        // max extra hold for booth audio (default T.holdEvent)
 }
 
 type Item = Obit | EventCard;
@@ -75,7 +83,9 @@ export class Ceremony {
   private prevZoom = 1;
   private locked = false;
   private lastCount = -1;
-  private T: { killcam: number; card: number; count: number; event: number };
+  private heldMs = 0;
+  private T: { killcam: number; card: number; count: number; event: number;
+    holdObit: number; holdEvent: number };
 
   private veil = document.getElementById('ceremony')!;
   private card = document.getElementById('obit')!;
@@ -83,8 +93,8 @@ export class Ceremony {
   constructor(private scene: OutbreakScene) {
     const turbo = new URLSearchParams(location.search).has('turbo');
     this.T = turbo
-      ? { killcam: 450, card: 1100, count: 700, event: 800 }
-      : { killcam: 1700, card: 5600, count: 2400, event: 3400 };
+      ? { killcam: 450, card: 1100, count: 700, event: 800, holdObit: 1500, holdEvent: 800 }
+      : { killcam: 1700, card: 5600, count: 2400, event: 3400, holdObit: 40000, holdEvent: 18000 };
   }
 
   enqueue(agent: Agent, cause: DeathCause, by: Foe | null) {
@@ -92,10 +102,18 @@ export class Ceremony {
     let byLabel: string | null = null;
     if (cause === 'revenge' && by?.kind === 'zombie' && by.named) byLabel = '☠ ' + by.named.name;
     if (cause === 'finished' && by?.kind === 'survivor') byLabel = by.name;
-    this.queue.push({
+    const o: Obit = {
       kind: 'obit', agent, cause, byLabel, elimNo,
       pickNo: 15 - elimNo,
       simSec: this.scene.simNow / 1000 | 0,
+      tag: `obit-${elimNo}`,
+    };
+    this.queue.push(o);
+    // kick off the AI eulogy now so it's ready by the time the card shows
+    this.scene.booth.requestEulogy({
+      tag: o.tag, name: agent.name, cause, byLabel: o.byLabel,
+      pickNo: o.pickNo, elimNo: o.elimNo, simSec: o.simSec,
+      zKills: agent.zKills, kills: agent.kills, weapon: agent.weapon,
     });
   }
 
@@ -121,7 +139,17 @@ export class Ceremony {
       if (this.left <= 0) this.showCard();
     } else if (this.phase === 'card') {
       if (this.left > 0) return;
-      if (this.current!.kind === 'event') { this.finish(); return; }
+      // booth audio extends the card: hold while eulogy/reaction lines play
+      const cur = this.current!;
+      const tag = cur.tag;
+      // turbo rehearsals clamp card-specific holds too
+      const cap = cur.kind === 'obit' ? this.T.holdObit
+        : Math.min(cur.holdMs ?? this.T.holdEvent, this.T.holdObit);
+      if (tag && this.heldMs < cap && this.scene.booth.holdFor(tag)) {
+        this.heldMs += realDt * 1000;
+        return;
+      }
+      if (cur.kind === 'event') { this.finish(); return; }
       this.phase = 'count'; this.left = this.T.count; this.lastCount = -1;
     } else {
       const n = Math.max(1, Math.ceil(this.left / (this.T.count / 3)));
@@ -137,6 +165,7 @@ export class Ceremony {
   private start(item: Item) {
     this.current = item;
     this.locked = false;
+    this.heldMs = 0;
     this.prevZoom = this.scene.targetZoom;
     if (item.kind === 'event') {
       this.showEventCard(item);
@@ -158,14 +187,22 @@ export class Ceremony {
   private showEventCard(e: EventCard) {
     this.phase = 'card';
     this.left = this.T.event;
-    this.card.classList.add('evt');
+    this.card.classList.remove('evt', 'hype');
+    this.card.classList.add(e.cls ?? 'evt');
+    let visual = `<div class="evt-icon">${e.icon}</div>`;
+    if (e.portraitIndex !== undefined) {
+      try {
+        visual = `<img src="${this.scene.textures.getBase64(`mgr-${e.portraitIndex}`, 'f0')}" alt="">`;
+      } catch { /* portrait is optional */ }
+    }
     this.card.innerHTML =
-      `<div class="obit-elim">WORLD EVENT</div>` +
-      `<div class="evt-icon">${e.icon}</div>` +
-      `<div class="obit-name">${e.title}</div>` +
+      `<div class="obit-elim">${e.header ?? 'WORLD EVENT'}</div>` +
+      visual +
+      `<div class="obit-name"${e.titleColor ? ` style="color:${e.titleColor}"` : ''}>${e.title}</div>` +
       `<div class="obit-cause">${e.subtitle}</div>` +
       `<div class="obit-epitaph">“${pick(e.flavor)}”</div>`;
     this.veil.style.display = 'flex';
+    if (e.tag) this.scene.booth.playTag(e.tag);
   }
 
   private showCard() {
@@ -198,10 +235,13 @@ export class Ceremony {
       `<div class="obit-pick">PICK №${o.pickNo} <b>LOCKED</b></div>` +
       `<div class="obit-count" id="obit-count"></div>`;
     this.veil.style.display = 'flex';
+    this.scene.booth.playTag(o.tag);
   }
 
   private finish() {
     this.lockPick();                                // early skip still locks the pick
+    const tag = this.current?.tag;
+    if (tag) this.scene.booth.cardClosed(tag);      // stop/flush any card audio
     this.veil.style.display = 'none';
     this.phase = 'idle';
     this.current = null;
