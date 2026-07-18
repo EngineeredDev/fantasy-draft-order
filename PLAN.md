@@ -51,7 +51,7 @@ The stream is a broadcast with a sim at the center, not a raw sim:
 Gate for the whole project is Phase 1: if agents brawling isn't fun to watch,
 we rethink before investing further.
 
-- [ ] **Phase 1 — The outbreak (fun-to-watch gate)**
+- [x] **Phase 1 — The outbreak (fun-to-watch gate)**
   - [x] Phaser 4 project scaffold (TypeScript + Vite), 16px logical grid
   - [x] ~~v1: single open arena brawl~~ — built, verified, judged **not fun enough**
         (small map = lame; PvP-only misses the zombie fantasy). Pivoted to DayZ-lite.
@@ -64,16 +64,19 @@ we rethink before investing further.
   - [x] Spectator kit pulled forward from Phase 2: survivor tracker rail, minimap,
         heuristic auto-camera (interest-scored, death cuts, ←/→ manual + A auto)
   - [x] Kill feed + winner banner + final draft order (walker kills 🧟 / pvp kills ✕)
-  - [ ] Watch full runs; judge pacing and chaos. **Go/no-go.** (Claude-verified two
-        tuned full runs headlessly: ~7–8 min sim at 1×, death causes mostly horde,
-        clean 14-pick order. Matt's verdict pending.)
-- [ ] **Phase 2 — The broadcast skeleton**
-  - [ ] Elimination Ceremony takeover (pause sim, obituary card, pick lock, countdown)
-  - [ ] Big Board overlay (tracker rail + minimap shipped early in Phase 1)
-  - [ ] World events system + basic scheduler (supply drop, horde breach, blackout…)
-  - [ ] Camera polish: killcam slow-mo, zoom punches on ceremonies; use the full-town
+  - [x] Watch full runs; judge pacing and chaos. **Go/no-go: GO** (Matt, 2026-07-18 —
+        after the DayZ-lite pivot and zoom addition).
+- [x] **Phase 2 — The broadcast skeleton**
+  - [x] Elimination Ceremony takeover (killcam slow-mo → sim freezes under obituary
+        card → pick lock → countdown → resume; ceremonies queue; SPACE skips;
+        `?turbo` shortens for rehearsals; hand-written epitaphs until Phase 3 eulogies)
+  - [x] Big Board overlay (persistent draft-order board, fills bottom-up, cause icons;
+        tracker rail + minimap shipped early in Phase 1)
+  - [x] World events system + basic scheduler (supply drop, horde breach, blackout;
+        first at ~95–125s sim, then every 70–110s, never during a ceremony)
+  - [x] Camera polish: killcam slow-mo, zoom punches on ceremonies; the full-town
         wide shot (zoom 0.34, whole map in frame) as an **establishing shot** the
-        director cuts to between ceremonies / during quiet stretches — 14 dots
+        director cuts to after ceremonies / during quiet stretches — 14 dots
         scattering between buildings with the horde filtering in reads like a war map
 - [ ] **Phase 3 — The commentary booth**
   - [ ] Node sidecar; sim → sidecar event stream
@@ -112,6 +115,21 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (Phase 2)** — Phase 1 declared **GO** by Matt; built the broadcast skeleton.
+  Elimination Ceremonies are timed in **real ms, not sim ms** (the broadcast doesn't speed up
+  because the sim does) and run killcam slow-mo (sim at 0.25×) → frozen sim under the card →
+  countdown → resume; deaths that land mid-ceremony queue and chain back-to-back. The winner
+  banner now waits for the final ceremony (`finale` stash in the scene; `ended` is set early so
+  the horde freezes during the last killcam). Big Board fills bottom-up with cause icons
+  (🧟 horde / 💀 revenge / ✕ pvp / 🩸 bleed / 👑 winner). World events are pacing valves on a
+  sim-time scheduler: supply drop (crate noise r520 pulls survivors AND horde — drama magnet),
+  horde breach (7–10 walkers from one edge, half pre-aggroed), blackout (20s dark veil, walker
+  sight ×1.6). Camera runs on real dt so it moves while the sim is frozen; establishing shot
+  auto-cancels if a new ceremony starts. Ceremony length is ~10s until Phase 3 commentary
+  stretches it toward the ~45s target. Verified: full turbo run → 14 clean picks (DAVE won at
+  7:25 sim; 8 horde / 2 bleed / 2 finished / 1 revenge), chained ceremonies, supply-drop loot
+  actually grabbed by agents, breach and rises consistent with telemetry.
 
 - **2026-07-18 (later)** — **Pivot: arena brawl → DayZ-lite zombie survival.** Matt's verdict on
   v1: small map "kind of lame"; wants spread-out spawns, room to narrate, and deaths mostly by
