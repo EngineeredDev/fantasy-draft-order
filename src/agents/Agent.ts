@@ -505,15 +505,16 @@ export class Agent {
     this.scene.onDeath(this, by, cause);
   }
 
-  railStatus(): { txt: string; color: string } {
+  // light background hint for the tracker rail: red = trouble, yellow = running,
+  // green = looting, blue = hiding; roaming stays neutral
+  railTint(): string {
     switch (this.state) {
-      case 'roam': return { txt: 'SCAV', color: '#8fa084' };
-      case 'loot': return { txt: 'LOOT', color: '#e8b23c' };
-      case 'fight': return { txt: 'FIGHT', color: '#e2422c' };
-      case 'flee': return { txt: 'RUN', color: '#e8b23c' };
-      case 'hide': return { txt: 'HIDE', color: '#8fa084' };
-      case 'down': return { txt: 'DOWN', color: '#e2422c' };
-      case 'dead': return { txt: '☠', color: '#5c6b54' };
+      case 'fight': return 'rgba(226,66,44,.22)';
+      case 'down': return 'rgba(226,66,44,.48)';
+      case 'flee': return 'rgba(232,178,60,.22)';
+      case 'loot': return 'rgba(143,226,63,.16)';
+      case 'hide': return 'rgba(109,179,217,.20)';
+      default: return '';
     }
   }
 }

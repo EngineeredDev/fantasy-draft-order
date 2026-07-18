@@ -37,7 +37,7 @@ The stream is a broadcast with a sim at the center, not a raw sim:
 | Aesthetic | "Saturday-morning zombie" at night: swampy greens; toxic green = living/locked; blood red = death only; amber = betting/warnings. |
 | Core loop | **Zombie survival, not arena brawl** (pivoted after Phase 1 v1): big map (3×3 screens, 2880×1620), POI scavenging (med kits, snacks, bat/machete), stamina sprinting, hide/holdout. Fighting makes **noise** that draws the horde, so PvP is rare + costly. Most deaths by horde design target. |
 | Pressure mechanic | No storm circle — the **horde encroaches** from map edges; spawn rate ramps over ~8 min and accelerates as managers turn. Endgame: ring-spawn around survivors + FINAL SIREN (≤3 alive) converges everything. |
-| Spectator UX | Full-width **survivor tracker rail** (all 14: HP + status LOOT/FIGHT/HIDE/DOWN/☠HORDE), minimap, kill feed, wide-shot camera. No AI director in MVP — manual camera fallback. |
+| Spectator UX | Full-width **survivor tracker rail** (all 14: HP bar, loot icons 🏏/🔪/✚, state shown as a light chip tint — red fight, deep-red down, yellow run, green loot, blue hide), minimap, kill feed, wide-shot camera. No AI director in MVP — manual camera fallback. |
 | Commentary | Two AI personas — **Brick** (play-by-play) + **Howie** (color). Event JSON → Claude → TTS via Node sidecar. Hand-written league lore file drives the comedy. "Seconds since last mentioned" fairness counter so no manager is forgotten. |
 | Agents | Personality stats derived from real league history (aggression / loyalty / luck / cowardice) driving a utility state machine: loot / hunt / flee / hide. |
 | Combat | Down-but-not-out: knocked → crawl → recover, be finished, or bleed out. Death is final → ceremony → respawn as zombie. |

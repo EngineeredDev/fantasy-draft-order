@@ -43,7 +43,8 @@ export class OutbreakScene extends Phaser.Scene {
   bloodEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   minimapG!: Phaser.GameObjects.Graphics;
   feedEl!: HTMLElement;
-  railChips!: { hpEl: HTMLElement; stEl: HTMLElement; root: HTMLElement; lastHp: number; lastSt: string }[];
+  railChips!: { hpEl: HTMLElement; itEl: HTMLElement; root: HTMLElement;
+    lastHp: number; lastTint: string; lastItems: string }[];
 
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
@@ -588,13 +589,13 @@ export class OutbreakScene extends Phaser.Scene {
       const hex = '#' + a.def.c1.toString(16).padStart(6, '0');
       chip.innerHTML =
         `<span class="nm" style="color:${hex}">${a.name}</span>` +
-        `<div class="hpb"><i style="width:100%"></i></div><span class="st">SCAV</span>`;
+        `<div class="hpb"><i style="width:100%"></i></div><span class="it"></span>`;
       rail.appendChild(chip);
       return {
         root: chip,
         hpEl: chip.querySelector('.hpb i') as HTMLElement,
-        stEl: chip.querySelector('.st') as HTMLElement,
-        lastHp: 100, lastSt: 'SCAV',
+        itEl: chip.querySelector('.it') as HTMLElement,
+        lastHp: 100, lastTint: '', lastItems: '',
       };
     });
   }
@@ -608,12 +609,18 @@ export class OutbreakScene extends Phaser.Scene {
         c.hpEl.style.width = Math.max(0, hp) + '%';
         c.hpEl.style.background = hp > 60 ? '#8fe23f' : hp > 30 ? '#e8b23c' : '#e2422c';
       }
-      const st = a.railStatus();
-      if (st.txt !== c.lastSt) {
-        c.lastSt = st.txt;
-        c.stEl.textContent = st.txt;
-        c.stEl.style.color = st.color;
+      const tint = a.state === 'dead' ? '' : a.railTint();
+      if (tint !== c.lastTint) {
+        c.lastTint = tint;
+        c.root.style.background = tint;
         if (a.state === 'dead') c.root.classList.add('dead');
+      }
+      const items = a.state === 'dead' ? '☠'
+        : (a.weapon === 'bat' ? '🏏' : a.weapon === 'machete' ? '🔪' : '') +
+          (a.medkits ? `<span class="mk">${'✚'.repeat(a.medkits)}</span>` : '');
+      if (items !== c.lastItems) {
+        c.lastItems = items;
+        c.itEl.innerHTML = items;
       }
     }
   }

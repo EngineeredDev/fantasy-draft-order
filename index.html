@@ -90,14 +90,17 @@
     #obit.evt .obit-name { color: var(--bone); }
     .evt-icon { font-size: 42px; margin: 12px 0 2px; }
 
-    #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 3px;
-      padding: 8px 8px 6px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
+    #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 4px;
+      padding: 9px 8px 7px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
     .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
-      padding: 3px 4px; width: 58px; font-size: 9px; letter-spacing: .05em; text-align: center; }
-    .chip .nm { display: block; font-size: 10px; overflow: hidden; }
-    .chip .hpb { height: 3px; background: #20291d; margin: 3px 0; }
+      padding: 5px 6px; width: 74px; letter-spacing: .05em; text-align: center;
+      transition: background .35s; }
+    .chip .nm { display: block; font-size: 12px; overflow: hidden; }
+    .chip .hpb { height: 4px; background: #20291d; margin: 5px 0 4px; }
     .chip .hpb i { display: block; height: 100%; background: var(--toxic); }
-    .chip .st { color: var(--dim); }
+    .chip .it { display: block; min-height: 16px; font-size: 12px; letter-spacing: 1px;
+      color: var(--dim); }
+    .chip .it .mk { color: var(--blood); }
     .chip.dead { opacity: .35; }
     .chip.dead .nm { text-decoration: line-through; }
   </style>
