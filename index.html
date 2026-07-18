@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Outbreak Night — Phase 1: The Brawl</title>
+  <style>
+    :root {
+      --night: #0a0d09; --panel: rgba(7,9,7,.85); --line: #2a3626;
+      --bone: #e9e5d3; --dim: #8fa084; --toxic: #8fe23f; --blood: #e2422c; --amber: #e8b23c;
+    }
+    html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
+    #stage { position: relative; width: 100vw; height: 100vh; }
+    #game { position: absolute; inset: 0; }
+    #game canvas { position: absolute; inset: 0; margin: auto; }
+    .hud { position: absolute; z-index: 10; font-family: ui-monospace, Menlo, monospace; pointer-events: none; }
+
+    #feed { top: 16px; left: 16px; display: flex; flex-direction: column; gap: 6px; width: 340px; }
+    .feed-item {
+      font-size: 13px; letter-spacing: .04em; color: var(--dim);
+      background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #5c6b54;
+      padding: 6px 10px; border-radius: 2px; transition: opacity .6s;
+    }
+    .feed-item b { color: var(--bone); font-weight: 400; }
+    .feed-item.kill { border-left-color: var(--blood); }
+    .feed-item.kill b { color: var(--blood); }
+    .feed-item.good { border-left-color: var(--toxic); }
+    .feed-item.good b { color: var(--toxic); }
+    .feed-item.event { border-left-color: var(--amber); color: var(--amber); }
+
+    #status { top: 16px; right: 16px; text-align: right; font-size: 13px; color: var(--dim);
+      background: var(--panel); border: 1px solid var(--line); padding: 6px 10px; border-radius: 2px; letter-spacing: .1em; }
+    #status b { color: var(--toxic); font-weight: 400; }
+
+    #banner { top: 34%; left: 0; right: 0; text-align: center; display: none; }
+    #banner .win {
+      font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 64px; letter-spacing: .04em;
+      color: var(--bone); text-transform: uppercase; text-shadow: 0 4px 0 #000;
+    }
+    #banner .sub { font-size: 16px; color: var(--toxic); letter-spacing: .3em; margin-top: 6px; }
+
+    #order { bottom: 16px; right: 16px; display: none; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 2px; padding: 10px 14px; font-size: 13px; color: var(--dim); letter-spacing: .08em;
+      column-count: 2; column-gap: 24px; }
+    #order div { padding: 1px 0; }
+    #order .pk { color: var(--toxic); }
+    #order b { color: var(--bone); font-weight: 400; }
+
+    #hint { bottom: 12px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="game"></div>
+    <div id="feed" class="hud"></div>
+    <div id="status" class="hud">ALIVE <b id="alive">14</b> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span></div>
+    <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
+    <div id="order" class="hud"></div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [R] RESTART</div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
