@@ -1,9 +1,10 @@
 # Outbreak Night — Project Plan
 
-A custom zombie-outbreak battle royale simulation that decides the draft order of a
-14-team fantasy football league, streamed live as an annual broadcast event.
-14 autonomous agents (one per manager) fight to survive a small town overrun by the
-horde. Elimination order = draft order, reversed: first out gets pick 14, last one
+A custom zombie-outbreak survival simulation (DayZ-lite) that decides the draft order
+of a 14-team fantasy football league, streamed live as an annual broadcast event.
+14 autonomous agents (one per manager) scavenge a big town map and try to outlast the
+horde — most deaths come from zombies, not each other; PvP is rare, personal, and
+noisy. Elimination order = draft order, reversed: first out gets pick 14, last one
 standing takes pick 1.
 
 **Target:** stream-ready before the draft (~late August 2026). Runtime 20–45 minutes.
@@ -34,7 +35,8 @@ The stream is a broadcast with a sim at the center, not a raw sim:
 | Engine | **Phaser 4 + Box2D**. No deterministic/provably-fair build — league runs on trust. |
 | Art | 16px tile grid, top-down 3/4 perspective, pixel art. Tileset from asset packs (Kenney / itch.io), chosen in Phase 4. |
 | Aesthetic | "Saturday-morning zombie" at night: swampy greens; toxic green = living/locked; blood red = death only; amber = betting/warnings. |
-| Pressure mechanic | No storm circle — the **horde encroaches** from map edges; grows as managers turn, so pacing self-escalates. Map ~2×2 screens. |
+| Core loop | **Zombie survival, not arena brawl** (pivoted after Phase 1 v1): big map (3×3 screens, 2880×1620), POI scavenging (med kits, snacks, bat/machete), stamina sprinting, hide/holdout. Fighting makes **noise** that draws the horde, so PvP is rare + costly. Most deaths by horde design target. |
+| Pressure mechanic | No storm circle — the **horde encroaches** from map edges; spawn rate ramps over ~8 min and accelerates as managers turn. Endgame: ring-spawn around survivors + FINAL SIREN (≤3 alive) converges everything. |
 | Spectator UX | Full-width **survivor tracker rail** (all 14: HP + status LOOT/FIGHT/HIDE/DOWN/☠HORDE), minimap, kill feed, wide-shot camera. No AI director in MVP — manual camera fallback. |
 | Commentary | Two AI personas — **Brick** (play-by-play) + **Howie** (color). Event JSON → Claude → TTS via Node sidecar. Hand-written league lore file drives the comedy. "Seconds since last mentioned" fairness counter so no manager is forgotten. |
 | Agents | Personality stats derived from real league history (aggression / loyalty / luck / cowardice) driving a utility state machine: loot / hunt / flee / hide. |
@@ -49,19 +51,27 @@ The stream is a broadcast with a sim at the center, not a raw sim:
 Gate for the whole project is Phase 1: if agents brawling isn't fun to watch,
 we rethink before investing further.
 
-- [ ] **Phase 1 — The brawl (fun-to-watch gate)**
+- [ ] **Phase 1 — The outbreak (fun-to-watch gate)**
   - [x] Phaser 4 project scaffold (TypeScript + Vite), 16px logical grid
-  - [x] Single open arena, placeholder art (mock's hand-pixeled sprites baked as textures)
-  - [x] 14 agents with personality-stat state machines (Box2D bodies)
-  - [x] Combat: melee shoves/hits, HP, knockdown → crawl → recover/die, grudges, mercy
-  - [x] Kill feed overlay + winner banner + final draft order + speed controls (1/2/4×)
-  - [ ] Watch full runs; judge pacing and chaos. **Go/no-go.** (Claude-verified full runs
-        headlessly: ~3.5–4 min sim at 1×, endgame resolves, order produced. Matt's verdict pending.)
+  - [x] ~~v1: single open arena brawl~~ — built, verified, judged **not fun enough**
+        (small map = lame; PvP-only misses the zombie fantasy). Pivoted to DayZ-lite.
+  - [x] Big town map (2880×1620): 6 POI buildings w/ doors, roads, cars, outdoor loot
+  - [x] 14 survivor agents: scavenge/fight/flee/hide/down states, stamina, weapons,
+        med kits, door-aware routing, stuck-detection steering
+  - [x] Zombie horde: generic walkers (evadable singles, deadly swarms) + risen
+        **named zombie-managers** (faster/tougher, revenge kills tracked); noise
+        attraction; encroachment drift; escalating spawns; FINAL SIREN endgame
+  - [x] Spectator kit pulled forward from Phase 2: survivor tracker rail, minimap,
+        heuristic auto-camera (interest-scored, death cuts, ←/→ manual + A auto)
+  - [x] Kill feed + winner banner + final draft order (walker kills 🧟 / pvp kills ✕)
+  - [ ] Watch full runs; judge pacing and chaos. **Go/no-go.** (Claude-verified two
+        tuned full runs headlessly: ~7–8 min sim at 1×, death causes mostly horde,
+        clean 14-pick order. Matt's verdict pending.)
 - [ ] **Phase 2 — The broadcast skeleton**
   - [ ] Elimination Ceremony takeover (pause sim, obituary card, pick lock, countdown)
-  - [ ] Big Board + survivor tracker rail + minimap overlays
-  - [ ] Turned managers respawn as zombie-agents; horde encroachment as zone pressure
-  - [ ] World events system + basic scheduler
+  - [ ] Big Board overlay (tracker rail + minimap shipped early in Phase 1)
+  - [ ] World events system + basic scheduler (supply drop, horde breach, blackout…)
+  - [ ] Camera polish: killcam slow-mo, zoom punches on ceremonies
 - [ ] **Phase 3 — The commentary booth**
   - [ ] Node sidecar; sim → sidecar event stream
   - [ ] Claude prompt w/ league lore file; Brick & Howie personas
@@ -99,6 +109,26 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (later)** — **Pivot: arena brawl → DayZ-lite zombie survival.** Matt's verdict on
+  v1: small map "kind of lame"; wants spread-out spawns, room to narrate, and deaths mostly by
+  zombies. Rebuilt the fun-gate: 3×3-screen town, POI looting, horde AI, noise attraction,
+  stamina, hide/holdout; PvP kept but rare + costly (fight noise summons walkers). Tracker rail,
+  minimap, and interest-based auto-camera pulled forward from Phase 2 (a big map demands them).
+  Balance findings (4 tuned iterations):
+  - Survivors stun-locked walkers (260ms stagger) and mowed the horde — walker stagger cut to
+    160ms, hp 26→40, and survivors now flee a fight when 3+ converge on the noise.
+  - Two alternating walkers perma-stunned a survivor (180ms bite stun) — bite stun cut to 60ms.
+  - Gassed jog (60) < walker chase (64) made every chase lethal → jog 66: **singles are evadable,
+    swarms/named kill**. Named zombies (76) still run down tired survivors.
+  - Bites ramp 55%→100% over 5 min (quiet first act); zombie targets drop beyond 420px.
+  - PvP cascade variance (one early fight → grudge massacre) damped: 90s grace ramp, mid-fight
+    self-preservation, 3 finisher hits vs survivors, recover chance 30+lck·0.3.
+  - Corpse-biting double-death bug: takeHit now guards state==='dead' (was producing 17-pick
+    draft orders with duplicates).
+  Verified runs: 482s (winner MATT — hid at 94 cowardice, comedy gold) and 436s (winner JAMAL,
+  13 walker kills); causes ~60–70% horde / rest revenge + pvp / occasional bleed-out. ~7–8 min
+  sim + 14 ceremonies ≈ 18–20 min show.
 
 - **2026-07-18** — Converted to TypeScript (Vite + `tsc --noEmit` check script); wrote minimal
   `.d.ts` for phaser-box2d (ships untyped JS). TS immediately caught a real bug: Phaser 4

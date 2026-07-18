@@ -4,33 +4,51 @@ import {
   b2Body_GetPosition, b2Body_SetLinearVelocity, b2Body_ApplyLinearImpulseToCenter,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import type { Manager } from '../data/managers';
-import type { ArenaScene } from '../scenes/ArenaScene';
+import type { OutbreakScene } from '../scenes/OutbreakScene';
+import type { Zombie } from './Zombie';
+import { poiAt, doorPoints, type LootItem, type Poi } from '../world/town';
 
 export const SCALE = 32;            // px per Box2D meter
 const RADIUS_PX = 7;
-// hunt must outpace flee or endgame chases never resolve
-const SPEED = { roam: 55, hunt: 92, flee: 84, crawl: 18 };    // px/s
+// survivors outrun the horde only while stamina lasts; gassed = caught
+// jog just outruns a generic walker (66 vs 64): singles are evadable even when
+// gassed — the horde kills with swarms, corners, and named zombies (76)
+const SPEED = { walk: 52, run: 82, sprint: 106, jog: 66, crawl: 18 };
 const ATTACK_RANGE = 26;
 const KNOCKBACK = { hit: 0.5, crit: 1.0, lunge: 0.22 };       // impulses (kg·m/s)
+const WEAPON_MULT = { fists: 1, bat: 1.7, machete: 2.4 } as const;
 
 const rnd = (n: number) => Math.random() * n;
 
-export type AgentState = 'roam' | 'hunt' | 'flee' | 'down' | 'dead';
-export type DeathCause = 'finished' | 'bleed';
+export type Weapon = keyof typeof WEAPON_MULT;
+export type AgentState = 'roam' | 'loot' | 'fight' | 'flee' | 'hide' | 'down' | 'dead';
+export type DeathCause = 'horde' | 'revenge' | 'finished' | 'bleed';
+export type Foe = Agent | Zombie;
 
 export class Agent {
-  scene: ArenaScene;
+  readonly kind = 'survivor' as const;
+  scene: OutbreakScene;
   def: Manager;
   index: number;
   name: string;
 
   hp = 100;
+  stamina = 100;
   state: AgentState = 'roam';
-  target: Agent | null = null;
+  target: Foe | null = null;
   lastAttacker: Agent | null = null;
-  kills = 0;
+  kills = 0;            // pvp kills
+  zKills = 0;           // walkers put down
   knockdowns = 0;
   deathCause: DeathCause | null = null;
+  heat = 0;             // camera interest, bumped by events, decays
+
+  medkits = 0;
+  weapon: Weapon = 'fists';
+
+  dest: { x: number; y: number } | null = null;
+  destLoot: LootItem | null = null;
+  lootUntil = 0;
 
   nextDecision: number;
   nextAttack = 0;
@@ -39,8 +57,10 @@ export class Agent {
   downUntil = 0;
   finishHits = 0;
   wanderAngle: number;
-  nextWander = 0;
   downTilt = 0;
+  navX = 0; navY = 0; navAt = 0;
+  detourUntil = 0;
+  detourAngle = 0;
 
   bodyId: b2BodyId | null;
   x: number;
@@ -49,8 +69,9 @@ export class Agent {
   nameText: Phaser.GameObjects.Text;
   hpBg: Phaser.GameObjects.Rectangle;
   hpBar: Phaser.GameObjects.Rectangle;
+  stBar: Phaser.GameObjects.Rectangle;
 
-  constructor(scene: ArenaScene, def: Manager, index: number, x: number, y: number) {
+  constructor(scene: OutbreakScene, def: Manager, index: number, x: number, y: number) {
     this.scene = scene;
     this.def = def;
     this.index = index;
@@ -76,12 +97,14 @@ export class Agent {
     }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(20);
     this.hpBg = scene.add.rectangle(x, y, 22, 3, 0x20291d).setDepth(20);
     this.hpBar = scene.add.rectangle(x, y, 22, 3, 0x8fe23f).setDepth(21);
+    this.stBar = scene.add.rectangle(x, y, 22, 2, 0xe8b23c).setDepth(21);
   }
 
   // ---------- per-frame ----------
 
   update(dt: number, now: number) {
     if (this.state === 'dead' || !this.bodyId) return;
+    this.heat = Math.max(0, this.heat - dt * 1.1);
 
     const p = b2Body_GetPosition(this.bodyId);
     this.x = p.x * SCALE;
@@ -95,53 +118,113 @@ export class Agent {
 
     if (now >= this.nextDecision) {
       this.think(now);
-      this.nextDecision = now + 150 + rnd(150);
+      this.nextDecision = now + 180 + rnd(180);
     }
 
     if (now < this.stunUntil) return;  // knockback owns the body right now
 
-    // lick wounds while out of combat so the hurt rejoin instead of cowering forever
-    if ((this.state === 'roam' || this.state === 'flee') && this.hp < 60) {
-      this.hp = Math.min(60, this.hp + dt * 2);
+    // catching a breath: hiding heals fastest, quiet travel a little
+    if (this.state === 'hide') this.hp = Math.min(75, this.hp + dt * 3);
+    else if ((this.state === 'roam' || this.state === 'flee') && this.hp < 55) {
+      this.hp = Math.min(55, this.hp + dt * 1.2);
     }
 
     let vx = 0, vy = 0;
-    const t = this.validTarget() ? this.target : null;
-    if (this.state === 'hunt' && t) {
-      const d = Math.hypot(t.x - this.x, t.y - this.y);
-      if (d <= ATTACK_RANGE) {
-        this.tryAttack(t, now);
-      } else {
-        const a = Math.atan2(t.y - this.y, t.x - this.x);
-        vx = Math.cos(a) * SPEED.hunt; vy = Math.sin(a) * SPEED.hunt;
+    let sprinting = false;
+
+    if (this.state === 'loot') {
+      if (now >= this.lootUntil) this.collectLoot(now);
+    } else if (this.state === 'fight') {
+      const t = this.validFoe(this.target) ? this.target! : null;
+      if (!t) { this.state = 'roam'; }
+      else {
+        const d = Math.hypot(t.x - this.x, t.y - this.y);
+        if (d <= ATTACK_RANGE) this.tryAttack(t, now);
+        else {
+          let a = Math.atan2(t.y - this.y, t.x - this.x);
+          if (now < this.detourUntil) a = this.detourAngle;
+          vx = Math.cos(a) * SPEED.run; vy = Math.sin(a) * SPEED.run;
+          this.stuckCheck(now, Math.atan2(t.y - this.y, t.x - this.x));
+        }
       }
     } else if (this.state === 'flee') {
-      if (now > this.fleeUntil) { this.state = 'roam'; }
-      const threat = this.scene.nearestOther(this, false);
-      if (threat) {
-        const a = Math.atan2(this.y - threat.y, this.x - threat.x) + Math.sin(now / 300) * 0.5;
-        vx = Math.cos(a) * SPEED.flee; vy = Math.sin(a) * SPEED.flee;
+      let a = this.fleeAngle(now);
+      if (now < this.detourUntil) a = this.detourAngle;
+      sprinting = this.stamina > 4;
+      const spd = sprinting ? SPEED.sprint : SPEED.jog;
+      vx = Math.cos(a) * spd; vy = Math.sin(a) * spd;
+      this.stuckCheck(now, a);
+      if (now > this.fleeUntil && !this.scene.zombiesNear(this.x, this.y, 260).length) {
+        this.state = 'roam'; this.dest = null;
       }
-    } else {
-      // roam
-      if (now >= this.nextWander) {
-        this.wanderAngle += rnd(2.4) - 1.2;
-        this.nextWander = now + 700 + rnd(1300);
+    } else if (this.state === 'roam') {
+      if (!this.dest) this.pickDestination();
+      if (this.dest) {
+        const wp = this.routePoint();
+        const d = Math.hypot(this.dest.x - this.x, this.dest.y - this.y);
+        if (d < 18) {
+          if (this.destLoot && !this.destLoot.taken) {
+            this.state = 'loot';
+            this.lootUntil = now + 1100;
+          } else { this.dest = null; this.destLoot = null; }
+        } else {
+          let a = Math.atan2(wp.y - this.y, wp.x - this.x);
+          if (now < this.detourUntil) a = this.detourAngle;
+          vx = Math.cos(a) * SPEED.walk; vy = Math.sin(a) * SPEED.walk;
+          this.stuckCheck(now, a);
+        }
       }
-      // steer back toward the middle when hugging a wall
-      const cx = this.scene.scale.width / 2, cy = this.scene.scale.height / 2;
-      if (this.x < 70 || this.x > cx * 2 - 70 || this.y < 70 || this.y > cy * 2 - 70) {
-        this.wanderAngle = Math.atan2(cy - this.y, cx - this.x) + rnd(0.8) - 0.4;
-      }
-      vx = Math.cos(this.wanderAngle) * SPEED.roam;
-      vy = Math.sin(this.wanderAngle) * SPEED.roam;
     }
+    // hide: stand still
+
     b2Body_SetLinearVelocity(this.bodyId, new b2Vec2(vx / SCALE, vy / SCALE));
+
+    if (sprinting) this.stamina = Math.max(0, this.stamina - dt * 14);
+    else if (this.state === 'roam' || this.state === 'hide' || this.state === 'loot') {
+      this.stamina = Math.min(100, this.stamina + dt * 12);
+    }
+  }
+
+  // steer to a door first when the path crosses a building wall
+  private routePoint(): { x: number; y: number } {
+    const d = this.dest!;
+    const inP = poiAt(this.x, this.y);
+    const destP = poiAt(d.x, d.y);
+    if (inP === destP) return d;
+    const boundary: Poi = (inP ?? destP)!;
+    let best = d, bd = Infinity;
+    for (const dp of doorPoints(boundary)) {
+      const dist = Math.hypot(dp.x - this.x, dp.y - this.y);
+      if (dist < bd) { bd = dist; best = dp; }
+    }
+    return bd > 20 ? best : d;
+  }
+
+  private stuckCheck(now: number, desired: number) {
+    if (now - this.navAt < 800) return;
+    if (Math.hypot(this.x - this.navX, this.y - this.navY) < 14) {
+      this.detourUntil = now + 700;
+      this.detourAngle = desired + (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
+    }
+    this.navX = this.x; this.navY = this.y; this.navAt = now;
+  }
+
+  private fleeAngle(now: number): number {
+    const zeds = this.scene.zombiesNear(this.x, this.y, 280);
+    if (zeds.length) {
+      let cx = 0, cy = 0;
+      for (const z of zeds) { cx += z.x; cy += z.y; }
+      cx /= zeds.length; cy /= zeds.length;
+      this.wanderAngle = Math.atan2(this.y - cy, this.x - cx);
+    } else if (this.lastAttacker && this.lastAttacker.state !== 'dead') {
+      this.wanderAngle = Math.atan2(this.y - this.lastAttacker.y, this.x - this.lastAttacker.x);
+    }
+    return this.wanderAngle + Math.sin(now / 300) * 0.4;
   }
 
   private updateDown(now: number) {
-    // crawl away from the nearest upright agent
-    const threat = this.scene.nearestOther(this, false);
+    // crawl away from the nearest thing that wants to eat you
+    const threat = this.scene.nearestThreatTo(this);
     if (threat && this.bodyId) {
       const a = Math.atan2(this.y - threat.y, this.x - threat.x);
       b2Body_SetLinearVelocity(this.bodyId,
@@ -149,7 +232,7 @@ export class Agent {
     }
     this.sprite.rotation = this.downTilt + Math.sin(now / 120) * 0.07;  // crawl wiggle
     if (now >= this.downUntil) {
-      const recoverChance = 18 + this.def.lck * 0.3;
+      const recoverChance = 30 + this.def.lck * 0.3;
       if (rnd(100) < recoverChance) this.recover(now);
       else this.die(null, 'bleed', now);
     }
@@ -157,85 +240,193 @@ export class Agent {
 
   private syncVisuals(now: number) {
     this.sprite.x = this.x; this.sprite.y = this.y;
-    const moving = this.state !== 'down';
+    const moving = this.state !== 'down' && this.state !== 'hide' && this.state !== 'loot';
     this.sprite.setFrame(moving && ((now / 180 | 0) % 2) ? 'f1' : 'f0');
     this.nameText.setPosition(this.x, this.y - 26);
     this.hpBg.setPosition(this.x, this.y - 22);
     this.hpBar.setPosition(this.x - 11 + (11 * this.hp / 100), this.y - 22);
     this.hpBar.width = Math.max(0, 22 * this.hp / 100);
     this.hpBar.fillColor = this.hp > 60 ? 0x8fe23f : this.hp > 30 ? 0xe8b23c : 0xe2422c;
+    this.stBar.setPosition(this.x - 11 + (11 * this.stamina / 100), this.y - 19);
+    this.stBar.width = Math.max(0, 22 * this.stamina / 100);
+    this.stBar.setVisible(this.stamina < 99);
   }
 
   // ---------- thinking ----------
 
   private think(now: number) {
-    const others = this.scene.livingOthers(this);
-    if (!others.length) { this.state = 'roam'; return; }
+    const zNear = this.scene.zombiesNear(this.x, this.y, 240);
+    const nearestZ = zNear[0] ?? null;
+    const zDist = nearestZ ? Math.hypot(nearestZ.x - this.x, nearestZ.y - this.y) : Infinity;
 
-    // panic: hurt + cowardly => run
-    if (this.hp < 40 && this.state !== 'flee' &&
-        rnd(100) < this.def.cwd * (this.scene.inFrenzy() ? 0.15 : 1)) {
-      this.startFlee(now);
+    // immediate horde danger: stand and swing, or run
+    if (nearestZ && (zDist < 150 || zNear.length >= 3)) {
+      const cornered = zDist < 42;
+      const canFight = zNear.length <= 2 && this.hp > 40;
+      const bold = rnd(100) < this.def.agg * 0.6 + (this.weapon !== 'fists' ? 22 : 0) - zNear.length * 12;
+      if (cornered || (canFight && bold)) {
+        this.state = 'fight'; this.target = nearestZ;
+      } else this.startFlee(now);
       return;
     }
 
-    // frenzy overrides caution — everyone finds someone to swing at
-    if (this.scene.inFrenzy() && this.state !== 'hunt' && Math.random() < 0.5) {
-      this.state = 'hunt';
-      this.target = this.scene.nearestOther(this, true);
+    if (this.state === 'flee') {
+      if (now > this.fleeUntil && !zNear.length) { this.state = 'roam'; this.dest = null; }
       return;
     }
 
-    const grudge = (this.lastAttacker && this.lastAttacker.state !== 'dead') ? this.lastAttacker : null;
-
-    if (this.state === 'hunt') {
-      if (!this.validTarget()) this.target = grudge || this.scene.nearestOther(this, true);
-      // mercy: gentle souls wander off instead of finishing a downed manager
-      if (this.target && this.target.state === 'down' && this.def.agg < 40 && Math.random() < 0.5) {
-        this.target = null;
-        this.state = 'roam';
+    if (this.state === 'fight' && this.target) {
+      const t = this.target;
+      if (!this.validFoe(t)) { this.state = 'roam'; this.target = null; return; }
+      const d = Math.hypot(t.x - this.x, t.y - this.y);
+      if (t.kind === 'zombie') {
+        // don't stand and trade while the rest of the horde converges on the noise
+        if (zNear.length >= 3 && zDist >= 42) { this.startFlee(now); return; }
+        if (d > 200) { this.state = 'roam'; this.target = null; this.dest = null; }
+      } else {
+        // pvp: give up on runners, save your own skin, mercy from the gentle
+        if (d > 220) { this.state = 'roam'; this.target = null; return; }
+        if (this.hp < 35 && rnd(100) < this.def.cwd) { this.startFlee(now); return; }
+        if (t.state === 'down' && this.def.agg < 50 && Math.random() < 0.6) {
+          this.state = 'roam'; this.target = null;
+        }
       }
-    } else if (this.state === 'roam') {
-      const p = (this.def.agg / 100) * 0.4 * this.scene.escalation() + (grudge ? 0.35 : 0);
-      if (Math.random() < p) {
-        this.state = 'hunt';
-        this.target = grudge || this.scene.nearestOther(this, true);
+      return;
+    }
+
+    // patch up when it's quiet
+    if (this.hp < 50 && this.medkits > 0) { this.useMedkit(now); return; }
+
+    // pvp is rare and personal: grace period first, then grudges
+    const pvpRamp = Math.min(1, now / 90000);
+    const grudge = (this.lastAttacker && this.lastAttacker.state !== 'dead' &&
+                    this.lastAttacker.state !== 'down') ? this.lastAttacker : null;
+    if (grudge && Math.hypot(grudge.x - this.x, grudge.y - this.y) < 300 &&
+        rnd(100) < (8 + this.def.agg * 0.1) * pvpRamp) {
+      this.state = 'fight'; this.target = grudge;
+      return;
+    }
+    // ...then loot disputes and the occasional cold-blooded ambush
+    const rival = this.scene.nearestSurvivor(this, 120);
+    if (rival && !zNear.length) {
+      const contesting = !!this.destLoot && rival.destLoot === this.destLoot;
+      const p = (contesting ? 6 : 0.5) * (this.def.agg / 100) * this.scene.escalation() * pvpRamp;
+      if (rnd(100) < p) {
+        this.state = 'fight'; this.target = rival;
+        this.heat += 2;
+        return;
       }
     }
+
+    // hole up when hurt, cowardly, and indoors
+    if (this.state === 'hide') {
+      if (this.hp >= 72 || zNear.length) { this.state = 'roam'; this.dest = null; }
+      return;
+    }
+    if (this.hp < 55 && this.def.cwd > 55 && poiAt(this.x, this.y) && !zNear.length) {
+      this.state = 'hide';
+      if (this.bodyId) b2Body_SetLinearVelocity(this.bodyId, new b2Vec2(0, 0));
+      return;
+    }
+
+    if (this.state === 'roam' && this.destLoot?.taken) { this.dest = null; this.destLoot = null; }
   }
 
-  private validTarget(): boolean {
-    return !!this.target && this.target !== this && this.target.state !== 'dead';
+  private validFoe(f: Foe | null): boolean {
+    return !!f && f !== (this as unknown as Foe) && f.state !== 'dead';
   }
 
   private startFlee(now: number) {
     this.state = 'flee';
     this.target = null;
+    this.dest = null;
+    this.destLoot = null;
     this.fleeUntil = now + 2000 + rnd(2000);
+  }
+
+  // ---------- scavenging ----------
+
+  private pickDestination() {
+    const items = this.scene.availableLoot();
+    if (!items.length) {
+      const p = this.scene.randomPoi();
+      this.dest = { x: p.x + rnd(60) - 30, y: p.y + rnd(40) - 20 };
+      this.destLoot = null;
+      return;
+    }
+    const need = (t: LootItem['type']) => {
+      switch (t) {
+        case 'medkit': return this.hp < 60 ? 3 : this.medkits === 0 ? 1.6 : 0.4;
+        case 'snack': return this.hp < 80 ? 1.2 : 0.5;
+        case 'bat': return this.weapon === 'fists' ? 1.5 : 0.1;
+        case 'machete': return this.weapon !== 'machete' ? 1.8 : 0;
+      }
+    };
+    const scored = items
+      .map(L => ({ L, s: need(L.type) / (100 + Math.hypot(L.x - this.x, L.y - this.y)) }))
+      .sort((a, b) => b.s - a.s);
+    const top = scored.slice(0, 3);
+    const pickItem = top[rnd(top.length) | 0].L;
+    this.dest = { x: pickItem.x, y: pickItem.y };
+    this.destLoot = pickItem;
+  }
+
+  private collectLoot(now: number) {
+    const L = this.destLoot;
+    this.state = 'roam';
+    this.dest = null;
+    this.destLoot = null;
+    if (!L || L.taken) return;
+    L.taken = true;
+    L.sprite?.destroy();
+    switch (L.type) {
+      case 'snack': this.hp = Math.min(100, this.hp + 14); break;
+      case 'medkit':
+        if (this.medkits < 2) this.medkits++;
+        else this.hp = Math.min(100, this.hp + 10);
+        break;
+      case 'bat': if (this.weapon === 'fists') this.weapon = 'bat'; break;
+      case 'machete': this.weapon = 'machete'; break;
+    }
+    this.scene.emitNoise(this.x, this.y, 110, now);
+    this.scene.onLoot(this, L);
+  }
+
+  private useMedkit(now: number) {
+    this.medkits--;
+    this.hp = Math.min(100, this.hp + 45);
+    this.scene.emitNoise(this.x, this.y, 70, now);
+    this.scene.onMedkit(this);
   }
 
   // ---------- combat ----------
 
-  private tryAttack(t: Agent, now: number) {
+  private tryAttack(t: Foe, now: number) {
     if (now < this.nextAttack || !this.bodyId) return;
-    this.nextAttack = now + (850 + rnd(550)) / this.scene.escalation();
+    const pace = Math.max(0.7, Math.min(1.6, this.scene.escalation()));
+    this.nextAttack = now + (700 + rnd(400)) / pace;
 
     // lunge at them
     const a = Math.atan2(t.y - this.y, t.x - this.x);
     b2Body_ApplyLinearImpulseToCenter(this.bodyId,
       new b2Vec2(Math.cos(a) * KNOCKBACK.lunge, Math.sin(a) * KNOCKBACK.lunge), true);
 
-    // lucky targets slip the punch
-    if (t.state !== 'down' && rnd(100) < t.def.lck * 0.18) return;
+    this.scene.emitNoise(this.x, this.y, 380, now);  // fighting rings the dinner bell
+
+    // lucky survivors slip the punch (walkers don't dodge)
+    if (t.kind === 'survivor' && t.state !== 'down' && rnd(100) < t.def.lck * 0.18) return;
 
     const crit = rnd(100) < 4 + this.def.lck * 0.12;
-    const dmg = (7 + rnd(7)) * (crit ? 2 : 1);
+    const dmg = (7 + rnd(6)) * WEAPON_MULT[this.weapon] * (crit ? 2 : 1);
     t.takeHit(this, dmg, crit, now);
   }
 
-  takeHit(from: Agent, dmg: number, crit: boolean, now: number) {
-    this.lastAttacker = from;
+  takeHit(from: Foe, dmg: number, crit: boolean, now: number) {
+    if (this.state === 'dead' || this.scene.ended) return;  // corpses don't get deader
+    if (from.kind === 'survivor') this.lastAttacker = from;
     this.scene.noteDamage(now);
+    this.heat += 2.5;
+    if (from.kind === 'survivor') from.heat += 2;
 
     if (this.bodyId) {
       const a = Math.atan2(this.y - from.y, this.x - from.x);
@@ -243,7 +434,8 @@ export class Agent {
       b2Body_ApplyLinearImpulseToCenter(this.bodyId,
         new b2Vec2(Math.cos(a) * k, Math.sin(a) * k), true);
     }
-    this.stunUntil = now + (crit ? 300 : 180);
+    // bites barely stagger (else two alternating walkers perma-stun a survivor)
+    this.stunUntil = now + (from.kind === 'zombie' ? 60 : crit ? 300 : 180);
 
     this.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     this.scene.time.delayedCall(70, () => {
@@ -253,29 +445,34 @@ export class Agent {
     if (crit) this.scene.cameras.main.shake(120, 0.004);
 
     if (this.state === 'down') {
-      if (--this.finishHits <= 0) this.die(from, 'finished', now);
+      if (--this.finishHits <= 0) {
+        const cause: DeathCause =
+          from.kind === 'zombie' ? (from.named ? 'revenge' : 'horde') : 'finished';
+        this.die(from, cause, now);
+      }
       return;
     }
 
     this.hp -= dmg;
     if (this.hp <= 0) {
       this.knockdown(from, now);
-    } else if (this.state === 'roam') {
+    } else if (this.state !== 'fight' && this.state !== 'flee') {
       // provoked: fight back or bolt, personality decides
-      if (rnd(100) < 100 - this.def.cwd) { this.state = 'hunt'; this.target = from; }
+      if (rnd(100) < 100 - this.def.cwd) { this.state = 'fight'; this.target = from; }
       else this.startFlee(now);
     }
   }
 
-  private knockdown(from: Agent, now: number) {
+  private knockdown(from: Foe, now: number) {
     this.hp = 0;
     this.state = 'down';
     this.target = null;
-    this.finishHits = 2;
+    this.finishHits = from.kind === 'survivor' ? 3 : 2;   // killing a friend takes commitment
     this.downUntil = now + 6000 + rnd(6000);
     this.downTilt = (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
     this.sprite.rotation = this.downTilt;
-    from.knockdowns++;
+    this.heat += 9;
+    if (from.kind === 'survivor') from.knockdowns++;
     this.scene.onKnockdown(this, from);
   }
 
@@ -284,13 +481,15 @@ export class Agent {
     this.state = 'flee';
     this.fleeUntil = now + 2500;
     this.sprite.rotation = 0;
+    this.heat += 4;
     this.scene.onRecover(this);
   }
 
-  private die(by: Agent | null, cause: DeathCause, now: number) {
+  die(by: Foe | null, cause: DeathCause, now: number) {
     this.state = 'dead';
     this.deathCause = cause;
     this.target = null;
+    this.heat += 14;
     if (this.bodyId) this.scene.releaseBody(this.bodyId);
     this.bodyId = null;
 
@@ -299,8 +498,22 @@ export class Agent {
     this.nameText.setText('☠ ' + this.name).setAlpha(0.55).setColor('#8fa084');
     this.hpBg.setVisible(false);
     this.hpBar.setVisible(false);
+    this.stBar.setVisible(false);
     this.scene.spawnBlood(this.x, this.y, 20, true);
-    if (by) by.kills++;
+    if (by && by.kind === 'survivor') by.kills++;
+    if (by && by.kind === 'zombie') by.revengeKills++;
     this.scene.onDeath(this, by, cause);
+  }
+
+  railStatus(): { txt: string; color: string } {
+    switch (this.state) {
+      case 'roam': return { txt: 'SCAV', color: '#8fa084' };
+      case 'loot': return { txt: 'LOOT', color: '#e8b23c' };
+      case 'fight': return { txt: 'FIGHT', color: '#e2422c' };
+      case 'flee': return { txt: 'RUN', color: '#e8b23c' };
+      case 'hide': return { txt: 'HIDE', color: '#8fa084' };
+      case 'down': return { txt: 'DOWN', color: '#e2422c' };
+      case 'dead': return { txt: '☠', color: '#5c6b54' };
+    }
   }
 }

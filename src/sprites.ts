@@ -77,6 +77,59 @@ export function drawChar(px: PxFn, o: CharOpts) {
   }
 }
 
+// Generic walkers (the anonymous horde): 3 drab palette variants, keys 'zom-0..2'.
+const ZOM_PALETTES: [number, number][] = [
+  [0x5a6b52, 0x424f3c], [0x6b5f52, 0x4f463c], [0x53616b, 0x3c474f],
+];
+
+export function bakeZombieTextures(scene: Phaser.Scene) {
+  for (let i = 0; i < ZOM_PALETTES.length; i++) {
+    const key = `zom-${i}`;
+    if (scene.textures.exists(key)) continue;
+    const cv = document.createElement('canvas');
+    cv.width = SPRITE_W * 2; cv.height = SPRITE_H;
+    const g = cv.getContext('2d')!;
+    for (const frame of [0, 1]) {
+      const ox = frame * SPRITE_W;
+      drawChar((x, y, w, h, c) => { g.fillStyle = c; g.fillRect(ox + x, y, w, h); },
+        { c1: ZOM_PALETTES[i][0], c2: ZOM_PALETTES[i][1], zombie: true, frame });
+    }
+    const tex = scene.textures.addCanvas(key, cv)!;
+    tex.add('f0', 0, 0, 0, SPRITE_W, SPRITE_H);
+    tex.add('f1', 0, SPRITE_W, 0, SPRITE_W, SPRITE_H);
+  }
+}
+
+// Loot pickup icons, keys 'loot-<type>'.
+export function bakeLootTextures(scene: Phaser.Scene) {
+  const draw: Record<string, [number, number, (g: CanvasRenderingContext2D) => void]> = {
+    'loot-medkit': [10, 8, g => {
+      g.fillStyle = '#e9e5d3'; g.fillRect(0, 0, 10, 8);
+      g.fillStyle = '#e2422c'; g.fillRect(4, 1, 2, 6); g.fillRect(2, 3, 6, 2);
+    }],
+    'loot-snack': [8, 8, g => {
+      g.fillStyle = '#e8b23c'; g.fillRect(0, 1, 8, 7);
+      g.fillStyle = '#b3821f'; g.fillRect(0, 3, 8, 2); g.fillRect(2, 0, 4, 1);
+    }],
+    'loot-bat': [4, 12, g => {
+      g.fillStyle = '#8a5a30'; g.fillRect(1, 0, 2, 12);
+      g.fillStyle = '#a8743f'; g.fillRect(0, 0, 4, 5);
+    }],
+    'loot-machete': [4, 13, g => {
+      g.fillStyle = '#b9c4c9'; g.fillRect(1, 0, 2, 9); g.fillRect(0, 1, 3, 6);
+      g.fillStyle = '#6e4a28'; g.fillRect(1, 9, 2, 4);
+    }],
+  };
+  for (const key of Object.keys(draw)) {
+    if (scene.textures.exists(key)) continue;
+    const [w, h, fn] = draw[key];
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    fn(cv.getContext('2d')!);
+    scene.textures.addCanvas(key, cv);
+  }
+}
+
 // Bake a 2-frame walk sheet per manager into the Phaser texture manager.
 // Texture key: `mgr-<i>` (survivor) / `zed-<i>` (zombie), frames 'f0' and 'f1'.
 export function bakeManagerTextures(scene: Phaser.Scene, managers: Manager[]) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Outbreak Night — Phase 1: The Brawl</title>
+  <title>Outbreak Night — Phase 1: The Outbreak</title>
   <style>
     :root {
       --night: #0a0d09; --panel: rgba(7,9,7,.85); --line: #2a3626;
@@ -39,24 +39,36 @@
     }
     #banner .sub { font-size: 16px; color: var(--toxic); letter-spacing: .3em; margin-top: 6px; }
 
-    #order { bottom: 16px; right: 16px; display: none; background: var(--panel); border: 1px solid var(--line);
+    #order { bottom: 70px; right: 16px; display: none; background: var(--panel); border: 1px solid var(--line);
       border-radius: 2px; padding: 10px 14px; font-size: 13px; color: var(--dim); letter-spacing: .08em;
       column-count: 2; column-gap: 24px; }
     #order div { padding: 1px 0; }
     #order .pk { color: var(--toxic); }
     #order b { color: var(--bone); font-weight: 400; }
 
-    #hint { bottom: 12px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
+    #hint { bottom: 64px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
+
+    #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 3px;
+      padding: 8px 8px 6px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
+    .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
+      padding: 3px 4px; width: 58px; font-size: 9px; letter-spacing: .05em; text-align: center; }
+    .chip .nm { display: block; font-size: 10px; overflow: hidden; }
+    .chip .hpb { height: 3px; background: #20291d; margin: 3px 0; }
+    .chip .hpb i { display: block; height: 100%; background: var(--toxic); }
+    .chip .st { color: var(--dim); }
+    .chip.dead { opacity: .35; }
+    .chip.dead .nm { text-decoration: line-through; }
   </style>
 </head>
 <body>
   <div id="stage">
     <div id="game"></div>
     <div id="feed" class="hud"></div>
-    <div id="status" class="hud">ALIVE <b id="alive">14</b> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span></div>
+    <div id="status" class="hud">ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span></div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [R] RESTART</div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [R] RESTART</div>
+    <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

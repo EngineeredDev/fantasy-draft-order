@@ -1,0 +1,652 @@
+import Phaser from 'phaser';
+import {
+  CreateWorld, CreateBoxPolygon, b2DefaultWorldDef, b2World_Step, b2DestroyWorld,
+  b2DestroyBody, b2Vec2, b2BodyType, b2WorldId, b2BodyId,
+} from 'phaser-box2d/dist/PhaserBox2D.js';
+import { MANAGERS } from '../data/managers';
+import { bakeManagerTextures, bakeZombieTextures, bakeLootTextures } from '../sprites';
+import { Agent, SCALE, type DeathCause, type Foe } from '../agents/Agent';
+import { Zombie } from '../agents/Zombie';
+import {
+  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, CARS, buildingWalls, poiAt,
+  type LootItem, type Poi,
+} from '../world/town';
+
+const VIEW_W = 960, VIEW_H = 540;
+const WALL = 16;                       // map border thickness
+const FIXED_DT = 1 / 60;
+const STALL_MS = 25000;                // no damage for this long => the horde catches a scent
+const ZOMBIE_CAP = 70;
+
+const FINISH_VERBS = ['finished off', 'put down', 'curb-stomped', 'showed no mercy to'];
+const DOWN_VERBS = ['decked', 'flattened', 'clobbered', 'sucker-punched', 'dropped'];
+const HORDE_VERBS = [
+  'was torn apart by the horde', 'got swarmed', 'was dragged down screaming',
+  'was eaten alive', 'disappeared under the pile',
+];
+const pick = (a: string[]) => a[Math.random() * a.length | 0];
+
+interface Noise { x: number; y: number; r: number; until: number }
+
+export class OutbreakScene extends Phaser.Scene {
+  worldId!: b2WorldId;
+  agents!: Agent[];
+  zombies!: Zombie[];
+  deadBodies!: b2BodyId[];
+  lootItems!: LootItem[];
+  noises!: Noise[];
+  risePending!: { agent: Agent; at: number }[];
+  decals!: Phaser.GameObjects.RenderTexture;
+  bloodEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  minimapG!: Phaser.GameObjects.Graphics;
+  feedEl!: HTMLElement;
+  railChips!: { hpEl: HTMLElement; stEl: HTMLElement; root: HTMLElement; lastHp: number; lastSt: string }[];
+
+  simNow = 0;
+  phAcc = 0;
+  speedMult = 1;
+  lastDamage = 0;
+  lastScentMsg = 0;
+  nextZombieAt = 0;
+  sirenOn = false;
+  ended = false;
+  elimOrder: Agent[] = [];
+
+  camTarget: Agent | null = null;
+  camHoldUntil = 0;
+  camPickAt = 0;
+  autoCam = true;
+  manualIdx = 0;
+
+  constructor() { super('outbreak'); }
+
+  create() {
+    bakeManagerTextures(this, MANAGERS);
+    bakeZombieTextures(this);
+    bakeLootTextures(this);
+    this.buildGround();
+
+    const worldDef = b2DefaultWorldDef();
+    worldDef.gravity = new b2Vec2(0, 0);
+    this.worldId = CreateWorld({ worldDef }).worldId;
+    this.deadBodies = [];
+    this.buildStatics();
+
+    // blood: particles for spray, a render texture for permanent decals
+    if (!this.textures.exists('blood-px')) {
+      const cv = document.createElement('canvas');
+      cv.width = 3; cv.height = 3;
+      const g = cv.getContext('2d')!;
+      g.fillStyle = '#a01f14'; g.fillRect(0, 0, 3, 3);
+      this.textures.addCanvas('blood-px', cv);
+    }
+    this.decals = this.add.renderTexture(MAP_W / 2, MAP_H / 2, MAP_W, MAP_H).setDepth(1);
+    this.bloodEmitter = this.add.particles(0, 0, 'blood-px', {
+      speed: { min: 30, max: 130 }, lifespan: { min: 250, max: 500 },
+      scale: { start: 1, end: 0 }, emitting: false,
+    }).setDepth(15);
+
+    this.placeLoot();
+
+    // survivors scattered across town, walkers already shambling the outskirts
+    const spawns = this.scatterPoints(MANAGERS.length, 230, []);
+    this.agents = MANAGERS.map((def, i) => new Agent(this, def, i, spawns[i].x, spawns[i].y));
+    this.zombies = [];
+    for (let i = 0; i < 10; i++) {
+      const p = this.scatterPoints(1, 0, this.agents.map(a => ({ x: a.x, y: a.y })), 450)[0];
+      this.zombies.push(new Zombie(this, p.x, p.y));
+    }
+
+    this.simNow = 0;
+    this.phAcc = 0;
+    this.speedMult = 1;
+    this.lastDamage = 0;
+    this.lastScentMsg = 0;
+    this.nextZombieAt = 8000;
+    this.sirenOn = false;
+    this.ended = false;
+    this.elimOrder = [];
+    this.risePending = [];
+    this.noises = [];
+    this.camTarget = null;
+    this.camHoldUntil = 0;
+    this.camPickAt = 0;
+    this.autoCam = true;
+
+    this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(60);
+    this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
+    this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
+
+    this.feedEl = document.getElementById('feed')!;
+    this.feedEl.innerHTML = '';
+    document.getElementById('banner')!.style.display = 'none';
+    document.getElementById('order')!.style.display = 'none';
+    this.buildRail();
+    this.updateAliveCounter();
+
+    const kb = this.input.keyboard!;
+    kb.on('keydown-ONE', () => this.setSpeed(1));
+    kb.on('keydown-TWO', () => this.setSpeed(2));
+    kb.on('keydown-THREE', () => this.setSpeed(4));
+    kb.on('keydown-R', () => this.scene.restart());
+    kb.on('keydown-A', () => { this.autoCam = true; });
+    kb.on('keydown-LEFT', () => this.cycleCam(-1));
+    kb.on('keydown-RIGHT', () => this.cycleCam(1));
+    this.events.once('shutdown', () => { b2DestroyWorld(this.worldId); });
+
+    this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
+  }
+
+  // ---------- world construction ----------
+
+  private scatterPoints(n: number, minGap: number, avoid: { x: number; y: number }[], avoidR = 0) {
+    const pts: { x: number; y: number }[] = [];
+    let attempts = 0;
+    while (pts.length < n && attempts < 3000) {
+      attempts++;
+      const gap = attempts > 800 ? minGap * 0.6 : minGap;
+      const p = { x: 150 + Math.random() * (MAP_W - 300), y: 130 + Math.random() * (MAP_H - 260) };
+      if (poiAt(p.x, p.y)) continue;
+      if (pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < gap)) continue;
+      if (avoid.some(q => Math.hypot(q.x - p.x, q.y - p.y) < avoidR)) continue;
+      pts.push(p);
+    }
+    while (pts.length < n) pts.push({ x: 150 + Math.random() * (MAP_W - 300), y: 130 + Math.random() * (MAP_H - 260) });
+    return pts;
+  }
+
+  buildGround() {
+    const g = this.add.graphics().setDepth(0);
+    g.fillStyle(0x131a10).fillRect(0, 0, MAP_W, MAP_H);
+    for (let i = 0; i < 4200; i++) {
+      g.fillStyle([0x1a2415, 0x0e130b, 0x18220f][Math.random() * 3 | 0]);
+      g.fillRect(Math.random() * MAP_W | 0, Math.random() * MAP_H | 0, 3, 3);
+    }
+    // roads through the middle of town
+    g.fillStyle(0x181b15).fillRect(0, 778, MAP_W, 64).fillRect(1408, 0, 64, MAP_H);
+    g.fillStyle(0x2e332a);
+    for (let x = 20; x < MAP_W; x += 96) g.fillRect(x, 808, 40, 4);
+    for (let y = 20; y < MAP_H; y += 96) g.fillRect(1438, y, 4, 40);
+    // building floors + labels
+    for (const p of POIS) {
+      g.fillStyle(0x10150d).fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+      this.add.text(p.x, p.y, p.name, {
+        fontFamily: 'Menlo, monospace', fontSize: '11px', color: '#5c6b54',
+      }).setOrigin(0.5).setResolution(3).setAlpha(0.85).setDepth(5);
+    }
+    g.lineStyle(4, 0x2a3626).strokeRect(WALL, WALL, MAP_W - WALL * 2, MAP_H - WALL * 2);
+  }
+
+  buildStatics() {
+    const solids: { x: number; y: number; hx: number; hy: number }[] = [
+      { x: MAP_W / 2, y: WALL / 2, hx: MAP_W / 2, hy: WALL / 2 },
+      { x: MAP_W / 2, y: MAP_H - WALL / 2, hx: MAP_W / 2, hy: WALL / 2 },
+      { x: WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
+      { x: MAP_W - WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
+      ...CARS,
+    ];
+    for (const p of POIS) solids.push(...buildingWalls(p));
+    for (const s of solids) {
+      CreateBoxPolygon({
+        worldId: this.worldId, type: b2BodyType.b2_staticBody,
+        position: new b2Vec2(s.x / SCALE, s.y / SCALE),
+        size: new b2Vec2(s.hx / SCALE, s.hy / SCALE), friction: 0.1,
+      });
+    }
+    // visuals: building walls + cars
+    for (const p of POIS) {
+      for (const w of buildingWalls(p)) {
+        this.add.rectangle(w.x, w.y, w.hx * 2, w.hy * 2, 0x2e3a29)
+          .setStrokeStyle(1, 0x40503a).setDepth(6);
+      }
+    }
+    for (const c of CARS) {
+      this.add.rectangle(c.x, c.y, c.hx * 2, c.hy * 2, 0x27303c)
+        .setStrokeStyle(2, 0x36414f).setDepth(6);
+    }
+  }
+
+  placeLoot() {
+    this.lootItems = [];
+    for (const p of POIS) {
+      for (const type of p.loot) {
+        const x = p.x - p.w / 2 + 42 + Math.random() * (p.w - 84);
+        const y = p.y - p.h / 2 + 36 + Math.random() * (p.h - 72);
+        this.lootItems.push({ x, y, type, at: 'the ' + p.name, taken: false });
+      }
+    }
+    for (const o of OUTDOOR_LOOT) {
+      this.lootItems.push({ x: o.x, y: o.y, type: o.type, at: 'the street', taken: false });
+    }
+    for (const L of this.lootItems) {
+      L.sprite = this.add.image(L.x, L.y, `loot-${L.type}`).setScale(2).setDepth(4);
+    }
+  }
+
+  // ---------- main loop ----------
+
+  update(_: number, deltaMs: number) {
+    const dt = Math.min(deltaMs, 50) / 1000 * this.speedMult;
+    this.simNow += dt * 1000;
+
+    if (!this.ended && this.simNow - this.lastDamage > STALL_MS) {
+      // anti-stall: the horde catches a scent and converges
+      this.lastDamage = this.simNow;
+      for (const z of this.zombies) {
+        if (z.state !== 'dead' && !z.target) {
+          z.target = this.nearestSurvivorTo(z.x, z.y, 1e5);
+        }
+      }
+      if (this.simNow - this.lastScentMsg > 30000) {
+        this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
+        this.lastScentMsg = this.simNow;
+      }
+    }
+    const t = this.simNow / 1000 | 0;
+    document.getElementById('clock')!.textContent =
+      `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+
+    for (const a of this.agents) a.update(dt, this.simNow);
+    for (const z of this.zombies) z.update(dt, this.simNow);
+
+    // the dead rise
+    for (let i = this.risePending.length - 1; i >= 0; i--) {
+      const r = this.risePending[i];
+      if (this.simNow >= r.at) {
+        this.risePending.splice(i, 1);
+        if (this.ended) continue;
+        this.rise(r.agent);
+      }
+    }
+
+    this.spawnZombies();
+    this.noises = this.noises.filter(n => n.until > this.simNow);
+
+    for (const id of this.deadBodies) b2DestroyBody(id);
+    this.deadBodies.length = 0;
+
+    this.phAcc = Math.min(this.phAcc + dt, FIXED_DT * 8);
+    while (this.phAcc >= FIXED_DT) {
+      b2World_Step(this.worldId, FIXED_DT, 4);
+      this.phAcc -= FIXED_DT;
+    }
+
+    this.updateCamera(dt);
+    this.drawMinimap();
+    this.updateRail();
+  }
+
+  private spawnZombies() {
+    if (this.ended || this.simNow < this.nextZombieAt) return;
+    const living = this.zombies.filter(z => z.state !== 'dead').length;
+    const rampT = Math.min(1, this.simNow / 480000);
+    let interval = (10000 - rampT * 8000) / (1 + this.turned() * 0.04);
+    if (this.sirenOn) interval = Math.min(interval, 2600);
+    this.nextZombieAt = this.simNow + interval;
+    if (living >= ZOMBIE_CAP) return;
+
+    const alive = this.livingSurvivors();
+    let x = 40, y = 40;
+    if (alive.length > 0 && alive.length <= 4) {
+      // endgame: spawn on a ring around the survivors and squeeze
+      const cx = alive.reduce((s, a) => s + a.x, 0) / alive.length;
+      const cy = alive.reduce((s, a) => s + a.y, 0) / alive.length;
+      const ang = Math.random() * Math.PI * 2;
+      const r = 600 + Math.random() * 300;
+      x = Phaser.Math.Clamp(cx + Math.cos(ang) * r, 40, MAP_W - 40);
+      y = Phaser.Math.Clamp(cy + Math.sin(ang) * r, 40, MAP_H - 40);
+    } else {
+      // creep in from the map edges
+      for (let i = 0; ; i++) {
+        const side = Math.random() * 4 | 0;
+        x = side < 2 ? 40 + Math.random() * (MAP_W - 80) : side === 2 ? 40 : MAP_W - 40;
+        y = side >= 2 ? 40 + Math.random() * (MAP_H - 80) : side === 0 ? 40 : MAP_H - 40;
+        if (i >= 8 || !alive.some(a => Math.hypot(a.x - x, a.y - y) < 320)) break;
+      }
+    }
+    this.zombies.push(new Zombie(this, x, y));
+    this.updateAliveCounter();
+  }
+
+  private rise(a: Agent) {
+    a.sprite.setAlpha(0.35);
+    a.nameText.setVisible(false);
+    const z = new Zombie(this, a.x, a.y, { index: a.index, name: a.name });
+    this.zombies.push(z);
+    this.feed(`🧟 <b>☠ ${a.name}</b> RISES — the horde grows`, 'event');
+    const near = this.nearestSurvivorTo(a.x, a.y, 400);
+    if (near) near.heat += 5;
+    this.updateAliveCounter();
+  }
+
+  // ---------- queries used by agents & zombies ----------
+
+  livingSurvivors() {
+    return this.agents.filter(a => a.state !== 'dead');
+  }
+
+  nearestSurvivorTo(x: number, y: number, range: number): Agent | null {
+    let best: Agent | null = null, bd = range;
+    for (const a of this.agents) {
+      if (a.state === 'dead') continue;
+      const d = Math.hypot(a.x - x, a.y - y);
+      if (d < bd) { bd = d; best = a; }
+    }
+    return best;
+  }
+
+  nearestSurvivor(me: Agent, range: number): Agent | null {
+    let best: Agent | null = null, bd = range;
+    for (const a of this.agents) {
+      if (a === me || a.state === 'dead' || a.state === 'down') continue;
+      const d = Math.hypot(a.x - me.x, a.y - me.y);
+      if (d < bd) { bd = d; best = a; }
+    }
+    return best;
+  }
+
+  zombiesNear(x: number, y: number, r: number): Zombie[] {
+    const out: { z: Zombie; d: number }[] = [];
+    for (const z of this.zombies) {
+      if (z.state === 'dead') continue;
+      const d = Math.hypot(z.x - x, z.y - y);
+      if (d < r) out.push({ z, d });
+    }
+    return out.sort((a, b) => a.d - b.d).map(o => o.z);
+  }
+
+  nearestThreatTo(me: Agent): { x: number; y: number } | null {
+    const z = this.zombiesNear(me.x, me.y, 300)[0];
+    if (z) return z;
+    if (me.lastAttacker && me.lastAttacker.state !== 'dead') return me.lastAttacker;
+    return null;
+  }
+
+  availableLoot() {
+    return this.lootItems.filter(L => !L.taken);
+  }
+
+  randomPoi(): Poi {
+    return POIS[Math.random() * POIS.length | 0];
+  }
+
+  emitNoise(x: number, y: number, r: number, now: number) {
+    this.noises.push({ x, y, r, until: now + 2500 });
+  }
+
+  noiseFor(x: number, y: number, now: number): Noise | null {
+    let best: Noise | null = null;
+    for (const n of this.noises) {
+      if (n.until < now) continue;
+      if (Math.hypot(n.x - x, n.y - y) > n.r) continue;
+      if (!best || n.until > best.until) best = n;
+    }
+    return best;
+  }
+
+  // bites start weak and sharpen as the night goes on — buys the quiet first act
+  biteRamp() {
+    return 0.55 + 0.45 * Math.min(1, this.simNow / 300000);
+  }
+
+  escalation() {
+    const ramp = Math.min(1, Math.max(0.25, this.simNow / 180000));
+    return ramp * (1 + this.turned() * 0.05);
+  }
+
+  encroach() {
+    return Math.min(0.55, this.simNow / 600000 * 0.4 + this.turned() * 0.03);
+  }
+
+  turned() { return this.elimOrder.length; }
+  noteDamage(now: number) { this.lastDamage = now; }
+  releaseBody(id: b2BodyId) { this.deadBodies.push(id); }
+
+  // ---------- camera director ----------
+
+  private cycleCam(dir: number) {
+    const alive = this.livingSurvivors();
+    if (!alive.length) return;
+    this.autoCam = false;
+    this.manualIdx = (this.manualIdx + dir + alive.length) % alive.length;
+    this.camTarget = alive[this.manualIdx];
+  }
+
+  private interest(a: Agent): number {
+    return a.heat
+      + this.zombiesNear(a.x, a.y, 220).length * 1.4
+      + (a.state === 'fight' ? 3 : 0)
+      + (a.state === 'down' ? 8 : 0)
+      + (a.state === 'flee' ? 1.5 : 0)
+      + (100 - a.hp) * 0.02;
+  }
+
+  private updateCamera(dt: number) {
+    if (this.ended) return;
+    if (this.autoCam && this.simNow >= this.camPickAt) {
+      this.camPickAt = this.simNow + 400;
+      const alive = this.livingSurvivors();
+      if (alive.length) {
+        let best = alive[0], bs = -1;
+        for (const a of alive) {
+          const s = this.interest(a);
+          if (s > bs) { bs = s; best = a; }
+        }
+        if (!this.camTarget || this.camTarget.state === 'dead') {
+          if (!this.camTarget || this.simNow >= this.camHoldUntil) {
+            this.camTarget = best;
+            this.camHoldUntil = this.simNow + 3500;
+          }
+        } else if (this.simNow >= this.camHoldUntil &&
+                   bs > this.interest(this.camTarget) + 3) {
+          this.camTarget = best;
+          this.camHoldUntil = this.simNow + 3500;
+        }
+      }
+    }
+    const t = this.camTarget;
+    if (!t) return;
+    const cam = this.cameras.main;
+    const k = Math.min(1, dt * 3);
+    cam.scrollX += ((t.x - VIEW_W / 2) - cam.scrollX) * k;
+    cam.scrollY += ((t.y - VIEW_H / 2) - cam.scrollY) * k;
+  }
+
+  // ---------- HUD: minimap + tracker rail ----------
+
+  private drawMinimap() {
+    const g = this.minimapG;
+    const s = 180 / MAP_W;
+    const ox = VIEW_W - 196, oy = 40;
+    g.clear();
+    g.fillStyle(0x070907, 0.82).fillRect(ox - 4, oy - 4, 188, MAP_H * s + 8);
+    g.lineStyle(1, 0x2a3626).strokeRect(ox - 4, oy - 4, 188, MAP_H * s + 8);
+    g.fillStyle(0x2a3626, 1);
+    for (const p of POIS) g.fillRect(ox + (p.x - p.w / 2) * s, oy + (p.y - p.h / 2) * s, p.w * s, p.h * s);
+    for (const z of this.zombies) {
+      if (z.state === 'dead') continue;
+      if (z.named) g.fillStyle(0xe2422c, 0.95).fillRect(ox + z.x * s - 1, oy + z.y * s - 1, 3, 3);
+      else g.fillStyle(0x6fae4a, 0.7).fillRect(ox + z.x * s - 1, oy + z.y * s - 1, 2, 2);
+    }
+    for (const a of this.agents) {
+      if (a.state === 'dead') continue;
+      g.fillStyle(a.def.c1, 1).fillRect(ox + a.x * s - 1.5, oy + a.y * s - 1.5, 3.5, 3.5);
+    }
+    const cam = this.cameras.main;
+    g.lineStyle(1, 0x8fa084, 0.7)
+      .strokeRect(ox + cam.scrollX * s, oy + cam.scrollY * s, VIEW_W * s, VIEW_H * s);
+  }
+
+  private buildRail() {
+    const rail = document.getElementById('rail')!;
+    rail.innerHTML = '';
+    this.railChips = this.agents.map(a => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      const hex = '#' + a.def.c1.toString(16).padStart(6, '0');
+      chip.innerHTML =
+        `<span class="nm" style="color:${hex}">${a.name}</span>` +
+        `<div class="hpb"><i style="width:100%"></i></div><span class="st">SCAV</span>`;
+      rail.appendChild(chip);
+      return {
+        root: chip,
+        hpEl: chip.querySelector('.hpb i') as HTMLElement,
+        stEl: chip.querySelector('.st') as HTMLElement,
+        lastHp: 100, lastSt: 'SCAV',
+      };
+    });
+  }
+
+  private updateRail() {
+    for (let i = 0; i < this.agents.length; i++) {
+      const a = this.agents[i], c = this.railChips[i];
+      const hp = Math.round(a.hp);
+      if (hp !== c.lastHp) {
+        c.lastHp = hp;
+        c.hpEl.style.width = Math.max(0, hp) + '%';
+        c.hpEl.style.background = hp > 60 ? '#8fe23f' : hp > 30 ? '#e8b23c' : '#e2422c';
+      }
+      const st = a.railStatus();
+      if (st.txt !== c.lastSt) {
+        c.lastSt = st.txt;
+        c.stEl.textContent = st.txt;
+        c.stEl.style.color = st.color;
+        if (a.state === 'dead') c.root.classList.add('dead');
+      }
+    }
+  }
+
+  // ---------- effects ----------
+
+  spawnBlood(x: number, y: number, n: number, pool: boolean) {
+    this.bloodEmitter.explode(n, x, y);
+    const g = this.make.graphics({}, false);
+    if (pool) {
+      g.fillStyle(0x5a1410, 0.9).fillEllipse(x, y + 6, 26 + Math.random() * 14, 14 + Math.random() * 8);
+    }
+    for (let i = 0; i < (pool ? 10 : 3); i++) {
+      g.fillStyle(0x6e1812, 0.85)
+        .fillRect(x + Phaser.Math.Between(-14, 14), y + Phaser.Math.Between(-10, 12), 2, 2);
+    }
+    this.decals.draw(g);
+    g.destroy();
+  }
+
+  // ---------- feed & flow ----------
+
+  feed(html: string, cls = '') {
+    const div = document.createElement('div');
+    div.className = 'feed-item ' + cls;
+    div.innerHTML = html;
+    this.feedEl.prepend(div);
+    while (this.feedEl.children.length > 7) this.feedEl.lastChild!.remove();
+    let i = 0;
+    for (const c of this.feedEl.children) (c as HTMLElement).style.opacity = String(1 - (i++ * 0.11));
+  }
+
+  onKnockdown(who: Agent, by: Foe) {
+    if (by.kind === 'survivor') {
+      this.feed(`<b>${by.name}</b> ${pick(DOWN_VERBS)} <b>${who.name}</b> — down, crawling`);
+    } else if (by.named) {
+      this.feed(`<b>☠ ${by.named.name}</b> dragged down <b>${who.name}</b>`, 'kill');
+    } else {
+      this.feed(`<b>${who.name}</b> is down — the horde closes in`, 'kill');
+    }
+  }
+
+  onRecover(who: Agent) {
+    this.feed(`<b>${who.name}</b> is back on their feet!`, 'good');
+  }
+
+  onLoot(who: Agent, L: LootItem) {
+    who.heat += L.type === 'machete' ? 4 : 1;
+    if (L.type === 'snack') return;
+    const item = L.type === 'medkit' ? 'a med kit' : L.type === 'bat' ? 'a bat' : 'the machete';
+    this.feed(`<b>${who.name}</b> grabbed ${item} at ${L.at}`, L.type === 'machete' ? 'good' : '');
+  }
+
+  onMedkit(who: Agent) {
+    this.feed(`<b>${who.name}</b> patched up with a med kit`, 'good');
+  }
+
+  onZombieKilled(z: Zombie, by: Agent) {
+    by.zKills++;
+    by.heat += z.named ? 5 : 1;
+    if (z.named) {
+      this.feed(`<b>${by.name}</b> put <b>☠ ${z.named.name}</b> down for good`, 'kill');
+    } else if (by.zKills === 1 || by.zKills % 4 === 0) {
+      this.feed(`<b>${by.name}</b> has put down ${by.zKills} walker${by.zKills > 1 ? 's' : ''}`);
+    }
+  }
+
+  onDeath(who: Agent, by: Foe | null, cause: DeathCause) {
+    if (this.elimOrder.includes(who)) return;
+    this.elimOrder.push(who);
+    console.log(`DEATH ${this.elimOrder.length}: ${who.name} (${cause}) at ${(this.simNow / 1000).toFixed(0)}s`);
+    switch (cause) {
+      case 'horde': this.feed(`<b>${who.name}</b> ${pick(HORDE_VERBS)}`, 'kill'); break;
+      case 'revenge':
+        this.feed(`💀 REVENGE — <b>☠ ${(by as Zombie).named!.name}</b> killed <b>${who.name}</b>`, 'kill');
+        break;
+      case 'finished':
+        this.feed(`<b>${(by as Agent).name}</b> ${pick(FINISH_VERBS)} <b>${who.name}</b>`, 'kill');
+        break;
+      case 'bleed': this.feed(`<b>${who.name}</b> bled out`, 'kill'); break;
+    }
+    this.updateAliveCounter();
+
+    // camera: hold on the corpse long enough to catch the rise
+    this.camTarget = who;
+    this.camHoldUntil = this.simNow + 5200;
+    this.camPickAt = this.simNow + 5200;
+
+    if (!this.ended) this.risePending.push({ agent: who, at: this.simNow + 3500 + Math.random() * 2000 });
+
+    const alive = this.agents.filter(a => a.state !== 'dead');
+    if (!this.sirenOn && alive.length <= 3 && alive.length > 1) {
+      this.sirenOn = true;
+      this.feed('🚨 FINAL SIREN — THE WHOLE HORDE CONVERGES', 'event');
+    }
+    if (alive.length === 1 && !this.ended) this.endGame(alive[0], false);
+    else if (alive.length === 0 && !this.ended) this.endGame(who, true);
+  }
+
+  updateAliveCounter() {
+    document.getElementById('alive')!.textContent = String(
+      this.agents ? this.agents.filter(a => a.state !== 'dead').length : MANAGERS.length);
+    document.getElementById('horde')!.textContent = String(
+      this.zombies ? this.zombies.filter(z => z.state !== 'dead').length : 0);
+  }
+
+  setSpeed(n: number) {
+    this.speedMult = n;
+    document.getElementById('speed')!.textContent = n + '×';
+  }
+
+  endGame(winner: Agent, allDead: boolean) {
+    this.ended = true;
+    if (winner.state !== 'dead') winner.state = 'roam';
+
+    document.getElementById('winner')!.textContent =
+      winner.name + (allDead ? ' FELL LAST' : ' SURVIVES');
+    document.getElementById('banner')!.style.display = 'block';
+
+    const orderEl = document.getElementById('order')!;
+    const picks = allDead
+      ? this.elimOrder.slice().reverse()
+      : [winner, ...this.elimOrder.slice().reverse()];
+    orderEl.innerHTML = '<div style="color:#e9e5d3;letter-spacing:.2em;margin-bottom:6px">DRAFT ORDER</div>' +
+      picks.map((a, i) =>
+        `<div><span class="pk">${String(i + 1).padStart(2, '0')}</span> <b>${a.name}</b>` +
+        `${a.zKills ? ` <span style="color:#8fe23f">🧟${a.zKills}</span>` : ''}` +
+        `${a.kills ? ` <span style="color:#e2422c">✕${a.kills}</span>` : ''}</div>`).join('');
+    orderEl.style.display = 'block';
+
+    this.cameras.main.pan(winner.x, winner.y, 1200, 'Sine.easeInOut');
+    this.cameras.main.zoomTo(1.6, 1200, 'Sine.easeInOut');
+    this.feed(allDead
+      ? `🏆 nobody made it out — <b>${winner.name}</b> outlasted them all, takes PICK №1`
+      : `🚁 EXTRACTION — <b>${winner.name}</b> SURVIVES THE NIGHT, takes PICK №1`, 'good');
+    console.log(`RUN COMPLETE in ${(this.simNow / 1000).toFixed(0)}s sim time`);
+  }
+}

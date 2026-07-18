@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ArenaScene } from './scenes/ArenaScene';
+import { OutbreakScene } from './scenes/OutbreakScene';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -12,5 +12,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [ArenaScene],
+  scene: [OutbreakScene],
 });
