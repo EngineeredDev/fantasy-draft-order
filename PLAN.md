@@ -44,7 +44,9 @@ The stream is a broadcast with a sim at the center, not a raw sim:
 | Pacing valves | Authored world events: blizzard, supply drop, horde breach, etc. |
 | Betting | Pregame predicted-finish-order contest + live prop bets between ceremonies. Currency: **brains**. Bets never influence the outcome. |
 | Companion site | Public mobile page via cloudflared tunnel from the Node sidecar. No auth — magic-link URLs per manager (`/join/<token>`). Tracks your character, board, feed; collects all bets. |
-| Spoiler protection | Companion feed buffered by a configurable offset to match stream delay; bet locking on server time. (Moot if streaming via low-latency Discord instead of Twitch.) |
+| Stream platform | **Twitch** (decided 2026-07-18). The companion feed therefore needs the spoiler buffer — build it as a config knob in Phase 5. |
+| Spoiler protection | Companion feed buffered by a configurable offset to match Twitch delay; bet locking on server time. |
+| Commentary LLM | **OpenRouter** (`OPENROUTER_API_KEY` + swappable `BOOTH_MODEL`, default Claude Sonnet 4.5) so different models can be A/B'd for comedy. TTS is a separate abstraction regardless (neither OpenRouter nor Anthropic does TTS): browser speechSynthesis is v0; OpenAI vs ElevenLabs decided after hearing the show end-to-end. |
 
 ## Build phases
 
@@ -81,11 +83,21 @@ we rethink before investing further.
         wide shot (zoom 0.34, whole map in frame) as an **establishing shot** the
         director cuts to after ceremonies / during quiet stretches — 14 dots
         scattering between buildings with the horde filtering in reads like a war map
-- [ ] **Phase 3 — The commentary booth**
-  - [ ] Node sidecar; sim → sidecar event stream
-  - [ ] Claude prompt w/ league lore file; Brick & Howie personas
-  - [ ] TTS + audio queue (pick provider; browser speechSynthesis as v0)
-  - [ ] Pregame hype tapes + ceremony eulogies (pre-generated, fill-in-the-blank details)
+- [x] **Phase 3 — The commentary booth**
+  - [x] Node sidecar (`npm run sidecar`, ws://7777); sim streams events out over
+        WebSocket, gets Brick & Howie lines back; fully optional — sim runs
+        unchanged if the sidecar is down; mock mode (canned lines) without a key
+  - [x] LLM via OpenRouter w/ league lore file (`sidecar/lore.md`, placeholder
+        until Phase 6); Brick & Howie personas; "seconds since last mentioned"
+        fairness nudge; banter batched every ~14s from the event buffer
+  - [x] TTS + audio queue: browser speechSynthesis v0 (two voices via pitch/rate),
+        lower-third captions, [M] mute, watchdog for audio-less environments;
+        provider abstraction slot for OpenAI/ElevenLabs later
+  - [x] Ceremony eulogies generated live at death (requested at enqueue so
+        they're ready when the card shows; card holds up to 40s while they play;
+        canned fallback on any failure) + world-event reaction lines over the
+        amber cards + pregame hype tapes via `?pregame` (sim freezes until the
+        14 tale-of-the-tape cards run through the ceremony queue)
 - [ ] **Phase 4 — Art & juice**
   - [ ] Research + pick zombie-town tileset and character sprites (Kenney / itch.io)
   - [ ] Real town map (pharmacy, diner, motel, hardware store…)
@@ -112,12 +124,33 @@ we rethink before investing further.
 
 ## Open questions
 
-- [ ] Twitch (needs spoiler buffer) vs Discord screen-share (low latency) for the stream
-- [ ] TTS provider: OpenAI TTS (cheap, good) vs ElevenLabs (best voices, ~10× cost) — decide in Phase 3
+- [x] ~~Twitch vs Discord~~ — **Twitch** (2026-07-18); spoiler buffer required in Phase 5
+- [ ] TTS provider: OpenAI TTS (cheap, good) vs ElevenLabs (best voices, ~10× cost) — decide after hearing the speechSynthesis v0 show end-to-end
+- [ ] Which BOOTH_MODEL is funniest — OpenRouter makes this swappable; A/B during rehearsals
 - [ ] Real prize for winning the prediction contest?
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (Phase 3)** — Built the commentary booth. **Decisions:** stream on **Twitch**
+  (spoiler buffer becomes a Phase 5 requirement); commentary LLM via **OpenRouter** (swappable
+  `BOOTH_MODEL`, default Claude Sonnet 4.5) so models can be A/B'd for comedy; TTS is its own
+  abstraction (no LLM router does audio out) — **speechSynthesis v0 now**, OpenAI/ElevenLabs
+  after Matt hears a full show. **Architecture:** Node sidecar (`sidecar/`, ws://7777) holds the
+  personas + lore and all LLM calls; the browser `Booth` streams events out and plays lines back
+  through a TTS/caption queue. Everything is tagged: eulogies and event reactions carry the tag
+  of their ceremony card, and the card **holds** (up to 40s obit / 18s event) while tagged audio
+  is pending/speaking — this is the mechanism that stretches ceremonies from ~10s toward ~45s.
+  Eulogies are generated live at death-enqueue time (ready by card-show; canned fallback on any
+  error/timeout — the show never goes silent, and the sim runs unchanged with no sidecar at all).
+  Pregame hype tapes (`?pregame`): sim freezes until one big LLM call cuts 14 tapes, which run
+  as tale-of-the-tape cards through the ceremony queue. Fairness counter nudges the prompt with
+  managers unmentioned for 90s. Verified live via Playwright: real OpenRouter tapes/banter/
+  eulogies flowing ("MATT actually engaging instead of hiding? The cowardice stats said this was
+  impossible!"), captions over held cards, mock mode clean, booth-off run clean. Late-arriving
+  eulogies for already-closed cards are dropped (closed-tag set). Known v0 limits: speechSynthesis
+  voices are robotic (provider upgrade pending) and browser autoplay policy may need one click
+  before audio starts.
 
 - **2026-07-18 (Phase 2)** — Phase 1 declared **GO** by Matt; built the broadcast skeleton.
   Elimination Ceremonies are timed in **real ms, not sim ms** (the broadcast doesn't speed up
