@@ -71,9 +71,12 @@ we rethink before investing further.
         card → pick lock → countdown → resume; ceremonies queue; SPACE skips;
         `?turbo` shortens for rehearsals; hand-written epitaphs until Phase 3 eulogies)
   - [x] Big Board overlay (persistent draft-order board, fills bottom-up, cause icons;
+        vertically centered right so it clears the minimap; `B` toggles it;
         tracker rail + minimap shipped early in Phase 1)
   - [x] World events system + basic scheduler (supply drop, horde breach, blackout;
-        first at ~95–125s sim, then every 70–110s, never during a ceremony)
+        first at ~95–125s sim, then every 70–110s, never during a ceremony); each
+        event announces itself with an amber takeover card (icon, subtitle, flavor
+        line) through the same queue as the elimination ceremonies
   - [x] Camera polish: killcam slow-mo, zoom punches on ceremonies; the full-town
         wide shot (zoom 0.34, whole map in frame) as an **establishing shot** the
         director cuts to after ceremonies / during quiet stretches — 14 dots

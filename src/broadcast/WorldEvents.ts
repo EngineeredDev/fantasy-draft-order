@@ -7,6 +7,27 @@ type Kind = 'supply' | 'breach' | 'blackout';
 const rnd = (n: number) => Math.random() * n;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+const FLAVOR: Record<Kind, string[]> = {
+  supply: [
+    'Somebody up there still thinks this is a rescue mission.',
+    'Med kits, steel, and a dinner bell for the dead.',
+    'Fourteen managers, one crate. Do the math.',
+    'Nothing brings old friends together like free stuff.',
+  ],
+  breach: [
+    'The fence was never going to hold.',
+    'They found a way in. They always find a way in.',
+    'Whoever was on watch duty is fired. And probably eaten.',
+    'The neighborhood just got a lot less exclusive.',
+  ],
+  blackout: [
+    'The dark belongs to them now.',
+    'Somebody forgot to pay the electric bill.',
+    'You can’t see them. They can smell you.',
+    'The town votes to turn the lights back on. Motion denied.',
+  ],
+};
+
 // Authored pacing valves, fired on a sim-time scheduler to manufacture drama
 // during lulls: loot rushes, spawn bursts, and darkness. Never fires while a
 // ceremony holds the screen.
@@ -55,6 +76,11 @@ export class WorldEvents {
     const near = POIS.reduce((b, p) =>
       Math.hypot(p.x - x, p.y - y) < Math.hypot(b.x - x, b.y - y) ? p : b);
     s.feed(`📦 SUPPLY DROP INBOUND — flare spotted near the ${near.name}`, 'event');
+    s.ceremony.enqueueEvent({
+      icon: '📦', title: 'SUPPLY DROP',
+      subtitle: `FLARE SPOTTED NEAR THE ${near.name}`,
+      flavor: FLAVOR.supply,
+    });
     const flare = s.add.circle(x, y, 7, 0xe8b23c).setDepth(30);
     s.tweens.add({ targets: flare, alpha: 0.25, scale: 2.2, duration: 320, yoyo: true, repeat: 12 });
     s.time.delayedCall(9000, () => flare.destroy());
@@ -109,6 +135,11 @@ export class WorldEvents {
     }
     s.updateAliveCounter();
     s.feed(`🧟 HORDE BREACH — they're pouring in from the ${side.name}`, 'event');
+    s.ceremony.enqueueEvent({
+      icon: '🧟', title: 'HORDE BREACH',
+      subtitle: `THE ${side.name} FENCE GAVE WAY — ${n} MORE INSIDE`,
+      flavor: FLAVOR.breach,
+    });
     const closest = s.nearestSurvivorTo(side.x, side.y, 1e5);
     if (closest) closest.heat += 4;
   }
@@ -121,5 +152,10 @@ export class WorldEvents {
     this.blackoutUntil = now + 20000;
     document.getElementById('blackout')!.classList.add('on');
     s.feed('🌑 BLACKOUT — the grid is down, and they hunt in the dark', 'event');
+    s.ceremony.enqueueEvent({
+      icon: '🌑', title: 'BLACKOUT',
+      subtitle: 'THE GRID IS DOWN — THEY SEE FARTHER THAN YOU',
+      flavor: FLAVOR.blackout,
+    });
   }
 }

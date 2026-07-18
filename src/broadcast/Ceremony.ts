@@ -40,6 +40,7 @@ const BOARD_ICON: Record<DeathCause, string> = {
 };
 
 interface Obit {
+  kind: 'obit';
   agent: Agent;
   cause: DeathCause;
   byLabel: string | null;
@@ -48,22 +49,33 @@ interface Obit {
   simSec: number;
 }
 
+// world-event announcement: same takeover treatment, amber instead of blood
+export interface EventCard {
+  kind: 'event';
+  icon: string;
+  title: string;
+  subtitle: string;
+  flavor: string[];
+}
+
+type Item = Obit | EventCard;
 type Phase = 'idle' | 'killcam' | 'card' | 'count';
 
-// The Elimination Ceremony takeover: killcam slow-mo on the corpse, then a
-// full-screen obituary card while the sim is frozen, a countdown, and back to
-// the outbreak. Ceremonies queue if deaths pile up. Timed in real ms, not sim
-// ms — the broadcast doesn't speed up because the sim does. `?turbo` shortens
-// everything for rehearsal and headless test runs.
+// The broadcast takeover: full-screen cards while the sim is frozen. Deaths
+// get the full Elimination Ceremony (killcam slow-mo on the corpse, obituary,
+// pick lock, countdown); world events get a shorter announcement card. Cards
+// queue if they pile up. Timed in real ms, not sim ms — the broadcast doesn't
+// speed up because the sim does. `?turbo` shortens everything for rehearsal
+// and headless test runs.
 export class Ceremony {
-  private queue: Obit[] = [];
+  private queue: Item[] = [];
   private phase: Phase = 'idle';
   private left = 0;
-  private current: Obit | null = null;
+  private current: Item | null = null;
   private prevZoom = 1;
   private locked = false;
   private lastCount = -1;
-  private T: { killcam: number; card: number; count: number };
+  private T: { killcam: number; card: number; count: number; event: number };
 
   private veil = document.getElementById('ceremony')!;
   private card = document.getElementById('obit')!;
@@ -71,8 +83,8 @@ export class Ceremony {
   constructor(private scene: OutbreakScene) {
     const turbo = new URLSearchParams(location.search).has('turbo');
     this.T = turbo
-      ? { killcam: 450, card: 1100, count: 700 }
-      : { killcam: 1700, card: 5600, count: 2400 };
+      ? { killcam: 450, card: 1100, count: 700, event: 800 }
+      : { killcam: 1700, card: 5600, count: 2400, event: 3400 };
   }
 
   enqueue(agent: Agent, cause: DeathCause, by: Foe | null) {
@@ -81,10 +93,14 @@ export class Ceremony {
     if (cause === 'revenge' && by?.kind === 'zombie' && by.named) byLabel = '☠ ' + by.named.name;
     if (cause === 'finished' && by?.kind === 'survivor') byLabel = by.name;
     this.queue.push({
-      agent, cause, byLabel, elimNo,
+      kind: 'obit', agent, cause, byLabel, elimNo,
       pickNo: 15 - elimNo,
       simSec: this.scene.simNow / 1000 | 0,
     });
+  }
+
+  enqueueEvent(e: Omit<EventCard, 'kind'>) {
+    this.queue.push({ kind: 'event', ...e });
   }
 
   get active() { return this.phase !== 'idle'; }
@@ -101,10 +117,12 @@ export class Ceremony {
     }
     this.left -= realDt * 1000;
     if (this.phase === 'killcam') {
-      this.scene.camTarget = this.current!.agent;   // hold the corpse
+      this.scene.camTarget = (this.current as Obit).agent;   // hold the corpse
       if (this.left <= 0) this.showCard();
     } else if (this.phase === 'card') {
-      if (this.left <= 0) { this.phase = 'count'; this.left = this.T.count; this.lastCount = -1; }
+      if (this.left > 0) return;
+      if (this.current!.kind === 'event') { this.finish(); return; }
+      this.phase = 'count'; this.left = this.T.count; this.lastCount = -1;
     } else {
       const n = Math.max(1, Math.ceil(this.left / (this.T.count / 3)));
       if (n !== this.lastCount) {
@@ -116,27 +134,45 @@ export class Ceremony {
     }
   }
 
-  private start(o: Obit) {
-    this.current = o;
-    this.phase = 'killcam';
-    this.left = this.T.killcam;
+  private start(item: Item) {
+    this.current = item;
     this.locked = false;
     this.prevZoom = this.scene.targetZoom;
+    if (item.kind === 'event') {
+      this.showEventCard(item);
+      return;
+    }
+    this.phase = 'killcam';
+    this.left = this.T.killcam;
     this.scene.targetZoom = 1.7;                    // killcam punch-in
-    this.scene.camTarget = o.agent;
+    this.scene.camTarget = item.agent;
   }
 
   private lockPick() {
-    if (this.locked || !this.current) return;
+    if (this.locked || this.current?.kind !== 'obit') return;
     this.locked = true;
     const o = this.current;
     this.scene.bigBoard.lock(o.pickNo, o.agent.name, BOARD_ICON[o.cause], o.agent.def.c1);
   }
 
+  private showEventCard(e: EventCard) {
+    this.phase = 'card';
+    this.left = this.T.event;
+    this.card.classList.add('evt');
+    this.card.innerHTML =
+      `<div class="obit-elim">WORLD EVENT</div>` +
+      `<div class="evt-icon">${e.icon}</div>` +
+      `<div class="obit-name">${e.title}</div>` +
+      `<div class="obit-cause">${e.subtitle}</div>` +
+      `<div class="obit-epitaph">“${pick(e.flavor)}”</div>`;
+    this.veil.style.display = 'flex';
+  }
+
   private showCard() {
-    const o = this.current!;
+    const o = this.current as Obit;
     this.phase = 'card';
     this.left = this.T.card;
+    this.card.classList.remove('evt');
     this.lockPick();
 
     const a = o.agent;

@@ -160,6 +160,10 @@ export class OutbreakScene extends Phaser.Scene {
     kb.on('keydown-R', () => this.scene.restart());
     kb.on('keydown-A', () => { this.autoCam = true; });
     kb.on('keydown-SPACE', () => this.ceremony.skip());
+    kb.on('keydown-B', () => {
+      const el = document.getElementById('bigboard')!;
+      el.style.display = el.style.display === 'none' ? '' : 'none';
+    });
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
     kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));

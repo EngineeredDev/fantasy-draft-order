@@ -48,7 +48,7 @@
 
     #hint { bottom: 64px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
 
-    #bigboard { top: 170px; right: 16px; width: 148px; background: var(--panel);
+    #bigboard { top: 50%; transform: translateY(-50%); right: 16px; width: 148px; background: var(--panel);
       border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px;
       font-size: 12px; color: var(--dim); letter-spacing: .06em; }
     #bigboard .bb-title { color: var(--bone); letter-spacing: .22em; font-size: 11px;
@@ -84,6 +84,12 @@
     .obit-count { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 30px;
       color: var(--bone); margin-top: 8px; min-height: 36px; }
 
+    /* world-event flavor of the takeover card: amber, no blood */
+    #obit.evt { border-top-color: var(--amber); }
+    #obit.evt .obit-elim, #obit.evt .obit-cause { color: var(--amber); }
+    #obit.evt .obit-name { color: var(--bone); }
+    .evt-icon { font-size: 42px; margin: 12px 0 2px; }
+
     #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 3px;
       padding: 8px 8px 6px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
     .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
@@ -106,7 +112,7 @@
     <div id="status" class="hud">ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span></div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CEREMONY &nbsp; [R] RESTART</div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [R] RESTART</div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>
