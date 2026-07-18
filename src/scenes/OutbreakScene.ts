@@ -11,6 +11,9 @@ import {
   MAP_W, MAP_H, POIS, OUTDOOR_LOOT, CARS, buildingWalls, poiAt,
   type LootItem, type Poi,
 } from '../world/town';
+import { Ceremony } from '../broadcast/Ceremony';
+import { BigBoard } from '../broadcast/BigBoard';
+import { WorldEvents } from '../broadcast/WorldEvents';
 
 const VIEW_W = 960, VIEW_H = 540;
 const WALL = 16;                       // map border thickness
@@ -42,15 +45,22 @@ export class OutbreakScene extends Phaser.Scene {
   feedEl!: HTMLElement;
   railChips!: { hpEl: HTMLElement; stEl: HTMLElement; root: HTMLElement; lastHp: number; lastSt: string }[];
 
+  ceremony!: Ceremony;
+  bigBoard!: BigBoard;
+  worldEvents!: WorldEvents;
+
   simNow = 0;
+  realNow = 0;
   phAcc = 0;
   speedMult = 1;
   lastDamage = 0;
   lastScentMsg = 0;
   nextZombieAt = 0;
   sirenOn = false;
+  blackoutOn = false;
   ended = false;
   elimOrder: Agent[] = [];
+  finale: { winner: Agent; allDead: boolean } | null = null;
 
   camTarget: Agent | null = null;
   camHoldUntil = 0;
@@ -58,6 +68,10 @@ export class OutbreakScene extends Phaser.Scene {
   autoCam = true;
   manualIdx = 0;
   targetZoom = 1;
+  establishActive = false;
+  establishUntil = 0;
+  preEstablishZoom = 1;
+  nextEstablishAt = 0;
 
   constructor() { super('outbreak'); }
 
@@ -99,14 +113,17 @@ export class OutbreakScene extends Phaser.Scene {
     }
 
     this.simNow = 0;
+    this.realNow = 0;
     this.phAcc = 0;
     this.speedMult = 1;
     this.lastDamage = 0;
     this.lastScentMsg = 0;
     this.nextZombieAt = 8000;
     this.sirenOn = false;
+    this.blackoutOn = false;
     this.ended = false;
     this.elimOrder = [];
+    this.finale = null;
     this.risePending = [];
     this.noises = [];
     this.camTarget = null;
@@ -114,6 +131,10 @@ export class OutbreakScene extends Phaser.Scene {
     this.camPickAt = 0;
     this.autoCam = true;
     this.targetZoom = 1;
+    this.establishActive = false;
+    this.establishUntil = 0;
+    this.preEstablishZoom = 1;
+    this.nextEstablishAt = 30000;
 
     this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(60);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
@@ -123,6 +144,12 @@ export class OutbreakScene extends Phaser.Scene {
     this.feedEl.innerHTML = '';
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
+    document.getElementById('ceremony')!.style.display = 'none';
+    document.getElementById('blackout')!.classList.remove('on');
+    this.ceremony = new Ceremony(this);
+    this.bigBoard = new BigBoard();
+    this.bigBoard.build(MANAGERS.length);
+    this.worldEvents = new WorldEvents(this);
     this.buildRail();
     this.updateAliveCounter();
 
@@ -132,6 +159,7 @@ export class OutbreakScene extends Phaser.Scene {
     kb.on('keydown-THREE', () => this.setSpeed(4));
     kb.on('keydown-R', () => this.scene.restart());
     kb.on('keydown-A', () => { this.autoCam = true; });
+    kb.on('keydown-SPACE', () => this.ceremony.skip());
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
     kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));
@@ -232,52 +260,66 @@ export class OutbreakScene extends Phaser.Scene {
   // ---------- main loop ----------
 
   update(_: number, deltaMs: number) {
-    const dt = Math.min(deltaMs, 50) / 1000 * this.speedMult;
-    this.simNow += dt * 1000;
+    const realDt = Math.min(deltaMs, 50) / 1000;
+    this.realNow += realDt * 1000;
+    this.ceremony.update(realDt);
 
-    if (!this.ended && this.simNow - this.lastDamage > STALL_MS) {
-      // anti-stall: the horde catches a scent and converges
-      this.lastDamage = this.simNow;
-      for (const z of this.zombies) {
-        if (z.state !== 'dead' && !z.target) {
-          z.target = this.nearestSurvivorTo(z.x, z.y, 1e5);
+    // ceremonies own time: slow-mo during the killcam, frozen under the card
+    const dt = realDt * this.speedMult * this.ceremony.simScale();
+    if (dt > 0) {
+      this.simNow += dt * 1000;
+
+      if (!this.ended && this.simNow - this.lastDamage > STALL_MS) {
+        // anti-stall: the horde catches a scent and converges
+        this.lastDamage = this.simNow;
+        for (const z of this.zombies) {
+          if (z.state !== 'dead' && !z.target) {
+            z.target = this.nearestSurvivorTo(z.x, z.y, 1e5);
+          }
+        }
+        if (this.simNow - this.lastScentMsg > 30000) {
+          this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
+          this.lastScentMsg = this.simNow;
         }
       }
-      if (this.simNow - this.lastScentMsg > 30000) {
-        this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
-        this.lastScentMsg = this.simNow;
+      const t = this.simNow / 1000 | 0;
+      document.getElementById('clock')!.textContent =
+        `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+
+      for (const a of this.agents) a.update(dt, this.simNow);
+      for (const z of this.zombies) z.update(dt, this.simNow);
+
+      // the dead rise
+      for (let i = this.risePending.length - 1; i >= 0; i--) {
+        const r = this.risePending[i];
+        if (this.simNow >= r.at) {
+          this.risePending.splice(i, 1);
+          if (this.ended) continue;
+          this.rise(r.agent);
+        }
+      }
+
+      this.spawnZombies();
+      this.worldEvents.update(this.simNow);
+      this.noises = this.noises.filter(n => n.until > this.simNow);
+
+      for (const id of this.deadBodies) b2DestroyBody(id);
+      this.deadBodies.length = 0;
+
+      this.phAcc = Math.min(this.phAcc + dt, FIXED_DT * 8);
+      while (this.phAcc >= FIXED_DT) {
+        b2World_Step(this.worldId, FIXED_DT, 4);
+        this.phAcc -= FIXED_DT;
       }
     }
-    const t = this.simNow / 1000 | 0;
-    document.getElementById('clock')!.textContent =
-      `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
 
-    for (const a of this.agents) a.update(dt, this.simNow);
-    for (const z of this.zombies) z.update(dt, this.simNow);
-
-    // the dead rise
-    for (let i = this.risePending.length - 1; i >= 0; i--) {
-      const r = this.risePending[i];
-      if (this.simNow >= r.at) {
-        this.risePending.splice(i, 1);
-        if (this.ended) continue;
-        this.rise(r.agent);
-      }
+    // quiet stretch: cut to the war-map wide shot now and then
+    if (this.autoCam && !this.ceremony.active && !this.ended &&
+        this.simNow - this.lastDamage > 14000 && this.realNow >= this.nextEstablishAt) {
+      this.startEstablish(4500);
     }
 
-    this.spawnZombies();
-    this.noises = this.noises.filter(n => n.until > this.simNow);
-
-    for (const id of this.deadBodies) b2DestroyBody(id);
-    this.deadBodies.length = 0;
-
-    this.phAcc = Math.min(this.phAcc + dt, FIXED_DT * 8);
-    while (this.phAcc >= FIXED_DT) {
-      b2World_Step(this.worldId, FIXED_DT, 4);
-      this.phAcc -= FIXED_DT;
-    }
-
-    this.updateCamera(dt);
+    this.updateCamera(realDt);
     this.drawMinimap();
     this.updateRail();
   }
@@ -432,9 +474,46 @@ export class OutbreakScene extends Phaser.Scene {
       + (100 - a.hp) * 0.02;
   }
 
+  // cut to the full-town wide: 14 dots scattering between buildings while the
+  // horde filters in — the war map. Used between ceremonies and in quiet spells.
+  startEstablish(ms: number) {
+    this.preEstablishZoom = this.targetZoom;
+    this.establishActive = true;
+    this.establishUntil = this.realNow + ms;
+    this.nextEstablishAt = this.realNow + 40000;
+  }
+
+  // called by the Ceremony when a card closes; queueEmpty=false means another
+  // death is already waiting its turn
+  afterCeremony(queueEmpty: boolean) {
+    if (!queueEmpty) return;
+    if (this.finale) {
+      const f = this.finale;
+      this.finale = null;
+      this.endGame(f.winner, f.allDead);
+      return;
+    }
+    this.startEstablish(3800);
+  }
+
   private updateCamera(dt: number) {
-    if (this.ended) return;
-    if (this.autoCam && this.simNow >= this.camPickAt) {
+    if (this.ended && !this.ceremony.active) return;
+    const cam0 = this.cameras.main;
+
+    if (this.establishActive) {
+      if (this.realNow >= this.establishUntil || this.ceremony.active) {
+        this.establishActive = false;
+        this.targetZoom = this.preEstablishZoom;
+      } else {
+        cam0.setZoom(cam0.zoom + (0.34 - cam0.zoom) * Math.min(1, dt * 3.5));
+        const k = Math.min(1, dt * 3);
+        cam0.scrollX += ((MAP_W / 2 - VIEW_W / 2) - cam0.scrollX) * k;
+        cam0.scrollY += ((MAP_H / 2 - VIEW_H / 2) - cam0.scrollY) * k;
+        return;
+      }
+    }
+
+    if (this.autoCam && !this.ceremony.active && this.simNow >= this.camPickAt) {
       this.camPickAt = this.simNow + 400;
       const alive = this.livingSurvivors();
       if (alive.length) {
@@ -613,6 +692,7 @@ export class OutbreakScene extends Phaser.Scene {
       case 'bleed': this.feed(`<b>${who.name}</b> bled out`, 'kill'); break;
     }
     this.updateAliveCounter();
+    this.ceremony.enqueue(who, cause, by);
 
     // camera: hold on the corpse long enough to catch the rise
     this.camTarget = who;
@@ -626,8 +706,11 @@ export class OutbreakScene extends Phaser.Scene {
       this.sirenOn = true;
       this.feed('🚨 FINAL SIREN — THE WHOLE HORDE CONVERGES', 'event');
     }
-    if (alive.length === 1 && !this.ended) this.endGame(alive[0], false);
-    else if (alive.length === 0 && !this.ended) this.endGame(who, true);
+    if (alive.length <= 1 && !this.ended) {
+      // freeze the hunt now; the winner banner waits for the last ceremony
+      this.ended = true;
+      this.finale = { winner: alive[0] ?? who, allDead: alive.length === 0 };
+    }
   }
 
   updateAliveCounter() {
@@ -645,6 +728,8 @@ export class OutbreakScene extends Phaser.Scene {
   endGame(winner: Agent, allDead: boolean) {
     this.ended = true;
     if (winner.state !== 'dead') winner.state = 'roam';
+    this.bigBoard.lock(1, winner.name, allDead ? '☠' : '👑', winner.def.c1);
+    this.targetZoom = 1.6;
 
     document.getElementById('winner')!.textContent =
       winner.name + (allDead ? ' FELL LAST' : ' SURVIVES');

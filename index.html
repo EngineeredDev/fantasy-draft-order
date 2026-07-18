@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Outbreak Night — Phase 1: The Outbreak</title>
+  <title>Outbreak Night — Phase 2: The Broadcast</title>
   <style>
     :root {
       --night: #0a0d09; --panel: rgba(7,9,7,.85); --line: #2a3626;
@@ -48,6 +48,42 @@
 
     #hint { bottom: 64px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
 
+    #bigboard { top: 170px; right: 16px; width: 148px; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px;
+      font-size: 12px; color: var(--dim); letter-spacing: .06em; }
+    #bigboard .bb-title { color: var(--bone); letter-spacing: .22em; font-size: 11px;
+      margin-bottom: 6px; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+    #bigboard .bb-row { display: flex; gap: 7px; padding: 1.5px 2px; align-items: baseline; }
+    #bigboard .bb-row .pk { color: var(--toxic); width: 18px; flex: none; }
+    #bigboard .bb-row b { color: var(--bone); font-weight: 400; flex: 1; overflow: hidden; }
+    #bigboard .bb-row .ic { font-size: 10px; flex: none; }
+    #bigboard .bb-row.empty { opacity: .35; }
+    #bigboard .bb-row.just { animation: bbflash 1.3s ease-out; }
+    @keyframes bbflash { 0% { background: rgba(226,66,44,.4); } 100% { background: transparent; } }
+
+    #blackout { position: absolute; inset: 0; z-index: 5; background: #000;
+      opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+    #blackout.on { opacity: .52; }
+
+    #ceremony { inset: 0; z-index: 50; display: none; align-items: center;
+      justify-content: center; background: rgba(4,6,4,.8); }
+    #obit { width: 440px; text-align: center; background: var(--panel);
+      border: 1px solid var(--line); border-top: 4px solid var(--blood);
+      padding: 24px 30px 18px; }
+    .obit-elim { font-size: 12px; color: var(--blood); letter-spacing: .35em; }
+    #obit img { width: 72px; height: auto; image-rendering: pixelated; margin: 12px 0 2px; }
+    .obit-name { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 44px;
+      letter-spacing: .06em; text-shadow: 0 3px 0 #000; }
+    .obit-cause { font-size: 13px; color: var(--blood); letter-spacing: .18em; margin-top: 4px; }
+    .obit-cause b { color: var(--bone); font-weight: 400; }
+    .obit-epitaph { font-size: 12px; color: var(--dim); font-style: italic; margin-top: 10px; }
+    .obit-stats { font-size: 11px; color: var(--dim); letter-spacing: .08em; margin-top: 12px;
+      border-top: 1px solid var(--line); padding-top: 10px; }
+    .obit-pick { margin-top: 12px; font-size: 16px; color: var(--amber); letter-spacing: .2em; }
+    .obit-pick b { color: var(--toxic); font-weight: 400; }
+    .obit-count { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 30px;
+      color: var(--bone); margin-top: 8px; min-height: 36px; }
+
     #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 3px;
       padding: 8px 8px 6px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
     .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
@@ -63,11 +99,14 @@
 <body>
   <div id="stage">
     <div id="game"></div>
+    <div id="blackout"></div>
     <div id="feed" class="hud"></div>
+    <div id="bigboard" class="hud"></div>
+    <div id="ceremony" class="hud"><div id="obit"></div></div>
     <div id="status" class="hud">ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span></div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [R] RESTART</div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CEREMONY &nbsp; [R] RESTART</div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>

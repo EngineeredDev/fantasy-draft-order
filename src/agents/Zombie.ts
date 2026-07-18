@@ -147,7 +147,9 @@ export class Zombie {
         Math.hypot(this.target.x - this.x, this.target.y - this.y) > 420) this.target = null;
 
     if (!this.target) {
-      const range = this.scene.sirenOn ? 1e5 : this.sight;
+      // blackout: the dark favors the dead — they sense you from farther away
+      const range = this.scene.sirenOn ? 1e5
+        : this.sight * (this.scene.blackoutOn ? 1.6 : 1);
       const s = this.scene.nearestSurvivorTo(this.x, this.y, range);
       if (s) { this.target = s; return; }
       const n = this.scene.noiseFor(this.x, this.y, now);
