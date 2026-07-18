@@ -57,6 +57,7 @@ export class OutbreakScene extends Phaser.Scene {
   camPickAt = 0;
   autoCam = true;
   manualIdx = 0;
+  targetZoom = 1;
 
   constructor() { super('outbreak'); }
 
@@ -112,6 +113,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.camHoldUntil = 0;
     this.camPickAt = 0;
     this.autoCam = true;
+    this.targetZoom = 1;
 
     this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(60);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
@@ -132,6 +134,10 @@ export class OutbreakScene extends Phaser.Scene {
     kb.on('keydown-A', () => { this.autoCam = true; });
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
+    kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));
+    kb.on('keydown-PLUS', () => this.zoomBy(1.25));
+    this.input.on('wheel',
+      (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
     this.events.once('shutdown', () => { b2DestroyWorld(this.worldId); });
 
     this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
@@ -404,6 +410,11 @@ export class OutbreakScene extends Phaser.Scene {
 
   // ---------- camera director ----------
 
+  // 0.34 shows the whole town; 2.2 is a tight closeup
+  private zoomBy(f: number) {
+    this.targetZoom = Phaser.Math.Clamp(this.targetZoom * f, 0.34, 2.2);
+  }
+
   private cycleCam(dir: number) {
     const alive = this.livingSurvivors();
     if (!alive.length) return;
@@ -444,9 +455,12 @@ export class OutbreakScene extends Phaser.Scene {
         }
       }
     }
+    const cam = this.cameras.main;
+    if (Math.abs(cam.zoom - this.targetZoom) > 0.001) {
+      cam.setZoom(cam.zoom + (this.targetZoom - cam.zoom) * Math.min(1, dt * 5));
+    }
     const t = this.camTarget;
     if (!t) return;
-    const cam = this.cameras.main;
     const k = Math.min(1, dt * 3);
     cam.scrollX += ((t.x - VIEW_W / 2) - cam.scrollX) * k;
     cam.scrollY += ((t.y - VIEW_H / 2) - cam.scrollY) * k;
@@ -457,24 +471,29 @@ export class OutbreakScene extends Phaser.Scene {
   private drawMinimap() {
     const g = this.minimapG;
     const s = 180 / MAP_W;
-    const ox = VIEW_W - 196, oy = 40;
+    // scrollFactor(0) pins position but zoom still scales the object — counter it
+    // so the minimap stays the same size at the same corner at any zoom
+    const zoom = this.cameras.main.zoom;
+    g.setScale(1 / zoom);
+    g.x = (VIEW_W - 196 - VIEW_W / 2) / zoom + VIEW_W / 2;
+    g.y = (40 - VIEW_H / 2) / zoom + VIEW_H / 2;
     g.clear();
-    g.fillStyle(0x070907, 0.82).fillRect(ox - 4, oy - 4, 188, MAP_H * s + 8);
-    g.lineStyle(1, 0x2a3626).strokeRect(ox - 4, oy - 4, 188, MAP_H * s + 8);
+    g.fillStyle(0x070907, 0.82).fillRect(-4, -4, 188, MAP_H * s + 8);
+    g.lineStyle(1, 0x2a3626).strokeRect(-4, -4, 188, MAP_H * s + 8);
     g.fillStyle(0x2a3626, 1);
-    for (const p of POIS) g.fillRect(ox + (p.x - p.w / 2) * s, oy + (p.y - p.h / 2) * s, p.w * s, p.h * s);
+    for (const p of POIS) g.fillRect((p.x - p.w / 2) * s, (p.y - p.h / 2) * s, p.w * s, p.h * s);
     for (const z of this.zombies) {
       if (z.state === 'dead') continue;
-      if (z.named) g.fillStyle(0xe2422c, 0.95).fillRect(ox + z.x * s - 1, oy + z.y * s - 1, 3, 3);
-      else g.fillStyle(0x6fae4a, 0.7).fillRect(ox + z.x * s - 1, oy + z.y * s - 1, 2, 2);
+      if (z.named) g.fillStyle(0xe2422c, 0.95).fillRect(z.x * s - 1, z.y * s - 1, 3, 3);
+      else g.fillStyle(0x6fae4a, 0.7).fillRect(z.x * s - 1, z.y * s - 1, 2, 2);
     }
     for (const a of this.agents) {
       if (a.state === 'dead') continue;
-      g.fillStyle(a.def.c1, 1).fillRect(ox + a.x * s - 1.5, oy + a.y * s - 1.5, 3.5, 3.5);
+      g.fillStyle(a.def.c1, 1).fillRect(a.x * s - 1.5, a.y * s - 1.5, 3.5, 3.5);
     }
-    const cam = this.cameras.main;
+    const wv = this.cameras.main.worldView;
     g.lineStyle(1, 0x8fa084, 0.7)
-      .strokeRect(ox + cam.scrollX * s, oy + cam.scrollY * s, VIEW_W * s, VIEW_H * s);
+      .strokeRect(wv.x * s, wv.y * s, wv.width * s, wv.height * s);
   }
 
   private buildRail() {
