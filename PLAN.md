@@ -178,6 +178,22 @@ we rethink before investing further.
         `window.game` exposed for headless verification. Verified: full turbo
         run to "GREG SURVIVES", 14-pick board, walkers/corpses/risen managers
         all reading correctly, console clean.
+- [x] **Phase 6 pre-work — Yahoo league history seeding (2026-07-18, pulled forward ahead of Phase 5 at Matt's request)**
+  - [x] One-time OAuth against the league's Yahoo developer app (reused from
+        ~/repos/tinker.fail: same client creds, `tinker.local` redirect + mkcert
+        certs; hosts entry already present). `npm run yahoo:auth` → tokens in
+        `.yahoo-tokens.json` (gitignored), auto-refreshed by the SDK thereafter.
+  - [x] `npm run yahoo:fetch` — walks Yahoo's year-over-year `renew` chain
+        backwards from the 2025 league (461.l.185083) and saves per season:
+        meta, settings, final standings, teams/managers, draft results,
+        transactions, every weekly scoreboard → `data/league-history/<season>/`
+        (committed — Matt's call: private repo, lore data survives machines)
+  - [x] `npm run yahoo:distill` — per-manager dossiers keyed by Yahoo GUID
+        (career records, titles/last places, playoff + nailbiter records,
+        nemesis/victim head-to-head, signature games, trade partners) as
+        `data/dossiers/<name>.md` + `league-almanac.md` + `managers-seed.json`
+        with suggested aggression/loyalty/luck/cowardice (league-relative
+        percentiles, formulas documented in the JSON — hand-tune in Phase 6)
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
@@ -208,6 +224,14 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (league history seeding)** — Before Phase 5, Matt wanted real league data to
+  fuel the lore. The old tinker.fail repo supplied the Yahoo developer app + `yahoo-fantasy`
+  SDK patterns; league history is one continuous Yahoo league (renewed yearly), so the
+  `renew` chain discovers every season automatically. **Decisions (Matt):** commit the
+  fetched data + dossiers (private repo); dossiers plus auto-derived personality-stat
+  suggestions; OAuth helper over manual token pasting. Scripts live in `scripts/yahoo/`;
+  Yahoo creds in `.env` (gitignored, never committed).
 
 - **2026-07-18 (walker readability)** — Matt: generic walkers look too much like living managers
   (they're literally the civilians' zombie twins — same silhouette and outfits). Researched
