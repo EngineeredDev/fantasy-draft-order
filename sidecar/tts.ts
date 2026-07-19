@@ -27,25 +27,31 @@ const KEY = process.env.ELEVENLABS_API_KEY ?? '';
 export const TTS_LIVE = KEY.length > 0 && process.env.TTS_OFF !== '1';
 
 // Starter-plan concurrency is low — pool requests instead of firing them all.
+// Priority renders (ceremony/eulogy/card lines, which a frozen screen is
+// waiting on) jump the queue ahead of ambient banter.
 const MAX_CONCURRENT = 3;
 let running = 0;
 const waiting: (() => void)[] = [];
-const acquire = () => new Promise<void>(res => {
-  if (running < MAX_CONCURRENT) { running++; res(); }
-  else waiting.push(() => { running++; res(); });
+const acquire = (priority: boolean) => new Promise<void>(res => {
+  const grab = () => { running++; res(); };
+  if (running < MAX_CONCURRENT) grab();
+  else if (priority) waiting.unshift(grab);
+  else waiting.push(grab);
 });
 const release = () => { running--; waiting.shift()?.(); };
 
 let charsSpent = 0;
 export const ttsSpent = () => charsSpent;
 
-export async function speak(s: Speaker, text: string, log?: (m: string) => void): Promise<string | null> {
+export async function speak(
+  s: Speaker, text: string, log?: (m: string) => void, priority = false,
+): Promise<string | null> {
   if (!TTS_LIVE) return null;
   const v = VOICES[s];
   const hash = createHash('sha1').update(`${v.id}|${v.model}|${text}`).digest('hex');
   const file = join(CACHE, `${s}-${hash.slice(0, 16)}.mp3`);
   if (existsSync(file)) return readFileSync(file).toString('base64');
-  await acquire();
+  await acquire(priority);
   try {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${v.id}?output_format=mp3_44100_128`, {
       method: 'POST',
@@ -70,10 +76,10 @@ export async function speak(s: Speaker, text: string, log?: (m: string) => void)
 
 // Attach audio to a batch of lines in parallel (pool-limited). Mutates + returns.
 export async function voiceLines<L extends { s: Speaker; t: string; a?: string }>(
-  lines: L[], log?: (m: string) => void,
+  lines: L[], log?: (m: string) => void, priority = false,
 ): Promise<L[]> {
   await Promise.all(lines.map(async L => {
-    const a = await speak(L.s, L.t, log);
+    const a = await speak(L.s, L.t, log, priority);
     if (a) L.a = a;
   }));
   return lines;

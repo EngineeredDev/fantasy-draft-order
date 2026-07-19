@@ -93,6 +93,8 @@ we rethink before investing further.
   - [x] TTS + audio queue: browser speechSynthesis v0 (two voices via pitch/rate),
         lower-third captions, [M] mute, watchdog for audio-less environments;
         provider abstraction slot for OpenAI/ElevenLabs later
+        → RESOLVED 2026-07-19: ElevenLabs, sidecar-side (see the voice-acting
+        block below); speechSynthesis demoted to offline fallback
   - [x] Ceremony eulogies generated live at death (requested at enqueue so
         they're ready when the card shows; card holds up to 40s while they play;
         canned fallback on any failure) + world-event reaction lines over the
@@ -222,6 +224,51 @@ we rethink before investing further.
         the only one ever enforced); belt is white/black WWE-style, with
         ADAM. Distill re-run; BRYAN loy 77, JON loy 44; dossiers + lore.md
         refreshed
+- [x] **Voice acting, SFX & score — the broadcast gets real audio (2026-07-19, Matt provided ELEVENLABS_API_KEY + OPENROUTER_API_KEY)**
+  - [x] Casting (Matt's calls: classic-NFL-booth texture; all three extra
+        roles; full score; sharp-but-loving roast level): BRICK = Matt's
+        pre-existing "Cotton Dodgeball" clone, HOWIE = "Pepper Brooks
+        Dodgeball" (found in the ElevenLabs account — the Dodgeball announcer
+        archetypes ARE Brick & Howie), plus three Voice-Designed roles: MORT
+        (In Memoriam narrator, opens every eulogy), PA (Township emergency
+        broadcast — scripted deadpan-bureaucratic bulletins over world-event
+        cards, radio-filtered in the browser), HYPE (tale-of-the-tape trailer
+        voice for pregame). `sidecar/voices.json` = cast sheet; audition page
+        with all candidates at `assets/audio/auditions/index.html`; recast via
+        `scripts/audio/design-voices.mjs <role>` (~1k credits/round).
+  - [x] `sidecar/tts.ts` — ElevenLabs stays server-side (key never reaches the
+        browser); base64 MP3 rides the existing ws; sha1 disk cache in
+        `assets/audio/cache/` (reruns free); 3-slot pool with a priority lane
+        for card-holding lines; `TTS_OFF=1` = free rehearsal mode (browser
+        speechSynthesis fallback, same show).
+  - [x] Booth.ts WebAudio playback: caption sync with v3 audio-tag stripping
+        ([laughs] etc. perform but never display), per-speaker caption colors,
+        PA radio EQ chain, 45s card-hold window, speechSynthesis fallback.
+  - [x] Dialogue upgraded live on OpenRouter (sonnet-4.5 default): five-voice
+        cast sheet in personas.ts, sharp-but-loving calibration, v3 audio-tag
+        performance direction, eulogy = MORT line + 3-line booth format.
+        Banter holds while a eulogy is in flight (the booth doesn't talk over
+        a memorial — also keeps the render queue clear for the ceremony).
+  - [x] SFX bank: 13 slots / 28 samples (`scripts/audio/generate-sfx.mjs` →
+        assets/audio/sfx/) layered into SoundKit — random variant + rate
+        jitter, procedural synth remains per-slot fallback, ambience bed stays
+        procedural. [N] now mutes SFX + music together.
+  - [x] Score: 4 Eleven Music cues (`scripts/audio/generate-music.mjs`) —
+        synthwave title theme (pregame + hype), funeral dirge (obit
+        ceremonies), one-shot victory fanfare, low tension bed — driven by
+        Jukebox.ts state poll with crossfades, ducks to 30% under booth VO.
+  - [x] Pre-generated broadcast (`scripts/audio/pregen-broadcast.mjs`): PA
+        bulletins cache-warmed; the 14 hype tapes written once by the LLM into
+        `data/hype-tapes.json` (committed, hand-editable — re-run to re-voice
+        edits) and served instantly by the sidecar (roster-validated, live
+        fallback). Pregame is now instant, deterministic, free.
+  - [x] Verified end-to-end in the browser (Playwright + live sidecar): tapes
+        with THE TAPE captions + title theme, live BRICK/HOWIE banter with
+        real audio, TOMS RIVER EBS bulletin on a supply-drop card, IN MEMORIAM
+        line on an obit card over the dirge, 13 SFX slots + 4 music buffers
+        decoded, speechSynthesis idle (real audio path). Budget: ~14.3k/40k
+        credits spent this cycle (voices+SFX+score+pregen+testing); quota
+        resets Aug 19 — a fresh 40k covers show night (~25k) comfortably.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

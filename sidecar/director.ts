@@ -107,6 +107,7 @@ export class Director {
   private lastBanterAt = 0;
   private lastMention = new Map<string, number>();
   private busy = 0;                                // in-flight LLM calls
+  private eulogies = 0;                            // in-flight ceremonies — banter holds
   private log: (msg: string) => void;
 
   constructor(send: (msg: unknown) => void, log: (msg: string) => void) {
@@ -149,9 +150,11 @@ export class Director {
     if (ev.kind === 'siren' || ev.kind === 'winner') this.lastBanterAt = 0;
   }
 
-  // periodic pump: turn buffered events into a short booth exchange
+  // periodic pump: turn buffered events into a short booth exchange.
+  // The booth does not banter over a memorial — while a eulogy is in flight,
+  // hold, so its render never queues behind ambient chatter.
   tick() {
-    if (!this.buffer.length || this.busy > 0) return;
+    if (!this.buffer.length || this.busy > 0 || this.eulogies > 0) return;
     if (Date.now() - this.lastBanterAt < BANTER_GAP_MS) return;
     const events = this.buffer.splice(0);
     this.lastBanterAt = Date.now();
@@ -197,7 +200,7 @@ export class Director {
 
   private async paLine(kind: string, tag?: string) {
     const t = pick(PA[kind] ?? PA.breach);
-    const a = await speak('pa', t, this.log) ?? undefined;
+    const a = await speak('pa', t, this.log, true) ?? undefined;
     // world-event PA rides the event card (tagged); start/siren play immediately
     if (tag) this.send({ t: 'lines', tag, lines: [{ s: 'pa', t, a }], lead: true });
     else this.send({ t: 'line', s: 'pa', text: t, a });
@@ -227,14 +230,14 @@ export class Director {
       + `React to THIS event. Exactly 2 lines: brick then howie.`;
     try {
       const lines = await this.gen(user, 300);
-      await voiceLines(lines, this.log);
+      await voiceLines(lines, this.log, true);
       this.send({ t: 'lines', tag: ev.tag, lines });
     } catch (err) {
       this.log(`event reaction failed (${err})`);
       const lines = await voiceLines([
         { s: 'brick' as Speaker, t: 'The town itself is turning on them now, folks.' },
         { s: 'howie' as Speaker, t: 'I love this game, Brick.' },
-      ], this.log);
+      ], this.log, true);
       this.send({ t: 'lines', tag: ev.tag, lines });
     }
   }
@@ -251,16 +254,19 @@ export class Director {
       + `2. brick — solemn sportscaster obituary, cite the night's stats.\n`
       + `3. howie — the roast. Their lore is the ammunition.\n`
       + `4. brick — button it with the draft-pick stakes.`;
+    this.eulogies++;
     try {
       const lines = await this.gen(user, 400, ['mort', 'brick', 'howie']);
-      await voiceLines(lines, this.log);
+      await voiceLines(lines, this.log, true);
       this.send({ t: 'lines', tag: req.tag, lines });
     } catch (err) {
       this.log(`eulogy failed (${err}), using canned`);
       const lines = pick(CANNED_EULOGY[req.cause] ?? CANNED_EULOGY.horde)
         .map(L => ({ ...L, t: L.t.replaceAll('NAME', req.name) }));
-      await voiceLines(lines, this.log);
+      await voiceLines(lines, this.log, true);
       this.send({ t: 'lines', tag: req.tag, lines });
+    } finally {
+      this.eulogies--;
     }
   }
 
