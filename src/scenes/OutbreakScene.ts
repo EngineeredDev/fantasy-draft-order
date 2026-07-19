@@ -642,6 +642,26 @@ export class OutbreakScene extends Phaser.Scene {
         lastHp: 100, lastTint: '', lastItems: '',
       };
     });
+    // fit AFTER all chips exist — flex widths settle only once the row is
+    // full. Long names (BIG HUT) exactly fill the chip at 1920; shrink
+    // rather than clip when the window (or OBS font rendering) is tighter.
+    this.fitRailNames();
+    if (!this.railFitHooked) {
+      this.railFitHooked = true;
+      window.addEventListener('resize', () => this.fitRailNames());
+    }
+  }
+
+  private railFitHooked = false;
+
+  private fitRailNames() {
+    for (const nm of document.querySelectorAll<HTMLElement>('#rail .chip .nm')) {
+      let px = 12;
+      nm.style.fontSize = px + 'px';
+      while (px > 9 && nm.scrollWidth > nm.clientWidth) {
+        nm.style.fontSize = --px + 'px';
+      }
+    }
   }
 
   private updateRail() {

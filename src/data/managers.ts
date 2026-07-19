@@ -26,7 +26,7 @@ export const MANAGERS: Manager[] = [
   { name: 'KEVIN',  yahoo: 'Kevin Mulholland', c1: 0xe5c95b, c2: 0xb39434, hc: 4,  agg: 68, loy: 58, lck: 25, cwd: 33 },
   { name: 'J-MART', yahoo: 'j-mart',           c1: 0xe07a7a, c2: 0xad5151, hc: 24, agg: 61, loy: 61, lck: 69, cwd: 59 },
   { name: 'JOSH',   yahoo: 'josh sternlieb',   c1: 0xc977c9, c2: 0x9a4f9a, hc: 10, agg: 39, loy: 72, lck: 14, cwd: 84 },
-  { name: 'BRYAN',  yahoo: 'Bryan',            c1: 0xd98a4a, c2: 0xa8642e, hc: 5,  agg: 25, loy: 77, lck: 52, cwd: 57 },
+  { name: 'BIG HUT', yahoo: 'Bryan',           c1: 0xd98a4a, c2: 0xa8642e, hc: 5,  agg: 25, loy: 77, lck: 52, cwd: 57 },
   { name: 'MATT',   yahoo: 'Matthew',          c1: 0x6db3d9, c2: 0x4a86ad, hc: 8,  agg: 54, loy: 63, lck: 82, cwd: 18 },
   { name: 'STEVE',  yahoo: 'steve fischer',    c1: 0x9a8ee0, c2: 0x6f63b3, hc: 25, agg: 82, loy: 52, lck: 46, cwd: 34 },
   { name: 'ERIC',   yahoo: 'Eric',             c1: 0xe0e0e0, c2: 0xa8a8a8, hc: 12, agg: 46, loy: 45, lck: 46, cwd: 68 },

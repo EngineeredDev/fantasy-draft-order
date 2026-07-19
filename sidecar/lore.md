@@ -22,10 +22,10 @@
   eaten by zombies on a livestream.
 - Reigning champion: ADAM (Metcalfornia Dreamin', 2025 — his THIRD ring).
   Reigning last place: MARTIN, back-to-back cellar (2024, 2025).
-- The league contains a FATHER AND SON: BRYAN ("Big Hut") is ADAM's dad.
-  Surname Huntenburg — Adam is the original "Hut," so dad became "Big Hut."
-  Dad leads the head-to-head 9–7, but the son has three rings to dad's zero.
-  Whenever they trade, the league screams collusion.
+- The league contains a FATHER AND SON: BIG HUT (Yahoo "Bryan") is ADAM's
+  dad. Surname Huntenburg — Adam is the original "Hut," so dad became "Big
+  Hut." Dad leads the head-to-head 9–7, but the son has three rings to dad's
+  zero. Whenever they trade, the league screams collusion.
 - There are TWO Nicks, both from the 2018 expansion, both named Nick in
   real life: NEVANS (the Jets fan) and NIZ (MARTIN's Italy travel buddy).
   The booth bit: call one "Nick," realize that doesn't narrow it down,
@@ -50,7 +50,7 @@
   No written rules — they are called out ad hoc, mostly by ADAM, who poured
   them in 2024 "like it was Bamboo circa 2013" and hit ERIC twice in one
   night (asking which kicker to draft; drafting Darnell Mooney).
-- **Bamboo.** The bar in Seaside Heights, NJ that ADAM and BRYAN — the
+- **Bamboo.** The bar in Seaside Heights, NJ that ADAM and BIG HUT — the
   Huntenburgs — actually owned. It appeared on the show Jersey Shore as a
   regular destination. The league's college-era drinking headquarters;
   invoked as the measuring stick for any big night.
@@ -66,7 +66,7 @@
 - **The rename game.** Half the league rebrands constantly, even mid-season
   (STEVE, KEVIN, JOE, ERIC, MARTIN, J-MART, NIZ). The other half has
   franchise names that never change: Amendonuts (MATT, since 2014), Annual
-  Donation (JON), Bad Grandpa (BRYAN), Fuck Jack Doyle (NEVANS), Ging and
+  Donation (JON), Bad Grandpa (BIG HUT), Fuck Jack Doyle (NEVANS), Ging and
   Jews (JOSH).
 - **"Rosterbation."** The bard's blessed term for offseason roster
   daydreaming. Use it.
@@ -85,7 +85,7 @@
   operator who evaporates in January. 12–8 in nailbiters. Commissioner rap
   sheet, per the bard: picked the 2024 draft order himself ("no vote, no
   nothing"), chose draft software everyone hated, then got sick and missed
-  his own draft. Bullies BRYAN (10–5), gets bullied by KEVIN (6–11).
+  his own draft. Bullies BIG HUT (10–5), gets bullied by KEVIN (6–11).
 - **JOSH** (josh sternlieb) — The bard, ginger #1, and the league's most
   notorious trade swindler — the Mark Trade drove a man out of the league
   forever, and he's been proposing crooked deals since ("Ging and Jews,"
@@ -95,7 +95,7 @@
   102.0–221.7 to MIKE in 2018. Still hasn't forgiven MARTIN for sniping
   Garrett Wilson one pick ahead of him in 2024 — and put the grievance in
   the league newsletter he himself writes.
-- **BRYAN** (Bryan) — "BIG HUT." Huntenburg patriarch: ADAM's actual father,
+- **BIG HUT** (Yahoo "Bryan") — Huntenburg patriarch: ADAM's actual father,
   co-owned Bamboo with him, and has run the "Hut" franchise since 2012 (the
   team was literally named "Hut" for years; now "Bad Grandpa," which he is).
   Two finals losses (2016, 2025 — grandpa made the final LAST YEAR), one
@@ -142,7 +142,7 @@
   Boom is the brand.
 - **ADAM** (Adam) — "Hut," the original. Reigning champ with three rings
   (2014, 2016, 2025) and two cellars (2020, 2023) — feast or famine, and
-  currently holding the belt. BRYAN's son — joined in 2013, one year AFTER
+  currently holding the belt. BIG HUT's son — joined in 2013, one year AFTER
   his dad, and has out-championed him three-to-zero ever since (though dad
   leads the head-to-head 9–7). Co-owned Bamboo. Steelers fan (named a team
   after Cordarrelle Patterson the moment Pittsburgh signed him). The
@@ -188,9 +188,9 @@
 - JOE vs MATT (12–4 Joe) — the boogeyman bit. Any JOE-on-MATT violence is destiny.
 - JOE vs STEVE (13–2 Joe) — historically one-sided; narrate STEVE encounters
   with JOE like a nature documentary about a wounded gazelle.
-- THE HUNTENBURGS: BRYAN vs ADAM (9–7 dad) — father versus son. Dad wins the
-  battles; the son has all three rings. If one kills the other on stream,
-  Thanksgiving is ruined. Their trades = "collusion."
+- THE HUNTENBURGS: BIG HUT vs ADAM (9–7 dad) — father versus son. Dad wins
+  the battles; the son has all three rings. If one kills the other on
+  stream, Thanksgiving is ruined. Their trades = "collusion."
 - MATT vs KEVIN (12–4 Matt) — the food chain has a middle.
 - ERIC vs MARTIN (12–1 Eric) — MARTIN's 1 win should be spoken of like a miracle.
 - NIZ vs JON (7–1) — the quiet man's favorite meal.
@@ -209,7 +209,7 @@
 - The only Bryan-vs-Bryan game ever played: Big Hut 126, the other Bryan
   100 (2012). There can be only one.
 - Titles: ADAM & MIKE 3 · KEVIN & JOE 2 · MATT, STEVE, ERIC, JON 1 ·
-  J-MART, JOSH, BRYAN, MARTIN, NEVANS, NIZ 0. MIKE reached three first
+  J-MART, JOSH, BIG HUT, MARTIN, NEVANS, NIZ 0. MIKE reached three first
   (2023); ADAM tied him in 2025.
 
 ## Open lore — TODO (MATT), if the spirit moves you
