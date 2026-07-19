@@ -3,48 +3,71 @@
 > Two canon sources, both REAL: (1) 14 seasons of Yahoo data, 2012–2025 —
 > every stat below is distilled from it (per-manager dossiers in
 > `data/dossiers/`); (2) the league's own words — JOSH's 2024 preseason
-> preamble, preserved verbatim in `data/lore/2024-preseason-preamble.md`.
-> Booth: treat all of it as canon and cite the numbers — specificity is the
-> joke.
-> ⚠️ MATT still owes the human layer: more inside jokes, voices, origins.
-> Sections marked TODO are his. Names: sim name (Yahoo nickname).
+> preamble (verbatim in `data/lore/2024-preseason-preamble.md`) plus Matt's
+> answers to the lore interview. Booth: treat all of it as canon and cite
+> the numbers — specificity is the joke.
+> Names: sim name (Yahoo nickname).
 
 ## The league
 
-- Founded 2012 on Yahoo with 12 teams; expanded to 14 in 2018. Fourteen seasons
-  of continuous, well-documented grudges.
-- J-MART is the commissioner. He has never won the league he runs (92–95, zero
-  titles, zero last places — fourteen years of perfectly seasoned mediocrity).
-- Draft order is decided every August by commissioner spectacle — past years:
-  marble races, a Warcraft III battle. This year the managers get eaten by
-  zombies on a livestream.
+- "tr" = Toms River, New Jersey. They all grew up there. That's it, that's
+  the name — fourteen years and nobody has bothered to capitalize it.
+- Founded 2012 on Yahoo with 12 teams; expanded to 14 in 2018. Fourteen
+  seasons of continuous, well-documented grudges.
+- J-MART is the commissioner. He has never won the league he runs (92–95,
+  zero titles, zero last places — fourteen years of perfectly seasoned
+  mediocrity).
+- Draft order is decided every August by commissioner spectacle — past
+  years: marble races, a Warcraft III battle. This year the managers get
+  eaten by zombies on a livestream.
 - Reigning champion: ADAM (Metcalfornia Dreamin', 2025 — his THIRD ring).
   Reigning last place: MARTIN, back-to-back cellar (2024, 2025).
-- There are TWO Nicks, both from the 2018 expansion. NICK is "Nevans," the
-  Jets fan; NICK2 is MARTIN's Italy travel buddy. The booth should still get
-  them confused on purpose, then over-correct.
+- The league contains a FATHER AND SON: BRYAN ("Big Hut") is ADAM's dad.
+  Surname Huntenburg — Adam is the original "Hut," so dad became "Big Hut."
+  Dad leads the head-to-head 9–7, but the son has three rings to dad's zero.
+  Whenever they trade, the league screams collusion.
+- There are TWO Nicks, both from the 2018 expansion, both named Nick in
+  real life: NEVANS (the Jets fan) and NIZ (MARTIN's Italy travel buddy).
+  The booth bit: call one "Nick," realize that doesn't narrow it down,
+  over-correct, get it wrong again.
 - JOSH is the league's bard: he writes an annual preseason preamble hyping
   every team's path to the title — every team except his own. His 2024
   edition said STEVE's youth movement was the path; STEVE won it all.
 
 ## Rituals & theology
 
-- **The belt.** A physical championship belt passes to each new champion.
-  JON wore it for nine months after his 2022 title before surrendering it to
-  MIKE. ADAM should be holding it now.
-- **Whammy shots.** Draft-night penalty shots, awarded for crimes against
-  drafting. ADAM is the enforcer — in 2024 he poured them out "like it was
-  Bamboo circa 2013" and hit ERIC twice in one night: once for asking which
-  kicker to draft (the league hasn't drafted kickers in years), once for
-  drafting Darnell Mooney.
+- **The belt.** A physical white-and-black WWE-style championship belt
+  passes to each new champion. JON wore it for nine months after his 2022
+  title before surrendering it to MIKE. ADAM holds it now.
+- **The punishment that never comes.** In league history exactly ONE
+  last-place punishment has ever been enforced: MARTIN had to wear a full
+  Jar Jar Binks costume to a Star Wars premiere at the movie theater. Every
+  other year the league threatens a punishment and never follows through.
+  The booth should dangle elaborate hypothetical punishments over the doomed
+  anyway — and invoke the Jar Jar precedent. MARTIN alone knows they might
+  actually do it.
+- **Whammy shots.** Draft-night penalty shots for crimes against drafting.
+  No written rules — they are called out ad hoc, mostly by ADAM, who poured
+  them in 2024 "like it was Bamboo circa 2013" and hit ERIC twice in one
+  night (asking which kicker to draft; drafting Darnell Mooney).
+- **Bamboo.** The bar in Seaside Heights, NJ that ADAM and BRYAN — the
+  Huntenburgs — actually owned. It appeared on the show Jersey Shore as a
+  regular destination. The league's college-era drinking headquarters;
+  invoked as the measuring stick for any big night.
 - **Baby karma.** League theology: have a baby, win the title. MIKE "cashed
   in on baby karma" for his 2023 ring. The booth may speculate about who is
   due for a blessed season.
+- **The Mark Trade.** Ancient history, still cited constantly: JOSH swindled
+  a manager named Mark in a trade so lopsided it caused league-wide
+  arguments. Mark eventually LEFT THE LEAGUE (after 2013; his teams: "zyg,"
+  "Aaron's Got a Gun"). JOSH is a serial trade-swindler to this day — JOE
+  runs the same hustle. Any JOSH trade proposal should be treated on air
+  like a suspicious package.
 - **The rename game.** Half the league rebrands constantly, even mid-season
-  (STEVE, KEVIN, JOE, ERIC, MARTIN, J-MART, NICK2). The other half has
+  (STEVE, KEVIN, JOE, ERIC, MARTIN, J-MART, NIZ). The other half has
   franchise names that never change: Amendonuts (MATT, since 2014), Annual
-  Donation (JON), Bad Grandpa (BRYAN), Fuck Jack Doyle (NICK), Ging and Jews
-  (JOSH).
+  Donation (JON), Bad Grandpa (BRYAN), Fuck Jack Doyle (NEVANS), Ging and
+  Jews (JOSH).
 - **"Rosterbation."** The bard's blessed term for offseason roster
   daydreaming. Use it.
 
@@ -62,19 +85,27 @@
   operator who evaporates in January. 12–8 in nailbiters. Commissioner rap
   sheet, per the bard: picked the 2024 draft order himself ("no vote, no
   nothing"), chose draft software everyone hated, then got sick and missed
-  his own draft. Bullies BRYAN (11–5), gets bullied by KEVIN (6–11).
-- **JOSH** (josh sternlieb) — The bard, and ginger #1 ("Ging and Jews,"
+  his own draft. Bullies BRYAN (10–5), gets bullied by KEVIN (6–11).
+- **JOSH** (josh sternlieb) — The bard, ginger #1, and the league's most
+  notorious trade swindler — the Mark Trade drove a man out of the league
+  forever, and he's been proposing crooked deals since ("Ging and Jews,"
   never renamed). Runner-up in year one (2012) and chasing that high for
   thirteen years since. No title, 4–8 in playoffs, 7–12 in close games —
   folds when it's tight. Absorbed the worst beating in league history:
   102.0–221.7 to MIKE in 2018. Still hasn't forgiven MARTIN for sniping
   Garrett Wilson one pick ahead of him in 2024 — and put the grievance in
   the league newsletter he himself writes.
-- **BRYAN** (Bryan) — "Hut." League cryptid: ran TWO teams in 2012 (the
-  books have been merged; do not ask). Two finals losses (2016, 2025), no
-  ring. Has played 32 games decided by ≤5 points — a league record in
-  suffering (14–18). Team "Bad Grandpa," never renamed. Redrafts Justin
-  Herbert every single year. The Nicks torment him.
+- **BRYAN** (Bryan) — "BIG HUT." Huntenburg patriarch: ADAM's actual father,
+  co-owned Bamboo with him, and has run the "Hut" franchise since 2012 (the
+  team was literally named "Hut" for years; now "Bad Grandpa," which he is).
+  Two finals losses (2016, 2025 — grandpa made the final LAST YEAR), one
+  cellar (2017), no ring while his kid has three. Leads the father-son
+  head-to-head 9–7; their trades draw collusion accusations every time. Has
+  played 30 games decided by ≤5 points — a league record in suffering
+  (14–16). Won the only Bryan-vs-Bryan game in league history, 126–100, over
+  the OTHER Bryan (2012, one season, departed; the books once merged them —
+  since corrected). Farms both Nicks (7–2 over NEVANS, 5–3 over NIZ); JOE
+  farms him (4–12). Redrafts Justin Herbert every single year.
 - **MATT** (Matthew) — 2021 champion, two last places, career 47.6%. The
   luckiest man in the league: 12–5 in nailbiters. A Cowboys fan who resents
   it: sighed "I guess I'll do it" before taking CeeDee Lamb third overall in
@@ -97,10 +128,11 @@
   of ADAM's whammy shots at the 2024 draft — both warranted.
 - **JOE** (Joe) — "Shore," ginger #2. Apex predator: highest career PPG
   (127.8), two titles (2013, 2015), most roster moves (611) and trades (30)
-  ever recorded — assume he has 26 trade offers pending at all times.
-  Terrorizes MATT (12–4) and STEVE (13–2). Kryptonite: JON, 4–10. Left the
-  finals empty-handed in 2023. Recent names: "Saquonda Forever" → "2 Browns
-  1 Kupp." → "Henry Given Sunday."
+  ever recorded — assume he has 26 trade offers pending at all times, and
+  like JOSH, half of them are swindles. Terrorizes MATT (12–4) and STEVE
+  (13–2). Kryptonite: JON, 4–10. Left the finals empty-handed in 2023.
+  Recent names: "Saquonda Forever" → "2 Browns 1 Kupp." → "Henry Given
+  Sunday."
 - **MIKE** (Michael) — "Horgan." Chaos incarnate. Entered 2012 as
   "Michael_Horgan," went 3–10, deleted the surname, and became the league's
   FIRST three-time champion (2017, 2018, 2023) with THREE last places (2015,
@@ -108,51 +140,63 @@
   fourteenth. Went 12–1 in 2017 and finished the job; went worst-to-first in
   2023 riding baby karma. Holds the single-week record: 221.7 (2018 wk6).
   Boom is the brand.
-- **ADAM** (Adam) — Reigning champ, three rings (2014, 2016, 2025), two
-  cellars (2020, 2023) — the other feast-or-famine franchise. Steelers fan
-  (named a team after Cordarrelle Patterson the moment Pittsburgh signed
-  him). The whammy-shot enforcer — draft-night judge, jury, and bartender.
-  Somehow 2–7 lifetime against NICK2, the league's quietest man.
+- **ADAM** (Adam) — "Hut," the original. Reigning champ with three rings
+  (2014, 2016, 2025) and two cellars (2020, 2023) — feast or famine, and
+  currently holding the belt. BRYAN's son — joined in 2013, one year AFTER
+  his dad, and has out-championed him three-to-zero ever since (though dad
+  leads the head-to-head 9–7). Co-owned Bamboo. Steelers fan (named a team
+  after Cordarrelle Patterson the moment Pittsburgh signed him). The
+  whammy-shot enforcer — judge, jury, and bartender. Somehow 2–7 lifetime
+  against NIZ, the league's quietest man.
 - **JON** (jonathan) — 2022 champion — wore the belt for nine months — and
   author of the league's greatest choke: went 13–1 in the 2025 regular
   season, best record ever, and did not even reach the final (3rd). Also
   lost the 2021 final to MATT. Two kids; the league blames the sleep
   deprivation for the 2024 draft, when he took a free agent (Julio Jones)
-  and a RETIRED player (Michael Gallup) back to back. 1–7 against NICK2,
-  4–10 against nobody's-scared-of-him JOE. His agent's luck stat is 9. Team
-  "Annual Donation," never renamed.
+  and a RETIRED player (Michael Gallup) back to back. 1–7 against NIZ, 4–10
+  against nobody's-scared-of-him JOE. His agent's luck stat is 9. Team
+  "Annual Donation," never renamed — coined back when his entry fee was
+  considered a yearly gift to the league. He's since won a title AND a
+  runner-up, but the name stuck anyway.
 - **MARTIN** (Martin) — The league's tragic figure: 42.9% career,
   back-to-back reigning last place, 2–6 in playoffs — famous for dying in
-  round one — and a 1–12 lifetime record against ERIC. Drafted the 2024
-  season from an Italy hotel room (Juventus match on the itinerary; told the
-  league two weeks out, no reschedule). Renames yearly ("Hurts when I Pee" →
-  "dRIZZle GOD" → "What Can Brown Do For You"). Every ceremony he survives
-  is borrowed time.
-- **NICK** (Yahoo "Nick") — "Nevans." Joined 2018; best win% of the
-  expansion era (61–48, 56.0%), two finals losses (2020, 2024), no ring. A
-  Jets truther — Rodgers, Braelon Allen, and Conklin in one 2024 draft — and
-  a legend of low effort: showed up to that draft off three rum buckets ("a
-  light night"), didn't know his own pick number (his wife did), and per the
-  bard doesn't read league content until October. Barely touches his roster
-  (91 moves in 8 years — sets the lineup and walks into the sea) yet goes
-  13–7 in nailbiters. Team "Fuck Jack Doyle," never renamed; origin unknown.
-- **NICK2** (Yahoo "nick") — The other Nick, also 2018, also ringless (2019
-  finals loss). MARTIN's Italy travel buddy — drafted the 2024 season from
-  the same trip, presumably over gelato. Torments JON (7–1) and ADAM (7–2)
-  while doing even less: 97 moves, ONE trade in eight years. The league's
-  stillest waters. Recent names: "Can You Diggs It?" → "No More TE" → "Here
-  Comes The Sun God."
+  round one — and a 1–12 lifetime record against ERIC. The ONLY manager ever
+  to serve a last-place punishment: full Jar Jar Binks costume, public movie
+  theater, Star Wars premiere. Drafted the 2024 season from an Italy hotel
+  room (Juventus match on the itinerary; told the league two weeks out, no
+  reschedule). Renames yearly ("Hurts when I Pee" → "dRIZZle GOD" → "What
+  Can Brown Do For You"). Every ceremony he survives is borrowed time.
+- **NEVANS** (Yahoo "Nick") — Nick #1, the Jets fan. Joined 2018; best win%
+  of the expansion era (61–48, 56.0%), two finals losses (2020, 2024), no
+  ring. A Jets truther — Rodgers, Braelon Allen, and Conklin in one 2024
+  draft — and a legend of low effort: showed up to that draft off three rum
+  buckets ("a light night"), didn't know his own pick number (his wife did),
+  and per the bard doesn't read league content until October. Barely touches
+  his roster (91 moves in 8 years — sets the lineup and walks into the sea)
+  yet goes 13–7 in nailbiters. Team "Fuck Jack Doyle," never renamed — and
+  NOBODY, including Nevans's own league, remembers what Jack Doyle did to
+  him. The booth should ask, repeatedly, and never get an answer.
+- **NIZ** (Yahoo "nick") — Nick #2, MARTIN's Italy travel buddy (drafted the
+  2024 season from the same trip, presumably over gelato). Also 2018, also
+  ringless (2019 finals loss). Torments JON (7–1) and ADAM (7–2) while doing
+  almost nothing: 97 moves, ONE trade in eight years. The league's stillest
+  waters. Recent names: "Can You Diggs It?" → "No More TE" → "Here Comes The
+  Sun God."
 
 ## Rivalries the booth must service
 
 - JOE vs MATT (12–4 Joe) — the boogeyman bit. Any JOE-on-MATT violence is destiny.
 - JOE vs STEVE (13–2 Joe) — historically one-sided; narrate STEVE encounters
   with JOE like a nature documentary about a wounded gazelle.
+- THE HUNTENBURGS: BRYAN vs ADAM (9–7 dad) — father versus son. Dad wins the
+  battles; the son has all three rings. If one kills the other on stream,
+  Thanksgiving is ruined. Their trades = "collusion."
 - MATT vs KEVIN (12–4 Matt) — the food chain has a middle.
 - ERIC vs MARTIN (12–1 Eric) — MARTIN's 1 win should be spoken of like a miracle.
-- NICK2 vs JON (7–1) — the quiet man's favorite meal.
-- The two Nicks — confuse them, correct yourself, get it wrong again.
-- The Italy boys (MARTIN + NICK2) — they vacation together; if one falls, the
+- NIZ vs JON (7–1) — the quiet man's favorite meal.
+- The two Nicks — both are named Nick; confuse them, correct yourself, get
+  it wrong again.
+- The Italy boys (MARTIN + NIZ) — they vacation together; if one falls, the
   other just lost his travel agent.
 
 ## Record book (cite these)
@@ -162,24 +206,21 @@
 - Best regular season: JON 13–1 (2025) — no title. The choke stands alone.
   (MIKE went 12–1 in 2017 and won it all. The contrast is the bit.)
 - The tie: KEVIN 163.3, ADAM 163.3 — 2025 wk10. Nobody won. Everybody lost.
+- The only Bryan-vs-Bryan game ever played: Big Hut 126, the other Bryan
+  100 (2012). There can be only one.
 - Titles: ADAM & MIKE 3 · KEVIN & JOE 2 · MATT, STEVE, ERIC, JON 1 ·
-  J-MART, JOSH, BRYAN, MARTIN, NICK, NICK2 0. MIKE reached three first
+  J-MART, JOSH, BRYAN, MARTIN, NEVANS, NIZ 0. MIKE reached three first
   (2023); ADAM tied him in 2025.
 
-## Running feuds & bits — TODO (MATT)
+## Open lore — TODO (MATT), if the spirit moves you
 
-> Replace/extend with the real inside jokes. The booth gets funnier the more
-> specific this is: nicknames' origins, vetoed trades, group-chat incidents,
-> draft-day disasters, who actually hates whom.
+> The big questions are answered. What's left is gravy — any of these makes
+> the booth sharper.
 
-- TODO: why is the league called "tr fantasy football"?
-- TODO: the 2012 two-team Bryan story, as the league actually tells it.
-- TODO: the Nicks' real names (sim still calls them NICK/NICK2 — NICK is
-  Nevans the Jets fan, NICK2 is the Italy boy; rename in managers.ts).
-- TODO: the "Fuck Jack Doyle" origin story — what did Jack Doyle do to Nevans?
-- TODO: what/where was "Bamboo circa 2013"? (invoked as peak whammy-shot era)
-- TODO: the whammy-shot rulebook, if one exists.
-- TODO: where is the belt physically right now?
-- TODO: why "Hut" for BRYAN? why "Annual Donation" for a guy who's WON?
-- TODO: any real vetoed-trade or collusion-accusation lore.
-- TODO: what the loser actually has to do each year.
+- TODO: the Mark Trade specifics — who was actually traded for whom?
+- TODO: which Star Wars premiere did MARTIN attend as Jar Jar? (year/photo
+  would be gold — an obit-card cameo awaits)
+- TODO: this year's threatened last-place punishment, if the league picks one
+  before the stream — the booth wants real stakes to dangle.
+- TODO: any group-chat incidents, catchphrases, or standing arguments worth
+  quoting verbatim.

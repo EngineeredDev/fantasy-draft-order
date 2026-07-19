@@ -31,17 +31,17 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 
 ## Rivalries (regular season + playoffs)
 **Nemesis:** Kevin Mulholland (6–11 against)
-**Favorite victim:** Bryan (11–5 against)
+**Favorite victim:** Bryan (10–5 against)
 
 | Opponent | W–L–T | PF | PA |
 |---|---|---|---|
 | Matthew | 9–9–0 | 2383 | 2182 |
 | Kevin Mulholland | 6–11–0 | 2127 | 2100 |
-| Bryan | 11–5–0 | 1936 | 1804 |
 | Michael | 7–9–0 | 1843 | 1836 |
 | steve fischer | 8–8–0 | 1992 | 1948 |
 | josh sternlieb | 6–10–0 | 1970 | 2103 |
 | Adam | 8–8–0 | 1993 | 1898 |
+| Bryan | 10–5–0 | 1797 | 1709 |
 | Joe | 6–9–0 | 1824 | 2026 |
 | Eric | 6–9–0 | 1767 | 1838 |
 | Martin | 6–8–0 | 1528 | 1614 |
@@ -51,6 +51,7 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 | Mark | 2–0–0 | 254 | 185 |
 | --hidden--#t10 | 1–1–0 | 289 | 213 |
 | --hidden--#t4 | 1–0–0 | 123 | 76 |
+| Bryan [Bryan#t11] | 1–0–0 | 139 | 96 |
 | --hidden--#t12 | 1–0–0 | 115 | 86 |
 | --hidden--#t5 | 0–1–0 | 98 | 114 |
 

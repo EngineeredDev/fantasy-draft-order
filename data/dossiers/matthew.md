@@ -40,8 +40,8 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 | Michael | 6–12–0 | 1963 | 2137 |
 | Eric | 5–12–0 | 1948 | 2175 |
 | Kevin Mulholland | 12–4–0 | 1958 | 1869 |
-| Bryan | 9–7–0 | 1779 | 1874 |
 | Joe | 4–12–0 | 1668 | 1962 |
+| Bryan | 9–6–0 | 1671 | 1752 |
 | jonathan | 5–10–0 | 1688 | 1966 |
 | steve fischer | 8–6–0 | 1643 | 1547 |
 | Adam | 9–5–0 | 1683 | 1632 |
@@ -50,6 +50,7 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 | Nick | 5–4–0 | 1117 | 1180 |
 | Mark | 2–0–0 | 342 | 244 |
 | --hidden--#t10 | 0–1–0 | 94 | 101 |
+| Bryan [Bryan#t11] | 0–1–0 | 107 | 122 |
 | --hidden--#t4 | 1–0–0 | 116 | 109 |
 | --hidden--#t12 | 0–1–0 | 73 | 108 |
 | --hidden--#t5 | 1–0–0 | 162 | 94 |

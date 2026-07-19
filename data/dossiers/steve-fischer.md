@@ -35,7 +35,7 @@ Manager key: `steve fischer` (nickname-derived — Yahoo hides GUIDs now; merge 
 
 | Opponent | W–L–T | PF | PA |
 |---|---|---|---|
-| Bryan | 11–11–0 | 2587 | 2603 |
+| Bryan | 10–11–0 | 2448 | 2475 |
 | josh sternlieb | 9–10–0 | 2300 | 2300 |
 | j-mart | 8–8–0 | 1948 | 1992 |
 | Michael | 9–7–0 | 1862 | 2060 |
@@ -51,6 +51,7 @@ Manager key: `steve fischer` (nickname-derived — Yahoo hides GUIDs now; merge 
 | --hidden--#t10 | 2–0–0 | 267 | 218 |
 | --hidden--#t12 | 0–2–0 | 119 | 208 |
 | Mark | 0–2–0 | 194 | 235 |
+| Bryan [Bryan#t11] | 1–0–0 | 139 | 128 |
 | --hidden--#t4 | 0–1–0 | 119 | 143 |
 | --hidden--#t5 | 0–1–0 | 89 | 155 |
 

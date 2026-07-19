@@ -39,11 +39,11 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 | Adam | 6–11–0 | 1936 | 1965 |
 | Eric | 7–10–0 | 2162 | 2262 |
 | Matthew | 4–12–0 | 1869 | 1958 |
-| Bryan | 8–8–0 | 2076 | 2113 |
 | Michael | 9–7–0 | 1965 | 1878 |
 | steve fischer | 8–8–0 | 1853 | 1944 |
 | Joe | 7–9–0 | 1832 | 2011 |
 | josh sternlieb | 10–5–0 | 1966 | 1724 |
+| Bryan | 7–8–0 | 1958 | 2007 |
 | Martin | 10–4–0 | 1717 | 1638 |
 | jonathan | 7–6–0 | 1611 | 1648 |
 | nick | 8–4–0 | 1565 | 1420 |
@@ -51,6 +51,7 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 | Mark | 2–1–0 | 464 | 393 |
 | --hidden--#t12 | 1–1–0 | 317 | 209 |
 | --hidden--#t10 | 1–1–0 | 248 | 251 |
+| Bryan [Bryan#t11] | 1–0–0 | 118 | 107 |
 | --hidden--#t4 | 1–0–0 | 168 | 126 |
 | --hidden--#t5 | 1–0–0 | 135 | 131 |
 

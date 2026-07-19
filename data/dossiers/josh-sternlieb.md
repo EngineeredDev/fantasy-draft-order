@@ -37,7 +37,7 @@ Manager key: `josh sternlieb` (nickname-derived — Yahoo hides GUIDs now; merge
 |---|---|---|---|
 | steve fischer | 10–9–0 | 2300 | 2300 |
 | Matthew | 10–8–0 | 2073 | 2052 |
-| Bryan | 7–11–0 | 2149 | 2105 |
+| Bryan | 7–10–0 | 2054 | 1986 |
 | Eric | 7–10–0 | 1913 | 2049 |
 | Joe | 7–10–0 | 1914 | 2191 |
 | j-mart | 10–6–0 | 2103 | 1970 |
@@ -51,6 +51,7 @@ Manager key: `josh sternlieb` (nickname-derived — Yahoo hides GUIDs now; merge
 | Mark | 2–0–0 | 301 | 198 |
 | --hidden--#t12 | 1–0–0 | 99 | 90 |
 | --hidden--#t10 | 0–1–0 | 141 | 151 |
+| Bryan [Bryan#t11] | 0–1–0 | 95 | 120 |
 | --hidden--#t4 | 1–0–0 | 150 | 111 |
 | --hidden--#t5 | 1–0–0 | 104 | 102 |
 

@@ -29,16 +29,21 @@ const N = (x) => (x == null || x === '' ? 0 : Number(x));
 // get a #t<team_id> suffix so different people never merge silently; renames
 // and confirmed same-person merges go here by hand.
 const ALIASES = {
-  // 'nick' and 'Nick' stay separate on purpose — two different people
-  // (Matt still deciding which is which). Both 2012 Bryans are the one
-  // Bryan (Matt, 2026-07-19); Bryan-vs-Bryan self-matchups are skipped.
+  // 'nick' and 'Nick' are two different people: "Nick" = Nevans (Jets fan,
+  // sim NEVANS), "nick" = Niz (sim NIZ) — confirmed by Matt 2026-07-19.
+  //
+  // 2012 had TWO different people named Bryan (Matt, 2026-07-19). Team 2
+  // ("Hut") is Bryan Huntenburg — "Big Hut," Adam's dad — whose team is
+  // named "Hut" every year through 2014, so #t2 continues as plain "Bryan"
+  // from 2013 on. Team 11 ("SuckMyVick") was a different Bryan who left
+  // after 2012; he stays his own person under the Bryan#t11 key.
   'Bryan#t2': 'Bryan',
-  'Bryan#t11': 'Bryan',
   // Same person, renamed after year one (Matt, 2026-07-19): 2012-only
   // "Michael_Horgan" → "Michael" from 2013 on, no season overlap.
   'Michael_Horgan': 'Michael',
-  // UNCONFIRMED same pattern: "Mark" 2012–2013 only, "Martin" starts 2014.
-  // If Matt confirms they're the same person: 'Mark': 'Martin',
+  // CONFIRMED SEPARATE (Matt, 2026-07-19): "Mark" (2012–2013) is NOT
+  // Martin (2014–). Mark left the league after the infamous Josh trade
+  // blowup — do not merge.
 };
 
 // ---- gather ----------------------------------------------------------------

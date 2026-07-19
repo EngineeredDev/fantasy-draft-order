@@ -211,6 +211,17 @@ we rethink before investing further.
         Demich=MATT; NICK=Jets fan / NICK2=Martin's Italy travel buddy;
         rituals (championship belt, whammy shots, baby karma, rename game)
         all folded into `sidecar/lore.md`
+  - [x] Matt's lore interview + identity corrections (2026-07-19): "tr" =
+        Toms River NJ; ADAM is BRYAN's son (Huntenburgs — Hut & Big Hut;
+        owned Bamboo in Seaside Heights, of Jersey Shore fame); the two 2012
+        Bryans were DIFFERENT people (un-merged — team 2 "Hut" = Big Hut
+        continues, team 11 "SuckMyVick" departed after 2012); Mark ≠ Martin,
+        confirmed — Mark left after JOSH's infamous swindle trade; Nicks
+        named: NICK→NEVANS (Jets fan), NICK2→NIZ (Italy buddy) in
+        managers.ts/lore.md/personas.ts; Jar Jar Binks punishment (MARTIN,
+        the only one ever enforced); belt is white/black WWE-style, with
+        ADAM. Distill re-run; BRYAN loy 77, JON loy 44; dossiers + lore.md
+        refreshed
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
@@ -219,8 +230,8 @@ we rethink before investing further.
 - [ ] **Phase 6 — Production & dress rehearsal**
   - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
         data layer (real records/rivalries) done via the Yahoo seeding
-  - [ ] Manager polish: rename NICK/NICK2, tune the derived stats, recast HC
-        looks + colors (real names/stats already wired from league history)
+  - [ ] Manager polish: tune the derived stats, recast HC looks + colors
+        (real names/stats wired from league history; Nicks now NEVANS/NIZ)
   - [ ] OBS scene setup; full dress-rehearsal run; runtime tuning to 20–45 min
 
 ## Deferred backlog (good ideas, later years)

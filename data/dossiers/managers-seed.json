@@ -1,5 +1,5 @@
 {
-	"generated_at": "2026-07-19T12:14:12.925Z",
+	"generated_at": "2026-07-19T12:49:09.923Z",
 	"seasons_covered": [
 		"2012",
 		"2013",
@@ -345,15 +345,6 @@
 			},
 			"h2h": [
 				{
-					"key": "Bryan",
-					"nickname": "Bryan",
-					"w": 9,
-					"l": 10,
-					"t": 0,
-					"pf": 2225.1400000000003,
-					"pa": 2073.57
-				},
-				{
 					"key": "Joe",
 					"nickname": "Joe",
 					"w": 11,
@@ -379,6 +370,15 @@
 					"t": 0,
 					"pf": 2137.12,
 					"pa": 1962.9299999999998
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 9,
+					"l": 8,
+					"t": 0,
+					"pf": 2059.4800000000005,
+					"pa": 1864.34
 				},
 				{
 					"key": "j-mart",
@@ -469,6 +469,15 @@
 					"t": 0,
 					"pf": 314.11,
 					"pa": 330.76
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 165.66,
+					"pa": 209.23000000000002
 				},
 				{
 					"key": "--hidden--#t5",
@@ -933,15 +942,6 @@
 					"pa": 1957.8100000000004
 				},
 				{
-					"key": "Bryan",
-					"nickname": "Bryan",
-					"w": 8,
-					"l": 8,
-					"t": 0,
-					"pf": 2075.71,
-					"pa": 2113.19
-				},
-				{
 					"key": "Michael",
 					"nickname": "Michael",
 					"w": 9,
@@ -976,6 +976,15 @@
 					"t": 0,
 					"pf": 1966.15,
 					"pa": 1723.6599999999996
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1957.68,
+					"pa": 2006.6799999999998
 				},
 				{
 					"key": "Martin",
@@ -1039,6 +1048,15 @@
 					"t": 0,
 					"pf": 247.51,
 					"pa": 250.73000000000002
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 118.03,
+					"pa": 106.51
 				},
 				{
 					"key": "--hidden--#t4",
@@ -1456,15 +1474,6 @@
 					"pa": 2100.0800000000004
 				},
 				{
-					"key": "Bryan",
-					"nickname": "Bryan",
-					"w": 11,
-					"l": 5,
-					"t": 0,
-					"pf": 1936.0499999999997,
-					"pa": 1804.22
-				},
-				{
 					"key": "Michael",
 					"nickname": "Michael",
 					"w": 7,
@@ -1499,6 +1508,15 @@
 					"t": 0,
 					"pf": 1993.15,
 					"pa": 1897.94
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 10,
+					"l": 5,
+					"t": 0,
+					"pf": 1797.0199999999998,
+					"pa": 1708.5200000000002
 				},
 				{
 					"key": "Joe",
@@ -1582,6 +1600,15 @@
 					"pa": 76.34
 				},
 				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 139.03,
+					"pa": 95.7
+				},
+				{
 					"key": "--hidden--#t12",
 					"nickname": "--hidden--#t12",
 					"w": 1,
@@ -1649,17 +1676,552 @@
 			"victim": {
 				"key": "Bryan",
 				"nickname": "Bryan",
-				"w": 11,
+				"w": 10,
 				"l": 5,
 				"t": 0,
-				"pf": 1936.0499999999997,
-				"pa": 1804.22
+				"pf": 1797.0199999999998,
+				"pa": 1708.5200000000002
 			},
 			"suggested_stats": {
 				"aggression": 61,
 				"loyalty": 61,
 				"luck": 69,
 				"cowardice": 59
+			}
+		},
+		{
+			"key": "Bryan",
+			"nicknames": [
+				"Bryan"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.2",
+					"team_name": "Hut",
+					"rank": 7,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1538.81,
+					"points_against": 1753.5,
+					"draft_grade": null,
+					"moves": 6,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.11",
+					"team_name": "Hut",
+					"rank": 10,
+					"playoff_seed": 8,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1534.62,
+					"points_against": 1412.83,
+					"draft_grade": "B",
+					"moves": 13,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.8",
+					"team_name": "Hut",
+					"rank": 5,
+					"playoff_seed": 6,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1501.26,
+					"points_against": 1515.0700000000002,
+					"draft_grade": "B",
+					"moves": 9,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.11",
+					"team_name": "Hut",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1560.34,
+					"points_against": 1485.7000000000003,
+					"draft_grade": "B",
+					"moves": 20,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.7",
+					"team_name": "Hut",
+					"rank": 2,
+					"playoff_seed": 1,
+					"wins": 10,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1627.11,
+					"points_against": 1416.25,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.7",
+					"team_name": "Little red Fournette",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1244.4,
+					"points_against": 1412.7599999999998,
+					"draft_grade": "B",
+					"moves": 13,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.11",
+					"team_name": "Oh Saquon you see",
+					"rank": 7,
+					"playoff_seed": 9,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1625.21,
+					"points_against": 1685.1800000000003,
+					"draft_grade": "B",
+					"moves": 20,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.11",
+					"team_name": "Fournetteflix&chill",
+					"rank": 3,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1719.22,
+					"points_against": 1603.67,
+					"draft_grade": "C+",
+					"moves": 21,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.6",
+					"team_name": "Nolan for Dollars",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1542.65,
+					"points_against": 1719.9399999999998,
+					"draft_grade": "A-",
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.6",
+					"team_name": "Nolan for Dollars",
+					"rank": 4,
+					"playoff_seed": 4,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1866.66,
+					"points_against": 1795.7,
+					"draft_grade": "A",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 7,
+					"playoff_seed": 10,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1576.43,
+					"points_against": 1662.2199999999998,
+					"draft_grade": "B",
+					"moves": 24,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1508.83,
+					"points_against": 1645.7800000000002,
+					"draft_grade": "D-",
+					"moves": 13,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1503.6,
+					"points_against": 1604.1499999999999,
+					"draft_grade": "A+",
+					"moves": 12,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 2,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1721.04,
+					"points_against": 1587.8599999999997,
+					"draft_grade": "D+",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 91,
+				"losses": 96,
+				"win_pct": 0.48663101604278075,
+				"championships": [],
+				"last_places": [
+					"2017"
+				],
+				"runner_ups": [
+					"2016",
+					"2025"
+				],
+				"playoff_record": {
+					"w": 7,
+					"l": 7
+				},
+				"ppg": 118.02235294117644,
+				"pa_pg": 119.25459893048131,
+				"close_record": {
+					"w": 14,
+					"l": 16
+				},
+				"moves": 245,
+				"trades": 9,
+				"best_week": {
+					"season": "2025",
+					"week": 12,
+					"opp_guid": "Martin",
+					"pts": 192.33,
+					"opp_pts": 94.32,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2017",
+					"week": 9,
+					"opp_guid": "Eric",
+					"pts": 66.21,
+					"opp_pts": 98.28,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2016",
+					"week": 3,
+					"opp_guid": "jonathan",
+					"pts": 180.44,
+					"opp_pts": 81.99,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2019",
+					"week": 11,
+					"opp_guid": "Eric",
+					"pts": 87.76,
+					"opp_pts": 190.4,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2019",
+					"week": 15,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 172.39,
+					"opp_pts": 201.54,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"reg_win_pct": 0.48663101604278075,
+				"po_win_pct": 0.5,
+				"close_win_pct": 0.4666666666666667
+			},
+			"h2h": [
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 11,
+					"l": 10,
+					"t": 0,
+					"pf": 2474.899999999999,
+					"pa": 2448.4500000000003
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 9,
+					"t": 0,
+					"pf": 1864.34,
+					"pa": 2059.4800000000005
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 10,
+					"l": 7,
+					"t": 0,
+					"pf": 1985.7500000000002,
+					"pa": 2053.9799999999996
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 4,
+					"l": 12,
+					"t": 0,
+					"pf": 1865.3200000000004,
+					"pa": 1973.67
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 9,
+					"l": 7,
+					"t": 0,
+					"pf": 1851.17,
+					"pa": 1762.79
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 5,
+					"l": 10,
+					"t": 0,
+					"pf": 1708.5200000000002,
+					"pa": 1797.0199999999998
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 6,
+					"l": 9,
+					"t": 0,
+					"pf": 1751.5099999999998,
+					"pa": 1671.47
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 2006.6799999999998,
+					"pa": 1957.68
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 6,
+					"l": 9,
+					"t": 0,
+					"pf": 1693.4100000000003,
+					"pa": 1913.0099999999998
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 9,
+					"l": 5,
+					"t": 0,
+					"pf": 1760.6799999999998,
+					"pa": 1477.3400000000001
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1605.6699999999998,
+					"pa": 1809.69
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 7,
+					"l": 2,
+					"t": 0,
+					"pf": 1205.3000000000002,
+					"pa": 1120.2
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 5,
+					"l": 3,
+					"t": 0,
+					"pf": 967.64,
+					"pa": 883.13
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 2,
+					"l": 1,
+					"t": 0,
+					"pf": 345.75,
+					"pa": 303.77000000000004
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 229.60000000000002,
+					"pa": 283.73
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 98.84,
+					"pa": 154.76
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 159.72,
+					"pa": 161.04
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 126.35,
+					"pa": 99.67
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 87.32,
+					"pa": 114.02
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 2
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 2
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 4
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Joe",
+				"nickname": "Joe",
+				"w": 4,
+				"l": 12,
+				"t": 0,
+				"pf": 1865.3200000000004,
+				"pa": 1973.67
+			},
+			"victim": {
+				"key": "Nick",
+				"nickname": "Nick",
+				"w": 7,
+				"l": 2,
+				"t": 0,
+				"pf": 1205.3000000000002,
+				"pa": 1120.2
+			},
+			"suggested_stats": {
+				"aggression": 25,
+				"loyalty": 77,
+				"luck": 52,
+				"cowardice": 57
 			}
 		},
 		{
@@ -1999,10 +2561,10 @@
 					"key": "Bryan",
 					"nickname": "Bryan",
 					"w": 7,
-					"l": 11,
+					"l": 10,
 					"t": 0,
-					"pf": 2149.3599999999997,
-					"pa": 2105.41
+					"pf": 2053.9799999999996,
+					"pa": 1985.7500000000002
 				},
 				{
 					"key": "Eric",
@@ -2122,6 +2684,15 @@
 					"pa": 150.8
 				},
 				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 95.38,
+					"pa": 119.66
+				},
+				{
 					"key": "--hidden--#t4",
 					"nickname": "--hidden--#t4",
 					"w": 1,
@@ -2215,548 +2786,6 @@
 				"loyalty": 72,
 				"luck": 14,
 				"cowardice": 84
-			}
-		},
-		{
-			"key": "Bryan",
-			"nicknames": [
-				"Bryan"
-			],
-			"seasons": [
-				{
-					"season": "2012",
-					"team_key": "273.l.374676.t.2",
-					"team_name": "Hut",
-					"rank": 7,
-					"playoff_seed": 11,
-					"wins": 4,
-					"losses": 9,
-					"ties": 0,
-					"points_for": 1538.81,
-					"points_against": 1753.5,
-					"draft_grade": null,
-					"moves": 6,
-					"trades": 1,
-					"num_teams": 12
-				},
-				{
-					"season": "2012",
-					"team_key": "273.l.374676.t.11",
-					"team_name": "SuckMyVick",
-					"rank": 11,
-					"playoff_seed": 10,
-					"wins": 5,
-					"losses": 8,
-					"ties": 0,
-					"points_for": 1469.21,
-					"points_against": 1508.8399999999997,
-					"draft_grade": null,
-					"moves": 10,
-					"trades": 0,
-					"num_teams": 12
-				},
-				{
-					"season": "2013",
-					"team_key": "314.l.538793.t.11",
-					"team_name": "Hut",
-					"rank": 10,
-					"playoff_seed": 8,
-					"wins": 7,
-					"losses": 6,
-					"ties": 0,
-					"points_for": 1534.62,
-					"points_against": 1412.83,
-					"draft_grade": "B",
-					"moves": 13,
-					"trades": 0,
-					"num_teams": 12
-				},
-				{
-					"season": "2014",
-					"team_key": "331.l.584741.t.8",
-					"team_name": "Hut",
-					"rank": 5,
-					"playoff_seed": 6,
-					"wins": 6,
-					"losses": 7,
-					"ties": 0,
-					"points_for": 1501.26,
-					"points_against": 1515.0700000000002,
-					"draft_grade": "B",
-					"moves": 9,
-					"trades": 1,
-					"num_teams": 12
-				},
-				{
-					"season": "2015",
-					"team_key": "348.l.173206.t.11",
-					"team_name": "Hut",
-					"rank": 5,
-					"playoff_seed": 4,
-					"wins": 8,
-					"losses": 5,
-					"ties": 0,
-					"points_for": 1560.34,
-					"points_against": 1485.7000000000003,
-					"draft_grade": "B",
-					"moves": 20,
-					"trades": 1,
-					"num_teams": 12
-				},
-				{
-					"season": "2016",
-					"team_key": "359.l.336079.t.7",
-					"team_name": "Hut",
-					"rank": 2,
-					"playoff_seed": 1,
-					"wins": 10,
-					"losses": 3,
-					"ties": 0,
-					"points_for": 1627.11,
-					"points_against": 1416.25,
-					"draft_grade": "B",
-					"moves": 17,
-					"trades": 0,
-					"num_teams": 12
-				},
-				{
-					"season": "2017",
-					"team_key": "371.l.558840.t.7",
-					"team_name": "Little red Fournette",
-					"rank": 12,
-					"playoff_seed": 11,
-					"wins": 4,
-					"losses": 9,
-					"ties": 0,
-					"points_for": 1244.4,
-					"points_against": 1412.7599999999998,
-					"draft_grade": "B",
-					"moves": 13,
-					"trades": 1,
-					"num_teams": 12
-				},
-				{
-					"season": "2018",
-					"team_key": "380.l.158168.t.11",
-					"team_name": "Oh Saquon you see",
-					"rank": 7,
-					"playoff_seed": 9,
-					"wins": 7,
-					"losses": 6,
-					"ties": 0,
-					"points_for": 1625.21,
-					"points_against": 1685.1800000000003,
-					"draft_grade": "B",
-					"moves": 20,
-					"trades": 1,
-					"num_teams": 14
-				},
-				{
-					"season": "2019",
-					"team_key": "390.l.124090.t.11",
-					"team_name": "Fournetteflix&chill",
-					"rank": 3,
-					"playoff_seed": 2,
-					"wins": 9,
-					"losses": 4,
-					"ties": 0,
-					"points_for": 1719.22,
-					"points_against": 1603.67,
-					"draft_grade": "C+",
-					"moves": 21,
-					"trades": 2,
-					"num_teams": 14
-				},
-				{
-					"season": "2020",
-					"team_key": "399.l.97882.t.6",
-					"team_name": "Nolan for Dollars",
-					"rank": 12,
-					"playoff_seed": 11,
-					"wins": 5,
-					"losses": 8,
-					"ties": 0,
-					"points_for": 1542.65,
-					"points_against": 1719.9399999999998,
-					"draft_grade": "A-",
-					"moves": 31,
-					"trades": 0,
-					"num_teams": 14
-				},
-				{
-					"season": "2021",
-					"team_key": "406.l.260793.t.6",
-					"team_name": "Nolan for Dollars",
-					"rank": 4,
-					"playoff_seed": 4,
-					"wins": 9,
-					"losses": 5,
-					"ties": 0,
-					"points_for": 1866.66,
-					"points_against": 1795.7,
-					"draft_grade": "A",
-					"moves": 21,
-					"trades": 0,
-					"num_teams": 14
-				},
-				{
-					"season": "2022",
-					"team_key": "414.l.590006.t.6",
-					"team_name": "Bad Grandpa",
-					"rank": 7,
-					"playoff_seed": 10,
-					"wins": 5,
-					"losses": 9,
-					"ties": 0,
-					"points_for": 1576.43,
-					"points_against": 1662.2199999999998,
-					"draft_grade": "B",
-					"moves": 24,
-					"trades": 1,
-					"num_teams": 14
-				},
-				{
-					"season": "2023",
-					"team_key": "423.l.187882.t.6",
-					"team_name": "Bad Grandpa",
-					"rank": 13,
-					"playoff_seed": null,
-					"wins": 5,
-					"losses": 9,
-					"ties": 0,
-					"points_for": 1508.83,
-					"points_against": 1645.7800000000002,
-					"draft_grade": "D-",
-					"moves": 13,
-					"trades": 1,
-					"num_teams": 14
-				},
-				{
-					"season": "2024",
-					"team_key": "449.l.159120.t.6",
-					"team_name": "Bad Grandpa",
-					"rank": 13,
-					"playoff_seed": null,
-					"wins": 5,
-					"losses": 9,
-					"ties": 0,
-					"points_for": 1503.6,
-					"points_against": 1604.1499999999999,
-					"draft_grade": "A+",
-					"moves": 12,
-					"trades": 0,
-					"num_teams": 14
-				},
-				{
-					"season": "2025",
-					"team_key": "461.l.185083.t.6",
-					"team_name": "Bad Grandpa",
-					"rank": 2,
-					"playoff_seed": 6,
-					"wins": 7,
-					"losses": 7,
-					"ties": 0,
-					"points_for": 1721.04,
-					"points_against": 1587.8599999999997,
-					"draft_grade": "D+",
-					"moves": 25,
-					"trades": 0,
-					"num_teams": 14
-				}
-			],
-			"career": {
-				"seasons_played": 14,
-				"wins": 96,
-				"losses": 104,
-				"win_pct": 0.48,
-				"championships": [],
-				"last_places": [
-					"2017"
-				],
-				"runner_ups": [
-					"2016",
-					"2025"
-				],
-				"playoff_record": {
-					"w": 7,
-					"l": 7
-				},
-				"ppg": 117.74429292929288,
-				"pa_pg": 119.10823232323233,
-				"close_record": {
-					"w": 14,
-					"l": 18
-				},
-				"moves": 255,
-				"trades": 9,
-				"best_week": {
-					"season": "2025",
-					"week": 12,
-					"opp_guid": "Martin",
-					"pts": 192.33,
-					"opp_pts": 94.32,
-					"won": true,
-					"tie": false,
-					"playoffs": false,
-					"consolation": false
-				},
-				"worst_week": {
-					"season": "2017",
-					"week": 9,
-					"opp_guid": "Eric",
-					"pts": 66.21,
-					"opp_pts": 98.28,
-					"won": false,
-					"tie": false,
-					"playoffs": false,
-					"consolation": false
-				},
-				"biggest_win": {
-					"season": "2016",
-					"week": 3,
-					"opp_guid": "jonathan",
-					"pts": 180.44,
-					"opp_pts": 81.99,
-					"won": true,
-					"tie": false,
-					"playoffs": false,
-					"consolation": false
-				},
-				"worst_beating": {
-					"season": "2019",
-					"week": 11,
-					"opp_guid": "Eric",
-					"pts": 87.76,
-					"opp_pts": 190.4,
-					"won": false,
-					"tie": false,
-					"playoffs": false,
-					"consolation": false
-				},
-				"heartbreak": {
-					"season": "2019",
-					"week": 15,
-					"opp_guid": "Kevin Mulholland",
-					"pts": 172.39,
-					"opp_pts": 201.54,
-					"won": false,
-					"tie": false,
-					"playoffs": true,
-					"consolation": false
-				},
-				"reg_win_pct": 0.4797979797979798,
-				"po_win_pct": 0.5,
-				"close_win_pct": 0.4375
-			},
-			"h2h": [
-				{
-					"key": "steve fischer",
-					"nickname": "steve fischer",
-					"w": 11,
-					"l": 11,
-					"t": 0,
-					"pf": 2603.1,
-					"pa": 2587.3100000000004
-				},
-				{
-					"key": "Michael",
-					"nickname": "Michael",
-					"w": 10,
-					"l": 9,
-					"t": 0,
-					"pf": 2073.57,
-					"pa": 2225.1400000000003
-				},
-				{
-					"key": "josh sternlieb",
-					"nickname": "josh sternlieb",
-					"w": 11,
-					"l": 7,
-					"t": 0,
-					"pf": 2105.41,
-					"pa": 2149.3599999999997
-				},
-				{
-					"key": "j-mart",
-					"nickname": "j-mart",
-					"w": 5,
-					"l": 11,
-					"t": 0,
-					"pf": 1804.22,
-					"pa": 1936.0499999999997
-				},
-				{
-					"key": "Matthew",
-					"nickname": "Matthew",
-					"w": 7,
-					"l": 9,
-					"t": 0,
-					"pf": 1873.8899999999996,
-					"pa": 1778.8000000000002
-				},
-				{
-					"key": "Kevin Mulholland",
-					"nickname": "Kevin Mulholland",
-					"w": 8,
-					"l": 8,
-					"t": 0,
-					"pf": 2113.19,
-					"pa": 2075.71
-				},
-				{
-					"key": "Joe",
-					"nickname": "Joe",
-					"w": 4,
-					"l": 12,
-					"t": 0,
-					"pf": 1865.3200000000004,
-					"pa": 1973.67
-				},
-				{
-					"key": "Adam",
-					"nickname": "Adam",
-					"w": 9,
-					"l": 7,
-					"t": 0,
-					"pf": 1851.17,
-					"pa": 1762.79
-				},
-				{
-					"key": "Eric",
-					"nickname": "Eric",
-					"w": 6,
-					"l": 9,
-					"t": 0,
-					"pf": 1693.4100000000003,
-					"pa": 1913.0099999999998
-				},
-				{
-					"key": "jonathan",
-					"nickname": "jonathan",
-					"w": 9,
-					"l": 5,
-					"t": 0,
-					"pf": 1760.6799999999998,
-					"pa": 1477.3400000000001
-				},
-				{
-					"key": "Martin",
-					"nickname": "Martin",
-					"w": 6,
-					"l": 8,
-					"t": 0,
-					"pf": 1605.6699999999998,
-					"pa": 1809.69
-				},
-				{
-					"key": "Nick",
-					"nickname": "Nick",
-					"w": 7,
-					"l": 2,
-					"t": 0,
-					"pf": 1205.3000000000002,
-					"pa": 1120.2
-				},
-				{
-					"key": "nick",
-					"nickname": "nick",
-					"w": 5,
-					"l": 3,
-					"t": 0,
-					"pf": 967.64,
-					"pa": 883.13
-				},
-				{
-					"key": "Mark",
-					"nickname": "Mark",
-					"w": 2,
-					"l": 2,
-					"t": 0,
-					"pf": 453.21,
-					"pa": 460.89000000000004
-				},
-				{
-					"key": "--hidden--#t12",
-					"nickname": "--hidden--#t12",
-					"w": 1,
-					"l": 2,
-					"t": 0,
-					"pf": 347.78999999999996,
-					"pa": 404.56
-				},
-				{
-					"key": "--hidden--#t4",
-					"nickname": "--hidden--#t4",
-					"w": 0,
-					"l": 3,
-					"t": 0,
-					"pf": 320.02,
-					"pa": 388.23999999999995
-				},
-				{
-					"key": "--hidden--#t10",
-					"nickname": "--hidden--#t10",
-					"w": 1,
-					"l": 1,
-					"t": 0,
-					"pf": 300.75,
-					"pa": 267.81
-				},
-				{
-					"key": "--hidden--#t5",
-					"nickname": "--hidden--#t5",
-					"w": 0,
-					"l": 1,
-					"t": 0,
-					"pf": 87.32,
-					"pa": 114.02
-				}
-			],
-			"trade_partners": [
-				{
-					"key": "Kevin Mulholland",
-					"nickname": "Kevin Mulholland",
-					"trades": 2
-				},
-				{
-					"key": "Adam",
-					"nickname": "Adam",
-					"trades": 2
-				},
-				{
-					"key": "Joe",
-					"nickname": "Joe",
-					"trades": 4
-				},
-				{
-					"key": "Nick",
-					"nickname": "Nick",
-					"trades": 1
-				}
-			],
-			"nemesis": {
-				"key": "--hidden--#t4",
-				"nickname": "--hidden--#t4",
-				"w": 0,
-				"l": 3,
-				"t": 0,
-				"pf": 320.02,
-				"pa": 388.23999999999995
-			},
-			"victim": {
-				"key": "Nick",
-				"nickname": "Nick",
-				"w": 7,
-				"l": 2,
-				"t": 0,
-				"pf": 1205.3000000000002,
-				"pa": 1120.2
-			},
-			"suggested_stats": {
-				"aggression": 25,
-				"loyalty": 75,
-				"luck": 52,
-				"cowardice": 57
 			}
 		},
 		{
@@ -3123,15 +3152,6 @@
 					"pa": 1868.88
 				},
 				{
-					"key": "Bryan",
-					"nickname": "Bryan",
-					"w": 9,
-					"l": 7,
-					"t": 0,
-					"pf": 1778.8000000000002,
-					"pa": 1873.8899999999996
-				},
-				{
 					"key": "Joe",
 					"nickname": "Joe",
 					"w": 4,
@@ -3139,6 +3159,15 @@
 					"t": 0,
 					"pf": 1668.4299999999998,
 					"pa": 1961.9299999999996
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 9,
+					"l": 6,
+					"t": 0,
+					"pf": 1671.47,
+					"pa": 1751.5099999999998
 				},
 				{
 					"key": "jonathan",
@@ -3211,6 +3240,15 @@
 					"t": 0,
 					"pf": 94.25,
 					"pa": 101.45
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 107.33,
+					"pa": 122.38
 				},
 				{
 					"key": "--hidden--#t4",
@@ -3618,11 +3656,11 @@
 				{
 					"key": "Bryan",
 					"nickname": "Bryan",
-					"w": 11,
+					"w": 10,
 					"l": 11,
 					"t": 0,
-					"pf": 2587.3100000000004,
-					"pa": 2603.1
+					"pf": 2448.4500000000003,
+					"pa": 2474.899999999999
 				},
 				{
 					"key": "josh sternlieb",
@@ -3758,6 +3796,15 @@
 					"t": 0,
 					"pf": 193.85,
 					"pa": 235.25
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 138.86,
+					"pa": 128.2
 				},
 				{
 					"key": "--hidden--#t4",
@@ -5801,7 +5848,7 @@
 			},
 			"suggested_stats": {
 				"aggression": 18,
-				"loyalty": 45,
+				"loyalty": 44,
 				"luck": 9,
 				"cowardice": 59
 			}

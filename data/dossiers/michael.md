@@ -35,10 +35,10 @@ Manager key: `Michael` (nickname-derived — Yahoo hides GUIDs now; merge rename
 
 | Opponent | W–L–T | PF | PA |
 |---|---|---|---|
-| Bryan | 9–10–0 | 2225 | 2074 |
 | Joe | 11–8–0 | 2396 | 2348 |
 | Eric | 10–9–0 | 2493 | 2498 |
 | Matthew | 12–6–0 | 2137 | 1963 |
+| Bryan | 9–8–0 | 2059 | 1864 |
 | j-mart | 9–7–0 | 1836 | 1843 |
 | steve fischer | 7–9–0 | 2060 | 1862 |
 | Kevin Mulholland | 7–9–0 | 1878 | 1965 |
@@ -49,6 +49,7 @@ Manager key: `Michael` (nickname-derived — Yahoo hides GUIDs now; merge rename
 | Nick | 3–8–0 | 1414 | 1610 |
 | nick | 5–4–0 | 1108 | 1152 |
 | Mark | 1–2–0 | 314 | 331 |
+| Bryan [Bryan#t11] | 0–2–0 | 166 | 209 |
 | --hidden--#t5 | 1–1–0 | 240 | 274 |
 | --hidden--#t12 | 0–1–0 | 123 | 127 |
 | --hidden--#t4 | 0–1–0 | 88 | 122 |
