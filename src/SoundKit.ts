@@ -1,7 +1,10 @@
-// Procedural WebAudio sound: ambience bed, hits, groans, stings, siren.
-// No audio assets — everything is synthesized, so nothing to license or ship.
-// AudioContext resumes on the first user gesture (browser autoplay policy);
-// until then every call is a silent no-op. [N] toggles SFX mute.
+// Layered WebAudio sound. Real one-shots (ElevenLabs-generated bank in
+// assets/audio/sfx/, built by scripts/audio/generate-sfx.mjs) play when the
+// bank is present; the original procedural synthesis remains the fallback for
+// every slot, so the show is never silent without the assets. The ambience bed
+// (wind + drone) stays procedural by design — it loops forever and reacts to
+// intensity. AudioContext resumes on the first user gesture (browser autoplay
+// policy); until then every call is a silent no-op. [N] toggles SFX mute.
 
 type Weapon = 'fists' | 'bat' | 'machete';
 
@@ -14,6 +17,8 @@ export class SoundKit {
   private heartTimer = 0;
   private intensity = 0;
   private droneFilter: BiquadFilterNode | null = null;
+  private samples = new Map<string, AudioBuffer[]>();
+  private samplesRequested = false;
 
   constructor() {
     const kick = () => { this.ensure(); this.ac?.resume(); };
@@ -38,8 +43,44 @@ export class SoundKit {
       this.master.gain.value = this.muted ? 0 : 0.5;
       this.master.connect(comp);
       this.startAmbience();
+      void this.loadSamples();
     } catch { return false; }
     return this.ac.state === 'running';
+  }
+
+  // pull the generated bank if it exists; any failure just leaves the
+  // procedural fallbacks in charge
+  private async loadSamples() {
+    if (this.samplesRequested || !this.ac) return;
+    this.samplesRequested = true;
+    try {
+      const manifest: Record<string, string[]> =
+        await (await fetch('assets/audio/sfx/manifest.json')).json();
+      await Promise.all(Object.entries(manifest).map(async ([slot, files]) => {
+        const bufs = (await Promise.all(files.map(async f => {
+          try {
+            const raw = await (await fetch(`assets/audio/sfx/${f}`)).arrayBuffer();
+            return await this.ac!.decodeAudioData(raw);
+          } catch { return null; }
+        }))).filter((b): b is AudioBuffer => !!b);
+        if (bufs.length) this.samples.set(slot, bufs);
+      }));
+    } catch { /* no bank generated — procedural it is */ }
+  }
+
+  // real-sample one-shot: random variant + rate jitter; false => caller
+  // falls through to the procedural version
+  private playSample(slot: string, gain: number, jitter = 0.06): boolean {
+    const bufs = this.samples.get(slot);
+    if (!bufs || !this.ac || !this.master || gain <= 0.01) return false;
+    const src = this.ac.createBufferSource();
+    src.buffer = bufs[Math.random() * bufs.length | 0];
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
+    const g = this.ac.createGain();
+    g.gain.value = gain;
+    src.connect(g); g.connect(this.master);
+    src.start();
+    return true;
   }
 
   private ok(type: string, minGapMs: number): boolean {
@@ -138,9 +179,11 @@ export class SoundKit {
     this.moanTimer -= dt;
     if (this.moanTimer <= 0) {
       this.moanTimer = 14 - this.intensity * 9 + Math.random() * 8;
-      const f = 130 + Math.random() * 60;
-      this.blip('sine', f, f * 0.62, 1.4 + Math.random(), 0.05 + this.intensity * 0.05,
-        { kind: 'bandpass', freq: 300, q: 2 });
+      if (!this.playSample('moan', 0.08 + this.intensity * 0.12, 0.15)) {
+        const f = 130 + Math.random() * 60;
+        this.blip('sine', f, f * 0.62, 1.4 + Math.random(), 0.05 + this.intensity * 0.05,
+          { kind: 'bandpass', freq: 300, q: 2 });
+      }
     }
     if (siren) {
       this.heartTimer -= dt;
@@ -156,6 +199,7 @@ export class SoundKit {
 
   hit(weapon: Weapon, g: number) {
     if (g < 0.05 || !this.ok('hit', 60)) return;
+    if (this.playSample(`hit-${weapon}`, 0.5 * g)) return;
     if (weapon === 'machete') {
       this.noise(0.11, 0.35 * g, { kind: 'highpass', freq: 2600 });
       this.blip('triangle', 2200, 900, 0.09, 0.10 * g);
@@ -169,36 +213,42 @@ export class SoundKit {
 
   bite(g: number) {
     if (g < 0.05 || !this.ok('bite', 90)) return;
+    if (this.playSample('bite', 0.45 * g)) return;
     this.noise(0.13, 0.30 * g, { kind: 'lowpass', freq: 500 });
     this.blip('sawtooth', 260, 90, 0.13, 0.07 * g, { kind: 'lowpass', freq: 600 });
   }
 
   thud(g: number) {
     if (!this.ok('thud', 120)) return;
+    if (this.playSample('thud', 0.5 * g)) return;
     this.blip('sine', 120, 38, 0.3, 0.4 * g);
     this.noise(0.16, 0.2 * g, { kind: 'lowpass', freq: 300 });
   }
 
   squelch(g: number) {
     if (g < 0.05 || !this.ok('squelch', 100)) return;
+    if (this.playSample('squelch', 0.4 * g)) return;
     this.noise(0.17, 0.28 * g, { kind: 'lowpass', freq: 420, q: 2 });
     this.blip('sine', 300, 60, 0.15, 0.10 * g);
   }
 
   sting() {
     if (!this.ok('sting', 400)) return;
+    if (this.playSample('sting', 0.55, 0.03)) return;
     this.blip('sine', 160, 34, 1.1, 0.5);
     this.noise(0.8, 0.16, { kind: 'lowpass', freq: 240 }, 'swell');
   }
 
   rise() {
     if (!this.ok('rise', 400)) return;
+    if (this.playSample('rise', 0.4)) return;
     this.noise(0.8, 0.2, { kind: 'bandpass', freq: 500, q: 1.6 }, 'swell');
     this.blip('sawtooth', 60, 170, 0.9, 0.12, { kind: 'lowpass', freq: 500 });
   }
 
   siren() {
     if (!this.ok('siren', 3000) || !this.ac) return;
+    if (this.playSample('siren', 0.5, 0.02)) return;
     const ac = this.ac, t = ac.currentTime;
     for (const det of [0, 3]) {
       const o = ac.createOscillator();
@@ -222,16 +272,19 @@ export class SoundKit {
 
   powerDown() {
     if (!this.ok('power', 500)) return;
+    if (this.playSample('power-down', 0.45, 0.03)) return;
     this.blip('sawtooth', 130, 24, 0.9, 0.22, { kind: 'lowpass', freq: 400 });
   }
 
   whistle() {
     if (!this.ok('whistle', 500)) return;
+    if (this.playSample('whistle', 0.3)) return;
     this.blip('sine', 1350, 420, 1.1, 0.10);
   }
 
   gong() {
     if (!this.ok('gong', 300)) return;
+    if (this.playSample('gong', 0.5, 0.02)) return;
     this.blip('sine', 196, 190, 1.6, 0.30);
     this.blip('sine', 98, 96, 1.9, 0.22);
   }

@@ -124,6 +124,13 @@ export class Ceremony {
 
   get active() { return this.phase !== 'idle'; }
 
+  // what kind of takeover is on screen — drives the jukebox cue
+  get showing(): 'obit' | 'hype' | 'event' | null {
+    if (this.phase === 'idle' || !this.current) return null;
+    if (this.current.kind === 'obit') return 'obit';
+    return this.current.cls === 'hype' ? 'hype' : 'event';
+  }
+
   // how fast the sim runs under the ceremony: slow-mo killcam, then frozen
   simScale() { return this.phase === 'idle' ? 1 : this.phase === 'killcam' ? 0.25 : 0; }
 

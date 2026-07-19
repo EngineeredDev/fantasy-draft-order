@@ -15,6 +15,7 @@ import {
 import { TownArt, preloadTownArt } from '../world/townArt';
 import { NightLight } from '../world/NightLight';
 import { SoundKit } from '../SoundKit';
+import { Jukebox, type Cue } from '../broadcast/Jukebox';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { WorldEvents } from '../broadcast/WorldEvents';
@@ -58,6 +59,7 @@ export class OutbreakScene extends Phaser.Scene {
   townArt!: TownArt;
   night!: NightLight;
   sfx!: SoundKit;
+  jukebox!: Jukebox;
   flare: { x: number; y: number; until: number } | null = null;
   pregameWait = false;   // ?pregame: freeze the sim until the hype tapes arrive
 
@@ -100,6 +102,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.townArt.build(this);
     this.night = new NightLight(this);
     this.sfx = new SoundKit();
+    this.jukebox = new Jukebox();
     this.flare = null;
 
     const worldDef = b2DefaultWorldDef();
@@ -188,7 +191,7 @@ export class OutbreakScene extends Phaser.Scene {
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
     kb.on('keydown-M', () => this.booth.toggleMute());
-    kb.on('keydown-N', () => this.sfx.toggleMute());
+    kb.on('keydown-N', () => this.jukebox.setMuted(this.sfx.toggleMute()));
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
     kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));
@@ -259,10 +262,21 @@ export class OutbreakScene extends Phaser.Scene {
 
   // ---------- main loop ----------
 
+  // which music cue the moment calls for: winner fanfare > ceremony dirge >
+  // pregame/hype title theme > the low tension bed under gameplay
+  private musicCue(): Cue | null {
+    if (this.ended) return 'fanfare';
+    const c = this.ceremony.showing;
+    if (c === 'obit') return 'dirge';
+    if (this.pregameWait || c === 'hype') return 'title';
+    return 'bed';
+  }
+
   update(_: number, deltaMs: number) {
     const realDt = Math.min(deltaMs, 50) / 1000;
     this.realNow += realDt * 1000;
     this.ceremony.update(realDt);
+    this.jukebox.update(this.musicCue(), this.booth.speechActive && !this.booth.muted);
 
     // pregame: hold the sim dark until the hype tapes arrive (or give up at 90s)
     if (this.pregameWait && this.realNow > 90000) this.pregameWait = false;
