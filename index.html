@@ -107,9 +107,13 @@
     #rail { bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 4px;
       padding: 9px 8px 7px; background: linear-gradient(transparent, rgba(7,9,7,.92) 40%); }
     .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
-      padding: 6px 7px; width: 92px; letter-spacing: .05em; text-align: center;
-      transition: background .35s; }
-    .chip .nm { display: block; font-size: 14px; overflow: hidden; }
+      padding: 5px 4px; flex: 1 1 0; min-width: 0; max-width: 92px;
+      letter-spacing: .04em; text-align: center; transition: background .35s; }
+    .chip .tp { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .chip .fc { width: 20px; height: 20px; image-rendering: pixelated;
+      border: 1px solid var(--line); border-radius: 2px; flex: none; }
+    .chip .nm { display: block; font-size: 13px; overflow: hidden; text-overflow: clip;
+      white-space: nowrap; min-width: 0; }
     .chip .hpb { height: 5px; background: #20291d; margin: 6px 0 5px; }
     .chip .hpb i { display: block; height: 100%; background: var(--toxic); }
     .chip .it { display: block; min-height: 22px; font-size: 17px; line-height: 22px;

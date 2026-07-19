@@ -6,6 +6,8 @@ import {
 import type { OutbreakScene } from '../scenes/OutbreakScene';
 import type { Agent } from './Agent';
 import { MAP_W, MAP_H } from '../world/town';
+import { MANAGERS } from '../data/managers';
+import { hcSheet, hcLocal, walkerSkin } from '../hcSprites';
 
 const SCALE = 32;
 const RADIUS_PX = 7;
@@ -36,10 +38,12 @@ export class Zombie {
   nextAttack = 0;
   stunUntil = 0;
   wanderAngle: number;
+  facing = 0;   // 0 down, 1 left, 2 right, 3 up
   nextWander = 0;
   navX = 0; navY = 0; navAt = 0;
   detourUntil = 0;
   detourAngle = 0;
+  private local: number;
 
   bodyId: b2BodyId | null;
   x: number;
@@ -67,9 +71,19 @@ export class Zombie {
     }).bodyId;
 
     this.x = x; this.y = y;
-    const key = named ? `zed-${named.index}` : `zom-${Math.random() * 3 | 0}`;
-    this.sprite = scene.add.sprite(x, y, key, 'f0')
-      .setScale(2).setOrigin(0.5, 0.62).setDepth(y);
+    // risen managers wear their own zombie design; walkers draw from the pool
+    let key: string;
+    if (named) {
+      const hc = MANAGERS[named.index].hc;
+      key = `hc-za${hcSheet(hc)}`;
+      this.local = hcLocal(hc);
+    } else {
+      const skin = walkerSkin();
+      key = skin.key;
+      this.local = skin.local;
+    }
+    this.sprite = scene.add.sprite(x, y, key, `c${this.local}-0-1`)
+      .setScale(2).setOrigin(0.5, 0.75).setDepth(y);
     if (named) {
       this.nameText = scene.add.text(x, y, '☠ ' + named.name, {
         fontFamily: 'Menlo, monospace', fontSize: '9px', color: '#e2422c',
@@ -85,8 +99,8 @@ export class Zombie {
     this.y = p.y * SCALE;
     this.sprite.x = this.x; this.sprite.y = this.y;
     this.sprite.setDepth(this.y);
-    this.sprite.setFrame(((now / 260 | 0) % 2) ? 'f1' : 'f0');
-    this.nameText?.setPosition(this.x, this.y - 24);
+    this.sprite.setFrame(`c${this.local}-${this.facing}-${[0, 1, 2, 1][(now / 240 | 0) % 4]}`);
+    this.nameText?.setPosition(this.x, this.y - 50);
 
     if (now >= this.nextThink) {
       this.think(now);
@@ -129,6 +143,9 @@ export class Zombie {
       }
       vx = Math.cos(this.wanderAngle) * 26;
       vy = Math.sin(this.wanderAngle) * 26;
+    }
+    if (Math.abs(vx) > 2 || Math.abs(vy) > 2) {
+      this.facing = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 2 : 1) : (vy > 0 ? 0 : 3);
     }
     b2Body_SetLinearVelocity(this.bodyId, new b2Vec2(vx / SCALE, vy / SCALE));
   }

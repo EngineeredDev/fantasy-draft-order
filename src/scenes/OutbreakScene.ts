@@ -4,7 +4,8 @@ import {
   b2DestroyBody, b2Vec2, b2BodyType, b2WorldId, b2BodyId,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import { MANAGERS } from '../data/managers';
-import { bakeManagerTextures, bakeZombieTextures, bakeLootTextures } from '../sprites';
+import { bakeLootTextures } from '../sprites';
+import { preloadHC, registerHC, faceURI, zomFaceURI } from '../hcSprites';
 import { Agent, SCALE, type DeathCause, type Foe } from '../agents/Agent';
 import { Zombie } from '../agents/Zombie';
 import {
@@ -46,7 +47,7 @@ export class OutbreakScene extends Phaser.Scene {
   minimapG!: Phaser.GameObjects.Graphics;
   feedEl!: HTMLElement;
   railChips!: { hpEl: HTMLElement; itEl: HTMLElement; root: HTMLElement;
-    lastHp: number; lastTint: string; lastItems: string }[];
+    faceEl: HTMLImageElement; lastHp: number; lastTint: string; lastItems: string }[];
 
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
@@ -83,12 +84,12 @@ export class OutbreakScene extends Phaser.Scene {
 
   preload() {
     preloadTownArt(this);
+    preloadHC(this);
     this.load.on('loaderror', (f: { key: string }) => console.error('ASSET 404:', f.key));
   }
 
   create() {
-    bakeManagerTextures(this, MANAGERS);
-    bakeZombieTextures(this);
+    registerHC(this);
     bakeLootTextures(this);
     this.townArt = new TownArt();
     this.townArt.build(this);
@@ -352,7 +353,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   private rise(a: Agent) {
-    a.sprite.setAlpha(0.35);
+    a.sprite.setVisible(false);   // the body got up
     a.nameText.setVisible(false);
     const z = new Zombie(this, a.x, a.y, { index: a.index, name: a.name });
     this.zombies.push(z);
@@ -608,11 +609,13 @@ export class OutbreakScene extends Phaser.Scene {
       chip.className = 'chip';
       const hex = '#' + a.def.c1.toString(16).padStart(6, '0');
       chip.innerHTML =
-        `<span class="nm" style="color:${hex}">${a.name}</span>` +
+        `<div class="tp"><img class="fc" src="${faceURI(this, a.index, 2)}" alt="">` +
+        `<span class="nm" style="color:${hex}">${a.name}</span></div>` +
         `<div class="hpb"><i style="width:100%"></i></div><span class="it"></span>`;
       rail.appendChild(chip);
       return {
         root: chip,
+        faceEl: chip.querySelector('.fc') as HTMLImageElement,
         hpEl: chip.querySelector('.hpb i') as HTMLElement,
         itEl: chip.querySelector('.it') as HTMLElement,
         lastHp: 100, lastTint: '', lastItems: '',
@@ -633,7 +636,10 @@ export class OutbreakScene extends Phaser.Scene {
       if (tint !== c.lastTint) {
         c.lastTint = tint;
         c.root.style.background = tint;
-        if (a.state === 'dead') c.root.classList.add('dead');
+        if (a.state === 'dead') {
+          c.root.classList.add('dead');
+          c.faceEl.src = zomFaceURI(this);   // the portrait turns with them
+        }
       }
       const items = a.state === 'dead' ? '☠'
         : (a.weapon === 'bat' ? '🏏' : a.weapon === 'machete' ? '🔪' : '') +

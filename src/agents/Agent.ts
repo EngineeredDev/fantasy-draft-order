@@ -7,6 +7,7 @@ import type { Manager } from '../data/managers';
 import type { OutbreakScene } from '../scenes/OutbreakScene';
 import type { Zombie } from './Zombie';
 import { poiAt, doorPoints, type LootItem, type Poi } from '../world/town';
+import { hcSheet, hcLocal } from '../hcSprites';
 
 export const SCALE = 32;            // px per Box2D meter
 const RADIUS_PX = 7;
@@ -57,10 +58,15 @@ export class Agent {
   downUntil = 0;
   finishHits = 0;
   wanderAngle: number;
-  downTilt = 0;
+  facing = 0;   // 0 down, 1 left, 2 right, 3 up
   navX = 0; navY = 0; navAt = 0;
   detourUntil = 0;
   detourAngle = 0;
+
+  // Horror City art hooks
+  private walkKey: string;
+  private deadKey: string;
+  private local: number;
 
   bodyId: b2BodyId | null;
   x: number;
@@ -90,8 +96,11 @@ export class Agent {
     }).bodyId;
 
     this.x = x; this.y = y;
-    this.sprite = scene.add.sprite(x, y, `mgr-${index}`, 'f0')
-      .setScale(2).setOrigin(0.5, 0.62).setDepth(y);
+    this.walkKey = `hc-h${hcSheet(def.hc)}`;
+    this.deadKey = `hc-d${hcSheet(def.hc)}`;
+    this.local = hcLocal(def.hc);
+    this.sprite = scene.add.sprite(x, y, this.walkKey, `c${this.local}-0-1`)
+      .setScale(2).setOrigin(0.5, 0.75).setDepth(y);
     this.nameText = scene.add.text(x, y, def.name, {
       fontFamily: 'Menlo, monospace', fontSize: '9px', color: '#e9e5d3',
     }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(3000);
@@ -177,6 +186,9 @@ export class Agent {
     }
     // hide: stand still
 
+    if (Math.abs(vx) > 2 || Math.abs(vy) > 2) {
+      this.facing = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 2 : 1) : (vy > 0 ? 0 : 3);
+    }
     b2Body_SetLinearVelocity(this.bodyId, new b2Vec2(vx / SCALE, vy / SCALE));
 
     if (sprinting) this.stamina = Math.max(0, this.stamina - dt * 14);
@@ -230,7 +242,6 @@ export class Agent {
       b2Body_SetLinearVelocity(this.bodyId,
         new b2Vec2(Math.cos(a) * SPEED.crawl / SCALE, Math.sin(a) * SPEED.crawl / SCALE));
     }
-    this.sprite.rotation = this.downTilt + Math.sin(now / 120) * 0.07;  // crawl wiggle
     if (now >= this.downUntil) {
       const recoverChance = 30 + this.def.lck * 0.3;
       if (rnd(100) < recoverChance) this.recover(now);
@@ -241,14 +252,20 @@ export class Agent {
   private syncVisuals(now: number) {
     this.sprite.x = this.x; this.sprite.y = this.y;
     this.sprite.setDepth(this.y);   // y-sort against props & building fronts
-    const moving = this.state !== 'down' && this.state !== 'hide' && this.state !== 'loot';
-    this.sprite.setFrame(moving && ((now / 180 | 0) % 2) ? 'f1' : 'f0');
-    this.nameText.setPosition(this.x, this.y - 26);
-    this.hpBg.setPosition(this.x, this.y - 22);
-    this.hpBar.setPosition(this.x - 11 + (11 * this.hp / 100), this.y - 22);
+    if (this.state === 'down') {
+      // wounded, dragging themselves along (clean dying frames, slow cycle)
+      this.sprite.setFrame(`d${this.local}-clean-${(now / 380 | 0) % 2}`);
+    } else {
+      const moving = this.state !== 'hide' && this.state !== 'loot';
+      const f = moving ? [0, 1, 2, 1][(now / 160 | 0) % 4] : 1;
+      this.sprite.setFrame(`c${this.local}-${this.facing}-${f}`);
+    }
+    this.nameText.setPosition(this.x, this.y - 52);
+    this.hpBg.setPosition(this.x, this.y - 47);
+    this.hpBar.setPosition(this.x - 11 + (11 * this.hp / 100), this.y - 47);
     this.hpBar.width = Math.max(0, 22 * this.hp / 100);
     this.hpBar.fillColor = this.hp > 60 ? 0x8fe23f : this.hp > 30 ? 0xe8b23c : 0xe2422c;
-    this.stBar.setPosition(this.x - 11 + (11 * this.stamina / 100), this.y - 19);
+    this.stBar.setPosition(this.x - 11 + (11 * this.stamina / 100), this.y - 44);
     this.stBar.width = Math.max(0, 22 * this.stamina / 100);
     this.stBar.setVisible(this.stamina < 99);
   }
@@ -470,8 +487,8 @@ export class Agent {
     this.target = null;
     this.finishHits = from.kind === 'survivor' ? 3 : 2;   // killing a friend takes commitment
     this.downUntil = now + 6000 + rnd(6000);
-    this.downTilt = (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
-    this.sprite.rotation = this.downTilt;
+    this.sprite.setTexture(this.deadKey, `d${this.local}-clean-0`).setOrigin(0.5, 0.55);
+    this.sprite.rotation = 0;
     this.heat += 9;
     if (from.kind === 'survivor') from.knockdowns++;
     this.scene.onKnockdown(this, from);
@@ -481,7 +498,7 @@ export class Agent {
     this.hp = 20 + this.def.lck * 0.2;
     this.state = 'flee';
     this.fleeUntil = now + 2500;
-    this.sprite.rotation = 0;
+    this.sprite.setTexture(this.walkKey, `c${this.local}-0-1`).setOrigin(0.5, 0.75);
     this.heat += 4;
     this.scene.onRecover(this);
   }
@@ -494,8 +511,12 @@ export class Agent {
     if (this.bodyId) this.scene.releaseBody(this.bodyId);
     this.bodyId = null;
 
-    this.sprite.rotation = this.downTilt || Math.PI / 2;
-    this.sprite.setTintMode(Phaser.TintModes.MULTIPLY).setTint(0x667061).setDepth(-6);
+    // the corpse: bleed-outs stay clean, everything else is a mess
+    this.sprite.setTexture(this.deadKey,
+      `d${this.local}-${cause === 'bleed' ? 'clean' : 'gory'}-2`)
+      .setOrigin(0.5, 0.55).setDepth(-6);
+    this.sprite.rotation = 0;
+    this.sprite.clearTint();
     this.nameText.setText('☠ ' + this.name).setAlpha(0.55).setColor('#8fa084');
     this.hpBg.setVisible(false);
     this.hpBar.setVisible(false);

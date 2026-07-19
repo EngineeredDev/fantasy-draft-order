@@ -1,5 +1,6 @@
 import type { OutbreakScene } from '../scenes/OutbreakScene';
 import type { Agent, DeathCause, Foe } from '../agents/Agent';
+import { faceURI } from '../hcSprites';
 
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
 
@@ -192,7 +193,8 @@ export class Ceremony {
     let visual = `<div class="evt-icon">${e.icon}</div>`;
     if (e.portraitIndex !== undefined) {
       try {
-        visual = `<img src="${this.scene.textures.getBase64(`mgr-${e.portraitIndex}`, 'f0')}" alt="">`;
+        // hype tapes get the mid-shout game face
+        visual = `<img src="${faceURI(this.scene, e.portraitIndex, 5)}" alt="">`;
       } catch { /* portrait is optional */ }
     }
     this.card.innerHTML =
@@ -221,7 +223,8 @@ export class Ceremony {
 
     let img = '';
     try {
-      img = `<img src="${this.scene.textures.getBase64(`mgr-${a.index}`, 'f0')}" alt="">`;
+      // eyes closed — they're gone
+      img = `<img src="${faceURI(this.scene, a.index, 1)}" alt="">`;
     } catch { /* portrait is optional */ }
 
     const hex = '#' + a.def.c1.toString(16).padStart(6, '0');
