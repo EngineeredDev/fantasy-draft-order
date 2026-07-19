@@ -203,6 +203,14 @@ we rethink before investing further.
         NICK/NICK2 pending Matt's identification) and `sidecar/lore.md`
         rewritten with real history — league facts, 14 capsule bios,
         must-service rivalries, record book; inside-joke TODOs left for Matt
+  - [x] Integrate JOSH's 2024 preseason preamble (2026-07-19, provided by
+        Matt; verbatim + team→manager decode table in
+        `data/lore/2024-preseason-preamble.md`, verified against the fetched
+        2024 draft order). Unlocked: JOSH is the league's bard; nicknames
+        Hut=BRYAN, Miller=ERIC, Shore=JOE, Nevans=NICK, Horgan=MIKE,
+        Demich=MATT; NICK=Jets fan / NICK2=Martin's Italy travel buddy;
+        rituals (championship belt, whammy shots, baby karma, rename game)
+        all folded into `sidecar/lore.md`
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

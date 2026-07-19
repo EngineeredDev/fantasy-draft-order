@@ -8,7 +8,8 @@
 // hc — Horror City character number 1-32 (avoid 31/32: no face art). Casting
 // and colors are STILL placeholders; Matt reassigns looks in Phase 6 via
 // assets/hc-picker.html. NICK/NICK2 = Yahoo "Nick"/"nick" — two different
-// people, rename once Matt figures out which is which.
+// people: NICK = "Nevans," the Jets fan; NICK2 = Martin's Italy travel buddy
+// (per the 2024 preamble in data/lore/). Rename once Matt supplies real names.
 export interface Manager {
   name: string;
   yahoo: string;  // exact Yahoo nickname = dossier key
