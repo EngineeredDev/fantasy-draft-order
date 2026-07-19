@@ -1,0 +1,95 @@
+// Night: a screen-space darkness overlay with light pools carved out of it.
+// Pure canvas 2D (no renderer-specific pipeline): base darkness fill, then
+// destination-out radial gradients per light source, refreshed every frame.
+// Lights: street lamps (flicker; die in blackouts), the gas canopy, the motel
+// sign, a candle in the chapel, a phone-light aura on every living survivor,
+// and the supply-drop flare. Names/HUD sit above the dark on higher depths.
+import Phaser from 'phaser';
+import { PROPS, POIS } from './town';
+import type { OutbreakScene } from '../scenes/OutbreakScene';
+
+const VIEW_W = 960, VIEW_H = 540;
+
+interface Fixed { x: number; y: number; r: number; grid: boolean; warm: number }
+
+export class NightLight {
+  private cv: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  private tex: Phaser.Textures.CanvasTexture;
+  private img: Phaser.GameObjects.Image;
+  private fixed: Fixed[] = [];
+  private darkness = 0.66;
+  private t = 0;
+
+  constructor(private scene: OutbreakScene) {
+    this.cv = document.createElement('canvas');
+    this.cv.width = VIEW_W; this.cv.height = VIEW_H;
+    this.ctx = this.cv.getContext('2d')!;
+    this.tex = scene.textures.addCanvas('night-overlay', this.cv)!;
+    this.img = scene.add.image(VIEW_W / 2, VIEW_H / 2, 'night-overlay')
+      .setScrollFactor(0).setDepth(2000);
+
+    for (const p of PROPS) {
+      if (p.key === 'lamp') this.fixed.push({ x: p.x, y: p.y + 30, r: 165, grid: true, warm: 0.9 });
+    }
+    const gas = POIS.find(p => p.name === 'GAS STOP')!;
+    this.fixed.push({ x: gas.x + 90, y: gas.y + 130, r: 190, grid: true, warm: 0.6 });
+    const motel = POIS.find(p => p.name === 'MOTEL')!;
+    this.fixed.push({ x: motel.x, y: motel.y - 80, r: 110, grid: true, warm: 1 });
+    const church = POIS.find(p => p.name === 'CHURCH')!;
+    this.fixed.push({ x: church.x, y: church.y - 20, r: 85, grid: false, warm: 1.2 }); // candlelight
+  }
+
+  update(dt: number) {
+    const s = this.scene;
+    this.t += dt;
+    const cam = s.cameras.main;
+    const wv = cam.worldView;
+    this.img.setScale(1 / cam.zoom);
+
+    const target = s.blackoutOn ? 0.85 : 0.66;
+    this.darkness += (target - this.darkness) * Math.min(1, dt * 2.5);
+
+    const ctx = this.ctx;
+    const sx = (wx: number) => (wx - wv.x) / wv.width * VIEW_W;
+    const sy = (wy: number) => (wy - wv.y) / wv.height * VIEW_H;
+    const sr = (r: number) => Math.max(4, r / wv.width * VIEW_W);
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillStyle = `rgba(7, 10, 22, ${this.darkness})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    ctx.globalCompositeOperation = 'destination-out';
+    const carve = (wx: number, wy: number, wr: number, strength: number) => {
+      if (wx + wr < wv.x || wx - wr > wv.right || wy + wr < wv.y || wy - wr > wv.bottom) return;
+      const x = sx(wx), y = sy(wy), r = sr(wr);
+      const g = ctx.createRadialGradient(x, y, r * 0.08, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${strength})`);
+      g.addColorStop(0.55, `rgba(255,255,255,${strength * 0.45})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    };
+
+    this.fixed.forEach((L, i) => {
+      if (L.grid && s.blackoutOn) return;
+      const flicker = 0.84 + 0.10 * Math.sin(this.t * 6.3 + i * 2.1) * Math.sin(this.t * 2.2 + i);
+      carve(L.x, L.y, L.r, Math.min(0.96, flicker * L.warm));
+    });
+
+    // survivors carry a dim phone light — they stay findable in the dark
+    for (const a of s.agents) {
+      if (a.state === 'dead') continue;
+      carve(a.x, a.y + 6, a.state === 'hide' ? 55 : 90, 0.6);
+    }
+
+    // supply-drop flare burns amber through the night
+    if (s.flare && s.simNow < s.flare.until) {
+      const pulse = 0.75 + 0.25 * Math.sin(this.t * 9);
+      carve(s.flare.x, s.flare.y, 230 * pulse, 0.9);
+    }
+
+    this.tex.refresh();
+  }
+}

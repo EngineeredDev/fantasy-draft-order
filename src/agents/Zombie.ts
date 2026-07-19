@@ -200,6 +200,7 @@ export class Zombie {
       if (this.state !== 'dead') this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     });
     this.scene.spawnBlood(this.x, this.y, 6, false);
+    this.scene.sfx.hit(from.weapon, this.scene.sfxGain(this.x, this.y));
     this.scene.noteDamage(now);
 
     this.hp -= dmg;

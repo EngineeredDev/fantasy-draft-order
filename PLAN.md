@@ -98,8 +98,8 @@ we rethink before investing further.
         canned fallback on any failure) + world-event reaction lines over the
         amber cards + pregame hype tapes via `?pregame` (sim freezes until the
         14 tale-of-the-tape cards run through the ceremony queue)
-- [ ] **Phase 4 — Art & juice**
-  - [ ] Research + pick zombie-town tileset and character sprites (Kenney / itch.io)
+- [x] **Phase 4 — Art & juice**
+  - [x] Research + pick zombie-town tileset and character sprites (Kenney / itch.io)
     - Research DONE (2026-07-18): 14 packs scouted, graded scouting report w/ previews:
       https://claude.ai/code/artifact/c25f3248-60fa-4dfb-bb54-1dac0f890412
       Three paths — A: Horror City family (~$25–30; per-character zombie forms +
@@ -131,9 +131,38 @@ we rethink before investing further.
         "HELP US"/ZOMBIE OUTBREAK signage, tents, wrecked storefront dressing.
       - Credits owed on stream/repo: LimeZu (limezu.itch.io), "Darby Machin"
         (Horror City), Cute SCKR.
-  - [ ] Real town map (pharmacy, diner, motel, hardware store…)
-  - [ ] Night lighting, particles, screen shake, gore decals, killcam slow-mo
-  - [ ] Sound: music beds, hits, horde ambience
+  - [x] Real town map (LimeZu 16x16 @2x world scale, composed in code from the
+        Singles library — no Tiled needed; `townArt.ts`): baked ground canvas
+        (per-tile randomized grass, roads/sidewalks/curbs/dashes, aprons,
+        interior floors), 6 art POIs sized to their art (PHARMACY=Market_Small_5,
+        DINER=Roof_2+Butchery, HARDWARE=Hardware_Store, MOTEL=2x(Roof_6+Condo_GF)
+        +HOTEL sign, GAS STOP=Gas_Station_1 w/ drive-through door gap,
+        CHURCH=Grace_Chapel+graveyard), props/vehicles w/ physics, y-sorted
+        depth model, roof x-ray fade (0.28) when occupied
+  - [x] Horror City characters (`hcSprites.ts`): 14 managers cast from the 32
+        designs (`managers.ts hc:` — placeholder until Phase 6), 4-dir 3-frame
+        walks, per-manager zombie forms (zombie sheets mirror humans 1:1;
+        frames are 20x32 in 60x128 blocks), generic walkers from the 36-variant
+        uncast pool, dying/corpse art (down=clean frames, corpse=gory f2,
+        bleed-outs stay clean), facesets: rail portraits (flip to zombie on
+        death), obit eyes-closed, hype-tape shout. assets/hc-picker.html =
+        casting contact sheet for recasting.
+  - [x] SCKR set dressing: ZOMBIE OUTBREAK/ZONE/XING + EVAC signage, HELP US &
+        SURVIVORS HERE graffiti walls, roadblocks at town-edge road mouths,
+        failed refugee camp, containers/tires/rubble; puddles + dried blood
+        baked into ground; kills stamp real SCKR blood pools into the decal RT
+  - [x] Night lighting (`NightLight.ts`): screen-space darkness w/
+        destination-out light pools — flickering street lamps (die in
+        blackouts), gas canopy, motel sign, chapel candle, survivor phone
+        auras, supply-flare glow; blackout event integrated (DOM veil softened)
+  - [x] Screen shake on knockdowns/deaths (killcam slow-mo since Phase 2)
+  - [x] Sound (`SoundKit.ts`, all procedural WebAudio — zero audio assets):
+        wind+dread-drone ambience (opens up with horde size), distant moans,
+        weapon-specific hits, bites, thuds, kill-squelch, death sting, rise
+        swell, FINAL SIREN air-raid sweep, endgame heartbeat, supply whistle,
+        blackout power-down, pick-lock gong; [N] mutes SFX, positional
+        falloff from camera. Autoplay policy: needs one click/keypress.
+        (Upgrade path if wanted: real samples slot into the same SoundKit API.)
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
@@ -162,6 +191,26 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (Phase 4 build)** — Shipped art & juice on the purchased packs. **Approach
+  decisions:** town composed **in code from LimeZu Singles** (named per-object PNGs) rather than
+  Tiled — buildings are canvas-composited per POI and physics still derives from the POI configs,
+  so geometry stays data-driven; world scale = 2 world px per native px; y-sorted depths
+  (`depth = y`) with ground/decals/corpses/loot on negative planes and HUD 2400+. Buildings
+  **alpha-fade to 0.28 when occupied** (broadcast x-ray) over baked interior floors. Characters:
+  HC sheet formats reverse-engineered (zombie frames are 20x32 in 60x128 blocks — sheets mirror
+  the 32 human designs 1:1), managers cast via `hc:` numbers (placeholder casting; Matt recasts
+  in Phase 6 with assets/hc-picker.html), corpse art from the dead sheets (gory vs clean by
+  cause), facesets drive rail/obit/hype portraits (rail portrait flips to a zombie face at
+  death). SCKR used strictly as decals/dressing at half apparent scale; kill blood pools stamp
+  SCKR splats into the decal RenderTexture (Phaser 4 `stamp()`). Night is a screen-space canvas
+  overlay (destination-out light pools; lamps flicker and die in blackouts; survivors carry
+  phone-light auras) — no renderer pipeline dependency. Sound is **100% procedural WebAudio**
+  (`SoundKit.ts`) so nothing needs licensing: ambience drone scales with horde size, weapon-
+  specific hits, death stings, rise swells, an air-raid FINAL SIREN, endgame heartbeat; [N]
+  mutes; browser autoplay needs one gesture. Verified via Playwright: full turbo runs with all
+  six POIs looted through their real doors, ceremonies/board/booth intact, night+lamps+flare
+  rendering, corpses and blood persisting. Commits 6b23d09 → a2aac76 → c4edb9d → (this one).
 
 - **2026-07-18 (Phase 3)** — Built the commentary booth. **Decisions:** stream on **Twitch**
   (spoiler buffer becomes a Phase 5 requirement); commentary LLM via **OpenRouter** (swappable

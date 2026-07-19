@@ -61,9 +61,10 @@
     #bigboard .bb-row.just { animation: bbflash 1.3s ease-out; }
     @keyframes bbflash { 0% { background: rgba(226,66,44,.4); } 100% { background: transparent; } }
 
+    /* the night overlay does the heavy lifting; this is just extra punch */
     #blackout { position: absolute; inset: 0; z-index: 5; background: #000;
       opacity: 0; transition: opacity 1.2s; pointer-events: none; }
-    #blackout.on { opacity: .52; }
+    #blackout.on { opacity: .3; }
 
     #ceremony { inset: 0; z-index: 50; display: none; align-items: center;
       justify-content: center; background: rgba(4,6,4,.8); }
@@ -134,7 +135,7 @@
     <div id="captions" class="hud"></div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [M] MUTE &nbsp; [R] RESTART</div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] RESTART</div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>

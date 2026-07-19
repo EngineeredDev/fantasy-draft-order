@@ -461,6 +461,8 @@ export class Agent {
     });
     this.scene.spawnBlood(this.x, this.y, crit ? 14 : 7, false);
     if (crit) this.scene.cameras.main.shake(120, 0.004);
+    if (from.kind === 'zombie') this.scene.sfx.bite(this.scene.sfxGain(this.x, this.y));
+    else this.scene.sfx.hit(from.weapon, this.scene.sfxGain(this.x, this.y));
 
     if (this.state === 'down') {
       if (--this.finishHits <= 0) {

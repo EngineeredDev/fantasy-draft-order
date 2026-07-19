@@ -182,6 +182,7 @@ export class Ceremony {
     if (this.locked || this.current?.kind !== 'obit') return;
     this.locked = true;
     const o = this.current;
+    this.scene.sfx.gong();
     this.scene.bigBoard.lock(o.pickNo, o.agent.name, BOARD_ICON[o.cause], o.agent.def.c1);
   }
 

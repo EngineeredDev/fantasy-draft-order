@@ -85,9 +85,11 @@ export class WorldEvents {
       subtitle: `FLARE SPOTTED NEAR THE ${near.name}`,
       flavor: FLAVOR.supply, tag,
     });
-    const flare = s.add.circle(x, y, 7, 0xe8b23c).setDepth(30);
+    const flare = s.add.circle(x, y, 7, 0xe8b23c).setDepth(2600);
     s.tweens.add({ targets: flare, alpha: 0.25, scale: 2.2, duration: 320, yoyo: true, repeat: 12 });
     s.time.delayedCall(9000, () => flare.destroy());
+    s.flare = { x, y, until: now + 14000 };   // burns through the night overlay
+    s.sfx.whistle();
     this.drop = { at: now + 3200, x, y };
   }
 
@@ -95,7 +97,7 @@ export class WorldEvents {
     const s = this.scene;
     const { x, y } = this.drop!;
     this.drop = null;
-    s.add.rectangle(x, y, 20, 16, 0x6b563a).setStrokeStyle(1, 0x8a755a).setDepth(3);
+    s.add.rectangle(x, y, 20, 16, 0x6b563a).setStrokeStyle(1, 0x8a755a).setDepth(-5);
     const types: LootItem['type'][] =
       ['medkit', 'medkit', 'snack', Math.random() < 0.5 ? 'machete' : 'bat'];
     for (const type of types) {
@@ -103,9 +105,10 @@ export class WorldEvents {
         x: x + rnd(56) - 28, y: y + rnd(44) - 22,
         type, at: 'the supply drop', taken: false,
       };
-      L.sprite = s.add.image(L.x, L.y, `loot-${type}`).setScale(2).setDepth(4);
+      L.sprite = s.add.image(L.x, L.y, `loot-${type}`).setScale(2).setDepth(-4);
       s.lootItems.push(L);
     }
+    s.sfx.thud(1);
     s.emitNoise(x, y, 520, now);   // the crash rings out — dinner bell for everyone
     for (const a of s.livingSurvivors()) {
       if (a.state === 'roam' && Math.hypot(a.x - x, a.y - y) < 800) {
@@ -157,6 +160,7 @@ export class WorldEvents {
     const s = this.scene;
     s.blackoutOn = true;
     this.blackoutUntil = now + 20000;
+    s.sfx.powerDown();
     document.getElementById('blackout')!.classList.add('on');
     s.feed('🌑 BLACKOUT — the grid is down, and they hunt in the dark', 'event');
     const tag = `evt-blackout-${now | 0}`;

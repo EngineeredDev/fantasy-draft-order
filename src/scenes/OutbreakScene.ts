@@ -13,6 +13,8 @@ import {
   type LootItem, type Poi,
 } from '../world/town';
 import { TownArt, preloadTownArt } from '../world/townArt';
+import { NightLight } from '../world/NightLight';
+import { SoundKit } from '../SoundKit';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { WorldEvents } from '../broadcast/WorldEvents';
@@ -54,6 +56,9 @@ export class OutbreakScene extends Phaser.Scene {
   worldEvents!: WorldEvents;
   booth!: Booth;
   townArt!: TownArt;
+  night!: NightLight;
+  sfx!: SoundKit;
+  flare: { x: number; y: number; until: number } | null = null;
   pregameWait = false;   // ?pregame: freeze the sim until the hype tapes arrive
 
   simNow = 0;
@@ -93,6 +98,9 @@ export class OutbreakScene extends Phaser.Scene {
     bakeLootTextures(this);
     this.townArt = new TownArt();
     this.townArt.build(this);
+    this.night = new NightLight(this);
+    this.sfx = new SoundKit();
+    this.flare = null;
 
     const worldDef = b2DefaultWorldDef();
     worldDef.gravity = new b2Vec2(0, 0);
@@ -180,6 +188,7 @@ export class OutbreakScene extends Phaser.Scene {
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
     kb.on('keydown-M', () => this.booth.toggleMute());
+    kb.on('keydown-N', () => this.sfx.toggleMute());
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
     kb.on('keydown-MINUS', () => this.zoomBy(1 / 1.25));
@@ -315,9 +324,20 @@ export class OutbreakScene extends Phaser.Scene {
     }
 
     this.townArt.update(this, realDt);
+    this.night.update(realDt);
+    this.sfx.update(realDt,
+      this.zombies ? this.zombies.filter(z => z.state !== 'dead').length : 0,
+      this.sirenOn && !this.ended);
     this.updateCamera(realDt);
     this.drawMinimap();
     this.updateRail();
+  }
+
+  // distance falloff for positional SFX: full near the camera, faint far away
+  sfxGain(x: number, y: number): number {
+    const wv = this.cameras.main.worldView;
+    const d = Math.hypot(x - wv.centerX, y - wv.centerY);
+    return d < 350 ? 1 : Math.max(0.1, 1 - (d - 350) / 950);
   }
 
   private spawnZombies() {
@@ -355,6 +375,7 @@ export class OutbreakScene extends Phaser.Scene {
   private rise(a: Agent) {
     a.sprite.setVisible(false);   // the body got up
     a.nameText.setVisible(false);
+    this.sfx.rise();
     const z = new Zombie(this, a.x, a.y, { index: a.index, name: a.name });
     this.zombies.push(z);
     this.feed(`🧟 <b>☠ ${a.name}</b> RISES — the horde grows`, 'event');
@@ -686,6 +707,8 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   onKnockdown(who: Agent, by: Foe) {
+    this.sfx.thud(this.sfxGain(who.x, who.y));
+    this.cameras.main.shake(140, 0.0028);
     if (by.kind === 'survivor') {
       this.feed(`<b>${by.name}</b> ${pick(DOWN_VERBS)} <b>${who.name}</b> — down, crawling`);
       this.booth.ev('knockdown', `PVP! ${by.name} knocked down ${who.name} — ${who.name} is crawling, may recover, be finished off, or bleed out.`);
@@ -716,6 +739,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   onZombieKilled(z: Zombie, by: Agent) {
+    this.sfx.squelch(this.sfxGain(z.x, z.y));
     by.zKills++;
     by.heat += z.named ? 5 : 1;
     if (z.named) {
@@ -729,6 +753,8 @@ export class OutbreakScene extends Phaser.Scene {
 
   onDeath(who: Agent, by: Foe | null, cause: DeathCause) {
     if (this.elimOrder.includes(who)) return;
+    this.sfx.sting();
+    this.cameras.main.shake(260, 0.005);
     this.elimOrder.push(who);
     console.log(`DEATH ${this.elimOrder.length}: ${who.name} (${cause}) at ${(this.simNow / 1000).toFixed(0)}s`);
     switch (cause) {
@@ -758,6 +784,7 @@ export class OutbreakScene extends Phaser.Scene {
     const alive = this.agents.filter(a => a.state !== 'dead');
     if (!this.sirenOn && alive.length <= 3 && alive.length > 1) {
       this.sirenOn = true;
+      this.sfx.siren();
       this.feed('🚨 FINAL SIREN — THE WHOLE HORDE CONVERGES', 'event');
       this.booth.ev('siren', `FINAL SIREN — only ${alive.length} managers left (${alive.map(a => a.name).join(', ')}) and the ENTIRE horde is converging on them.`);
     }
