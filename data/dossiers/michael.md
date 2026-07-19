@@ -60,4 +60,4 @@ Manager key: `Michael` (nickname-derived — Yahoo hides GUIDs now; merge rename
 Trade partners: j-mart ×1, Mark ×3, Adam ×3, steve fischer ×1, Martin ×1, Kevin Mulholland ×1, josh sternlieb ×1, Joe ×2, Matthew ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 84 · Loyalty 46 · Luck 77 · Cowardice 22
+- Aggression 89 · Loyalty 30 · Luck 89 · Cowardice 25

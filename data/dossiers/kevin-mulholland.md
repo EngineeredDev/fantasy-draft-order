@@ -39,11 +39,11 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 | Adam | 6–11–0 | 1936 | 1965 |
 | Eric | 7–10–0 | 2162 | 2262 |
 | Matthew | 4–12–0 | 1869 | 1958 |
+| Bryan | 8–8–0 | 2076 | 2113 |
 | steve fischer | 8–8–0 | 1853 | 1944 |
 | Joe | 7–9–0 | 1832 | 2011 |
 | josh sternlieb | 10–5–0 | 1966 | 1724 |
 | Michael | 8–7–0 | 1807 | 1743 |
-| Bryan | 6–8–0 | 1822 | 1883 |
 | Martin | 10–4–0 | 1717 | 1638 |
 | jonathan | 7–6–0 | 1611 | 1648 |
 | nick | 8–4–0 | 1565 | 1420 |
@@ -51,8 +51,6 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 | Mark | 2–1–0 | 464 | 393 |
 | --hidden--#t12 | 1–1–0 | 317 | 209 |
 | --hidden--#t10 | 1–1–0 | 248 | 251 |
-| Bryan [Bryan#t11] | 1–0–0 | 118 | 107 |
-| Bryan [Bryan#t2] | 1–0–0 | 136 | 123 |
 | Michael_Horgan | 1–0–0 | 157 | 134 |
 | --hidden--#t4 | 1–0–0 | 168 | 126 |
 | --hidden--#t5 | 1–0–0 | 135 | 131 |
@@ -64,7 +62,7 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 - Worst beating taken: 65.6–183.5 vs Joe (2014 wk6)
 - Heartbreak (best score in a loss): 163.3–163.3 vs Adam (2025 wk10)
 
-Trade partners: Mark ×1, Bryan [Bryan#t2] ×1, j-mart ×2, Michael ×1, Martin ×2, Bryan ×1, Joe ×3, josh sternlieb ×1, Adam ×1
+Trade partners: Mark ×1, Bryan ×2, j-mart ×2, Michael ×1, Martin ×2, Joe ×3, josh sternlieb ×1, Adam ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 70 · Loyalty 65 · Luck 28 · Cowardice 32
+- Aggression 68 · Loyalty 60 · Luck 25 · Cowardice 33

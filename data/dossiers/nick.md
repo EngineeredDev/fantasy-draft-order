@@ -53,4 +53,4 @@ Manager key: `Nick` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 Trade partners: Bryan ×1, josh sternlieb ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 16 · Loyalty 58 · Luck 53 · Cowardice 55
+- Aggression 4 · Loyalty 43 · Luck 56 · Cowardice 50

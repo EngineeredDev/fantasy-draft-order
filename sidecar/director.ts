@@ -194,7 +194,7 @@ export class Director {
       + `ROSTER:\n${roster}\n\nFor EACH manager, exactly 2 lines: brick (mock-epic tale-of-the-tape intro, `
       + `cite a stat), howie (the roast — lore first, stats second).\n`
       + `Output ONLY a JSON array of 14 objects, in roster order:\n`
-      + `[{"name":"SARAH","lines":[{"s":"brick","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
+      + `[{"name":"KEVIN","lines":[{"s":"brick","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
     try {
       this.busy++;
       // 14 tapes is the biggest generation of the night — give it real time

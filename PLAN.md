@@ -188,20 +188,31 @@ we rethink before investing further.
         meta, settings, final standings, teams/managers, draft results,
         transactions, every weekly scoreboard → `data/league-history/<season>/`
         (committed — Matt's call: private repo, lore data survives machines)
-  - [x] `npm run yahoo:distill` — per-manager dossiers keyed by Yahoo GUID
-        (career records, titles/last places, playoff + nailbiter records,
-        nemesis/victim head-to-head, signature games, trade partners) as
+  - [x] `npm run yahoo:distill` — per-manager dossiers (career records,
+        titles/last places, playoff + nailbiter records, nemesis/victim
+        head-to-head, signature games, trade partners) as
         `data/dossiers/<name>.md` + `league-almanac.md` + `managers-seed.json`
         with suggested aggression/loyalty/luck/cowardice (league-relative
-        percentiles, formulas documented in the JSON — hand-tune in Phase 6)
+        percentiles, formulas documented in the JSON — hand-tune in Phase 6).
+        Identity = exact Yahoo nickname (GUIDs now come back "--hidden--");
+        only the 14 current (2025) managers get dossiers; both 2012 Bryans
+        merged into Bryan (Matt); "nick"/"Nick" are two people, kept split.
+  - [x] Wire into the game (2026-07-19): `managers.ts` = the real 14 (short
+        display names + `yahoo` key linking to dossiers; history-derived
+        agg/loy/lck/cwd; colors + hc casting still Phase 6 placeholders;
+        NICK/NICK2 pending Matt's identification) and `sidecar/lore.md`
+        rewritten with real history — league facts, 14 capsule bios,
+        must-service rivalries, record book; inside-joke TODOs left for Matt
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
   - [ ] Live prop rounds + brains balances + leaderboard overlay on stream
   - [ ] cloudflared tunnel setup
 - [ ] **Phase 6 — Production & dress rehearsal**
-  - [ ] League lore file written (bios, history, feuds, inside jokes) — needs Matt
-  - [ ] Real manager names/teams/personality stats configured
+  - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
+        data layer (real records/rivalries) done via the Yahoo seeding
+  - [ ] Manager polish: rename NICK/NICK2, tune the derived stats, recast HC
+        looks + colors (real names/stats already wired from league history)
   - [ ] OBS scene setup; full dress-rehearsal run; runtime tuning to 20–45 min
 
 ## Deferred backlog (good ideas, later years)

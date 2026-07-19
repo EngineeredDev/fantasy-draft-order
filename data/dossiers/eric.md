@@ -60,4 +60,4 @@ Manager key: `Eric` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 Trade partners: steve fischer ×2, Matthew ×1, Joe ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 48 · Loyalty 59 · Luck 50 · Cowardice 50
+- Aggression 46 · Loyalty 47 · Luck 49 · Cowardice 68

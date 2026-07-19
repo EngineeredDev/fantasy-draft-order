@@ -31,12 +31,13 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 
 ## Rivalries (regular season + playoffs)
 **Nemesis:** Kevin Mulholland (6–11 against)
-**Favorite victim:** Bryan (9–4 against)
+**Favorite victim:** Bryan (11–5 against)
 
 | Opponent | W–L–T | PF | PA |
 |---|---|---|---|
 | Matthew | 9–9–0 | 2383 | 2182 |
 | Kevin Mulholland | 6–11–0 | 2127 | 2100 |
+| Bryan | 11–5–0 | 1936 | 1804 |
 | steve fischer | 8–8–0 | 1992 | 1948 |
 | josh sternlieb | 6–10–0 | 1970 | 2103 |
 | Adam | 8–8–0 | 1993 | 1898 |
@@ -44,16 +45,13 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 | Eric | 6–9–0 | 1767 | 1838 |
 | Michael | 5–9–0 | 1635 | 1665 |
 | Martin | 6–8–0 | 1528 | 1614 |
-| Bryan | 9–4–0 | 1535 | 1432 |
 | jonathan | 6–7–0 | 1667 | 1676 |
 | nick | 5–4–0 | 1014 | 975 |
 | Nick | 5–3–0 | 962 | 955 |
-| Bryan [Bryan#t2] | 1–1–0 | 262 | 276 |
 | Michael_Horgan | 2–0–0 | 208 | 171 |
 | Mark | 2–0–0 | 254 | 185 |
 | --hidden--#t10 | 1–1–0 | 289 | 213 |
 | --hidden--#t4 | 1–0–0 | 123 | 76 |
-| Bryan [Bryan#t11] | 1–0–0 | 139 | 96 |
 | --hidden--#t12 | 1–0–0 | 115 | 86 |
 | --hidden--#t5 | 0–1–0 | 98 | 114 |
 
@@ -67,4 +65,4 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 Trade partners: Michael ×1, Kevin Mulholland ×2, jonathan ×1, Adam ×1, Joe ×2, steve fischer ×1, Martin ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 61 · Loyalty 69 · Luck 59 · Cowardice 62
+- Aggression 61 · Loyalty 63 · Luck 67 · Cowardice 61

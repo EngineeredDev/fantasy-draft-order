@@ -29,8 +29,11 @@ const N = (x) => (x == null || x === '' ? 0 : Number(x));
 // get a #t<team_id> suffix so different people never merge silently; renames
 // and confirmed same-person merges go here by hand.
 const ALIASES = {
-  // 'Bryan#t2': 'Bryan',            // e.g. if the surviving Bryan owned t2 in 2012
-  // '--hidden--#t4': 'steve fischer', // e.g. once Matt identifies the mystery slots
+  // 'nick' and 'Nick' stay separate on purpose — two different people
+  // (Matt still deciding which is which). Both 2012 Bryans are the one
+  // Bryan (Matt, 2026-07-19); Bryan-vs-Bryan self-matchups are skipped.
+  'Bryan#t2': 'Bryan',
+  'Bryan#t11': 'Bryan',
 };
 
 // ---- gather ----------------------------------------------------------------
@@ -48,6 +51,10 @@ const mgr = (key, nickname) => {
 };
 
 const almanac = [];
+// only managers still in the league (latest season) get dossiers/seed entries;
+// departed rivals remain in h2h tables and the almanac's season table
+const latestSeason = String(seasons[seasons.length - 1].season);
+const current = new Set();
 
 for (const s of seasons) {
   const season = String(s.season);
@@ -71,6 +78,7 @@ for (const s of seasons) {
     const key = ALIASES[base] ?? base;
     const display = n === '--hidden--' ? key : n;
     owner.set(t.team_key, { guid: key, nickname: display, team_name: t.name });
+    if (season === latestSeason) current.add(key);
     for (const co of t.managers.slice(1)) mgr(key, display).nicknames.add(`co: ${co.nickname}`);
   }
 
@@ -103,6 +111,8 @@ for (const s of seasons) {
       const [a, b] = mu.teams;
       const oa = owner.get(a.team_key), ob = owner.get(b.team_key);
       if (!oa || !ob) continue;
+      if (oa.guid === ob.guid) continue; // alias-merged manager vs themself
+
       const pa = N(a.points?.total ?? a.team_points?.total), pb = N(b.points?.total ?? b.team_points?.total);
       const consolation = mu.is_consolation === '1' || mu.is_consolation === 1;
       const playoffs = (mu.is_playoffs === '1' || mu.is_playoffs === 1) && !consolation;
@@ -126,7 +136,7 @@ for (const s of seasons) {
   for (const tx of txns?.transactions ?? []) {
     if (tx.type !== 'trade' || tx.status === 'vetoed') continue;
     const ta = owner.get(tx.trader_team_key), tb = owner.get(tx.tradee_team_key);
-    if (!ta || !tb) continue;
+    if (!ta || !tb || ta.guid === tb.guid) continue;
     for (const [me, other] of [[ta, tb], [tb, ta]]) {
       const m = mgr(me.guid, me.nickname);
       m.tradePartners.set(other.guid, (m.tradePartners.get(other.guid) ?? 0) + 1);
@@ -173,7 +183,7 @@ const all = [...mgrs.values()].map((m) => {
     nicknames: [...m.nicknames],
     seasons: m.seasons,
     career: {
-      seasons_played: m.seasons.length, wins, losses,
+      seasons_played: new Set(m.seasons.map((s) => s.season)).size, wins, losses,
       win_pct: wins + losses ? wins / (wins + losses) : 0,
       championships: champs, last_places: lasts,
       runner_ups: m.seasons.filter((s) => s.rank === 2).map((s) => s.season),
@@ -194,7 +204,7 @@ const all = [...mgrs.values()].map((m) => {
       .sort((a, b) => (b.w + b.l + b.t) - (a.w + a.l + a.t)),
     trade_partners: [...m.tradePartners.entries()].map(([key, n]) => ({ key, nickname: nick(key), trades: n })),
   };
-});
+}).filter((m) => current.has(m.key)); // departed managers: history only, no dossier
 
 // nemesis / victim (≥3 non-consolation meetings)
 for (const m of all) {

@@ -57,4 +57,4 @@ Manager key: `jonathan` (nickname-derived — Yahoo hides GUIDs now; merge renam
 Trade partners: josh sternlieb ×2, j-mart ×1, Joe ×3, steve fischer ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 25 · Loyalty 58 · Luck 20 · Cowardice 47
+- Aggression 18 · Loyalty 45 · Luck 9 · Cowardice 59
