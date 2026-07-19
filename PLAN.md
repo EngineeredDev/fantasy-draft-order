@@ -100,6 +100,37 @@ we rethink before investing further.
         14 tale-of-the-tape cards run through the ceremony queue)
 - [ ] **Phase 4 — Art & juice**
   - [ ] Research + pick zombie-town tileset and character sprites (Kenney / itch.io)
+    - Research DONE (2026-07-18): 14 packs scouted, graded scouting report w/ previews:
+      https://claude.ai/code/artifact/c25f3248-60fa-4dfb-bb54-1dac0f890412
+      Three paths — A: Horror City family (~$25–30; per-character zombie forms +
+      corpse poses, 16 civilians, same-author urban tile pack; scout's pick);
+      B: LimeZu Modern Exteriors + Interiors (~$7; best modern town + character
+      generator, zombies via recolor); C: TheLazyStone all-in-one ($2; one civilian
+      body, 14 recolors).
+    - DECIDED + PURCHASED (2026-07-18, Matt): hybrid — LimeZu Modern Exteriors
+      (town) + Horror City Sprite Packs 1&2 + Bases (people/zombies) + Cute SCKR
+      Post-Apocalyptic Zombie City (bought on looks). All in `assets/` (GITIGNORED —
+      licenses forbid redistribution; never commit).
+    - Digest/verification results:
+      - LimeZu: 16×16 confirmed. Use `assets/limezu/Modern_Exteriors_16x16/` —
+        24 themed sheets (+ Singles + Autotiles + animated vehicles/terrains),
+        complete master tileset 2816×8224. Covers streets, shops, houses,
+        police/fire, graveyard, military. 32/48px trees left unextracted in zip.
+      - Horror City: 16px original format confirmed ("- Vexed" rars; MV/VX Ace rars
+        are 48/32px, ignore). Frames are 16×32 on a 16px grid, char block 48×128
+        (3-frame walk × 4 dirs), 8 chars/sheet. Packs 1+2 = 32 humans (A/B outfit
+        variants) + 40 zombie sheets-worth (Zombies1-4, A-D color variants),
+        per-character corpse sheets (clean + gory), 40 facesets (A human/B zombie —
+        use for tracker rail + obit cards), vehicles (cars/cop car/taxi), powerups.
+        Bases pack incl. $...ZomBase_* skin-tone bases for custom zombies.
+      - STYLE TEST PASSED: composited HC people on LimeZu streets at native scale
+        (assets/style-test.html, served locally) — same outline language, compatible
+        palettes; night tint will close the remaining gap.
+      - SCKR: NOT grid tiles — ~32-48px painterly objects on 8×768×768 pages. Use
+        as 50%-downscaled DECALS/props only: blood splats, rubble, barricades,
+        "HELP US"/ZOMBIE OUTBREAK signage, tents, wrecked storefront dressing.
+      - Credits owed on stream/repo: LimeZu (limezu.itch.io), "Darby Machin"
+        (Horror City), Cute SCKR.
   - [ ] Real town map (pharmacy, diner, motel, hardware store…)
   - [ ] Night lighting, particles, screen shake, gore decals, killcam slow-mo
   - [ ] Sound: music beds, hits, horde ambience
