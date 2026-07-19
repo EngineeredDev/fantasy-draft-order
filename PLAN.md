@@ -163,6 +163,14 @@ we rethink before investing further.
         blackout power-down, pick-lock gong; [N] mutes SFX, positional
         falloff from camera. Autoplay policy: needs one click/keypress.
         (Upgrade path if wanted: real samples slot into the same SoundKit API.)
+- [ ] **Phase 4 addendum — make the anonymous horde read as DEAD (grey direction approved 2026-07-18, awaiting go)**
+  - [ ] Swap generic walkers from zombie-twin civilian sheets to rot-recolored `$*ZomBase`
+        bodies (already owned — `assets/horror-city/bases/Bases/`; 20x32 frames in the same
+        60x128 block geometry the loader already speaks). Grey corpse recipes: ash / slate /
+        mottled / pale / gorged, per-walker brightness jitter (charcoal cut — dies under the
+        night dim). Named zombie-managers unchanged: outfit = "used to be somebody".
+        Lab page: `assets/zombie-lab.html` (needs dev server). Green recolor rejected —
+        reads radioactive; parked in backlog as a special-walker skin.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
@@ -181,6 +189,8 @@ we rethink before investing further.
 - Betting-influenced nudges (NBA-lottery flavor) — prop winnings buy tiny odds tweaks, only if the league opts in
 - Persistent cross-year lore — rivalry records, hall of fame, championship banners in the map
 - New theme skins on the same engine (gladiator colosseum, slasher camp, space derby…)
+- Special walker types (radioactive green glower, big/small bodies via Ittai Manero's free
+  apocalypse pack) — only if special-zombie logic ever exists; green ZomBase recolor is ready-made for it
 
 ## Open questions
 
@@ -191,6 +201,15 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-18 (walker readability)** — Matt: generic walkers look too much like living managers
+  (they're literally the civilians' zombie twins — same silhouette and outfits). Researched
+  third-party packs (all clash: HD density, overhead-shooter perspective, or different pixel
+  style) then found the fix in-house: the owned Bases folder has bare `$*ZomBase` shambler
+  bodies (bald, hunched, arms out) in our exact frame geometry. Direction chosen: **grey corpse
+  recolors only** — Matt rejected green ("radioactive") since no special-zombie logic exists.
+  Proof artifact: https://claude.ai/code/artifact/80c058b5-1f6d-4d89-addd-709bba39c4bd.
+  Implementation queued as the Phase 4 addendum above.
 
 - **2026-07-18 (Phase 4 build)** — Shipped art & juice on the purchased packs. **Approach
   decisions:** town composed **in code from LimeZu Singles** (named per-object PNGs) rather than
