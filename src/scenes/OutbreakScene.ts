@@ -8,9 +8,10 @@ import { bakeManagerTextures, bakeZombieTextures, bakeLootTextures } from '../sp
 import { Agent, SCALE, type DeathCause, type Foe } from '../agents/Agent';
 import { Zombie } from '../agents/Zombie';
 import {
-  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, CARS, buildingWalls, poiAt,
+  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, buildingWalls, poiAt,
   type LootItem, type Poi,
 } from '../world/town';
+import { TownArt, preloadTownArt } from '../world/townArt';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { WorldEvents } from '../broadcast/WorldEvents';
@@ -51,6 +52,7 @@ export class OutbreakScene extends Phaser.Scene {
   bigBoard!: BigBoard;
   worldEvents!: WorldEvents;
   booth!: Booth;
+  townArt!: TownArt;
   pregameWait = false;   // ?pregame: freeze the sim until the hype tapes arrive
 
   simNow = 0;
@@ -79,11 +81,17 @@ export class OutbreakScene extends Phaser.Scene {
 
   constructor() { super('outbreak'); }
 
+  preload() {
+    preloadTownArt(this);
+    this.load.on('loaderror', (f: { key: string }) => console.error('ASSET 404:', f.key));
+  }
+
   create() {
     bakeManagerTextures(this, MANAGERS);
     bakeZombieTextures(this);
     bakeLootTextures(this);
-    this.buildGround();
+    this.townArt = new TownArt();
+    this.townArt.build(this);
 
     const worldDef = b2DefaultWorldDef();
     worldDef.gravity = new b2Vec2(0, 0);
@@ -99,11 +107,11 @@ export class OutbreakScene extends Phaser.Scene {
       g.fillStyle = '#a01f14'; g.fillRect(0, 0, 3, 3);
       this.textures.addCanvas('blood-px', cv);
     }
-    this.decals = this.add.renderTexture(MAP_W / 2, MAP_H / 2, MAP_W, MAP_H).setDepth(1);
+    this.decals = this.add.renderTexture(MAP_W / 2, MAP_H / 2, MAP_W, MAP_H).setDepth(-8);
     this.bloodEmitter = this.add.particles(0, 0, 'blood-px', {
       speed: { min: 30, max: 130 }, lifespan: { min: 250, max: 500 },
       scale: { start: 1, end: 0 }, emitting: false,
-    }).setDepth(15);
+    }).setDepth(3500);
 
     this.placeLoot();
 
@@ -140,7 +148,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.preEstablishZoom = 1;
     this.nextEstablishAt = 30000;
 
-    this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(60);
+    this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(6000);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
     this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
 
@@ -202,35 +210,15 @@ export class OutbreakScene extends Phaser.Scene {
     return pts;
   }
 
-  buildGround() {
-    const g = this.add.graphics().setDepth(0);
-    g.fillStyle(0x131a10).fillRect(0, 0, MAP_W, MAP_H);
-    for (let i = 0; i < 4200; i++) {
-      g.fillStyle([0x1a2415, 0x0e130b, 0x18220f][Math.random() * 3 | 0]);
-      g.fillRect(Math.random() * MAP_W | 0, Math.random() * MAP_H | 0, 3, 3);
-    }
-    // roads through the middle of town
-    g.fillStyle(0x181b15).fillRect(0, 778, MAP_W, 64).fillRect(1408, 0, 64, MAP_H);
-    g.fillStyle(0x2e332a);
-    for (let x = 20; x < MAP_W; x += 96) g.fillRect(x, 808, 40, 4);
-    for (let y = 20; y < MAP_H; y += 96) g.fillRect(1438, y, 4, 40);
-    // building floors + labels
-    for (const p of POIS) {
-      g.fillStyle(0x10150d).fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
-      this.add.text(p.x, p.y, p.name, {
-        fontFamily: 'Menlo, monospace', fontSize: '11px', color: '#5c6b54',
-      }).setOrigin(0.5).setResolution(3).setAlpha(0.85).setDepth(5);
-    }
-    g.lineStyle(4, 0x2a3626).strokeRect(WALL, WALL, MAP_W - WALL * 2, MAP_H - WALL * 2);
-  }
-
   buildStatics() {
     const solids: { x: number; y: number; hx: number; hy: number }[] = [
       { x: MAP_W / 2, y: WALL / 2, hx: MAP_W / 2, hy: WALL / 2 },
       { x: MAP_W / 2, y: MAP_H - WALL / 2, hx: MAP_W / 2, hy: WALL / 2 },
       { x: WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
       { x: MAP_W - WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
-      ...CARS,
+      ...VEHICLES.map(v => ({ x: v.x, y: v.y, hx: v.hx, hy: v.hy })),
+      ...PROPS.filter(p => p.coll)
+        .map(p => ({ x: p.x, y: p.y + (p.coll!.dy ?? 0), hx: p.coll!.hx, hy: p.coll!.hy })),
     ];
     for (const p of POIS) solids.push(...buildingWalls(p));
     for (const s of solids) {
@@ -239,17 +227,6 @@ export class OutbreakScene extends Phaser.Scene {
         position: new b2Vec2(s.x / SCALE, s.y / SCALE),
         size: new b2Vec2(s.hx / SCALE, s.hy / SCALE), friction: 0.1,
       });
-    }
-    // visuals: building walls + cars
-    for (const p of POIS) {
-      for (const w of buildingWalls(p)) {
-        this.add.rectangle(w.x, w.y, w.hx * 2, w.hy * 2, 0x2e3a29)
-          .setStrokeStyle(1, 0x40503a).setDepth(6);
-      }
-    }
-    for (const c of CARS) {
-      this.add.rectangle(c.x, c.y, c.hx * 2, c.hy * 2, 0x27303c)
-        .setStrokeStyle(2, 0x36414f).setDepth(6);
     }
   }
 
@@ -266,7 +243,7 @@ export class OutbreakScene extends Phaser.Scene {
       this.lootItems.push({ x: o.x, y: o.y, type: o.type, at: 'the street', taken: false });
     }
     for (const L of this.lootItems) {
-      L.sprite = this.add.image(L.x, L.y, `loot-${L.type}`).setScale(2).setDepth(4);
+      L.sprite = this.add.image(L.x, L.y, `loot-${L.type}`).setScale(2).setDepth(-4);
     }
   }
 
@@ -336,6 +313,7 @@ export class OutbreakScene extends Phaser.Scene {
       this.startEstablish(4500);
     }
 
+    this.townArt.update(this, realDt);
     this.updateCamera(realDt);
     this.drawMinimap();
     this.updateRail();

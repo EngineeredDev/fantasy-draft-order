@@ -69,11 +69,11 @@ export class Zombie {
     this.x = x; this.y = y;
     const key = named ? `zed-${named.index}` : `zom-${Math.random() * 3 | 0}`;
     this.sprite = scene.add.sprite(x, y, key, 'f0')
-      .setScale(2).setOrigin(0.5, 0.62).setDepth(9);
+      .setScale(2).setOrigin(0.5, 0.62).setDepth(y);
     if (named) {
       this.nameText = scene.add.text(x, y, '☠ ' + named.name, {
         fontFamily: 'Menlo, monospace', fontSize: '9px', color: '#e2422c',
-      }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(20);
+      }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(3000);
     }
   }
 
@@ -84,6 +84,7 @@ export class Zombie {
     this.x = p.x * SCALE;
     this.y = p.y * SCALE;
     this.sprite.x = this.x; this.sprite.y = this.y;
+    this.sprite.setDepth(this.y);
     this.sprite.setFrame(((now / 260 | 0) % 2) ? 'f1' : 'f0');
     this.nameText?.setPosition(this.x, this.y - 24);
 
@@ -196,7 +197,7 @@ export class Zombie {
     this.bodyId = null;
 
     this.sprite.rotation = (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
-    this.sprite.setTintMode(Phaser.TintModes.MULTIPLY).setTint(0x4a5443).setDepth(2);
+    this.sprite.setTintMode(Phaser.TintModes.MULTIPLY).setTint(0x4a5443).setDepth(-6);
     this.nameText?.setAlpha(0.4);
     this.scene.spawnBlood(this.x, this.y, 12, true);
     this.scene.onZombieKilled(this, by);

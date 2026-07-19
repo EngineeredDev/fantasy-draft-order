@@ -91,13 +91,13 @@ export class Agent {
 
     this.x = x; this.y = y;
     this.sprite = scene.add.sprite(x, y, `mgr-${index}`, 'f0')
-      .setScale(2).setOrigin(0.5, 0.62).setDepth(10);
+      .setScale(2).setOrigin(0.5, 0.62).setDepth(y);
     this.nameText = scene.add.text(x, y, def.name, {
       fontFamily: 'Menlo, monospace', fontSize: '9px', color: '#e9e5d3',
-    }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(20);
-    this.hpBg = scene.add.rectangle(x, y, 22, 3, 0x20291d).setDepth(20);
-    this.hpBar = scene.add.rectangle(x, y, 22, 3, 0x8fe23f).setDepth(21);
-    this.stBar = scene.add.rectangle(x, y, 22, 2, 0xe8b23c).setDepth(21);
+    }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 3).setDepth(3000);
+    this.hpBg = scene.add.rectangle(x, y, 22, 3, 0x20291d).setDepth(3000);
+    this.hpBar = scene.add.rectangle(x, y, 22, 3, 0x8fe23f).setDepth(3001);
+    this.stBar = scene.add.rectangle(x, y, 22, 2, 0xe8b23c).setDepth(3001);
   }
 
   // ---------- per-frame ----------
@@ -240,6 +240,7 @@ export class Agent {
 
   private syncVisuals(now: number) {
     this.sprite.x = this.x; this.sprite.y = this.y;
+    this.sprite.setDepth(this.y);   // y-sort against props & building fronts
     const moving = this.state !== 'down' && this.state !== 'hide' && this.state !== 'loot';
     this.sprite.setFrame(moving && ((now / 180 | 0) % 2) ? 'f1' : 'f0');
     this.nameText.setPosition(this.x, this.y - 26);
@@ -494,7 +495,7 @@ export class Agent {
     this.bodyId = null;
 
     this.sprite.rotation = this.downTilt || Math.PI / 2;
-    this.sprite.setTintMode(Phaser.TintModes.MULTIPLY).setTint(0x667061).setDepth(2);
+    this.sprite.setTintMode(Phaser.TintModes.MULTIPLY).setTint(0x667061).setDepth(-6);
     this.nameText.setText('☠ ' + this.name).setAlpha(0.55).setColor('#8fa084');
     this.hpBg.setVisible(false);
     this.hpBar.setVisible(false);

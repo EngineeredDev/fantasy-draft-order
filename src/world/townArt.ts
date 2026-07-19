@@ -1,0 +1,310 @@
+// Renders the town from the LimeZu Modern Exteriors 16x16 pack (assets/ is
+// gitignored — licenses forbid redistribution). 1 native px = 2 world px.
+// Physics stays in town.ts configs; this file is visuals only:
+//   - ground: one big baked canvas (grass, roads, sidewalks, interior floors)
+//   - buildings: one composited image per POI, y-sorted, alpha-fades when
+//     someone is inside (broadcast x-ray)
+//   - props + vehicles: y-sorted images from the singles library
+import Phaser from 'phaser';
+import { MAP_W, MAP_H, ROAD_H, ROAD_V, WALK, POIS, VEHICLES, PROPS, type Poi } from './town';
+
+const BASE = 'assets/limezu/Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/';
+const T1 = '1_Terrains_and_Fences_16x16.png';
+const T2 = '2_City_Terrains_16x16.png';
+const CP = '3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_';
+const GB = '4_Generic_Building_Singles_16x16/ME_Singles_Generic_Building_16x16_';
+const FM = '5_Floor_Modular_Building_Singles_16x16/ME_Singles_Floor_Modular_Building_16x16_';
+const SM = '9_Shopping_Center_and_Markets_Singles_16x16/ME_Singles_Shopping_Center_and_Markets_16x16_';
+const VH = '10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_';
+const HH = '12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_';
+const GY = '19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_';
+
+const FILES: Record<string, string> = {
+  'lz-t1': T1,
+  'lz-t2': T2,
+  // buildings
+  'lz-market5': SM + 'Market_Small_5.png',
+  'lz-roof2': FM + 'Roof_2.png',
+  'lz-roof6': FM + 'Roof_6.png',
+  'lz-butchery': FM + 'Ground_Floor_Butchery_1.png',
+  'lz-condo-gf': FM + 'Ground_Floor_Condo_1.png',
+  'lz-hardware': GB + 'Hardware_Store.png',
+  'lz-hw-sign': GB + 'Hardware_Store_Roof_Sign.png',
+  'lz-chapel': GY + 'Grace_Chapel.png',
+  'lz-gas': VH + 'Gas_Station_1.png',
+  'lz-hotel-sign': HH + 'Hotel_Signboard_1.png',
+  // vehicles
+  'car-left-1': VH + 'Car_Left_1.png',
+  'car-left-3': VH + 'Car_Left_3.png',
+  'car-right-5': VH + 'Car_Right_5.png',
+  'car-up-3': VH + 'Car_Up_3.png',
+  'car-down-4': VH + 'Car_Down_4.png',
+  'wreck-1': CP + 'Car_Wreck_1.png',
+  'wreck-5': CP + 'Car_Wreck_5.png',
+  // props
+  'lamp': CP + 'Street_Lamp_1.png',
+  'tree-1': CP + 'Tree_1.png',
+  'tree-2': CP + 'Tree_2.png',
+  'water-tower': CP + 'Water_Tower_1.png',
+  'billboard': CP + 'Billboard_1.png',
+  'bench': CP + 'Bench_1.png',
+  'hydrant': CP + 'Hydrant_1.png',
+  'dumpster': CP + 'Dumpster_1.png',
+  'trash-pile': CP + 'Trash_Pile_1.png',
+  'trash-small': CP + 'Small_Trash_Pile_1.png',
+  'cone': CP + 'Cone_3.png',
+  'danger-sign': CP + 'Danger_Sign_1.png',
+  'tomb-black-1': GY + 'Small_Black_Tombstone_1.png',
+  'tomb-black-2': GY + 'Small_Black_Tombstone_2.png',
+  'tomb-black-3': GY + 'Small_Black_Tombstone_3.png',
+  'tomb-grey-1': GY + 'Marble_Grey_Tombstone_1.png',
+  'tomb-long': GY + 'Long_Tombstone_1.png',
+  'cross-grey': GY + 'Grey_Cross_2.png',
+  'dirt-pile': GY + 'Big_Pile_Of_Dirt.png',
+  'bones': GY + 'Bones.png',
+  'grass-tufts': GY + 'Grass_Tufts.png',
+};
+
+// source regions on the sheets (native px) — found by pixel-scanning the sheets
+const REG = {
+  asphalt: { sheet: 'lz-t2', x: 328, y: 184, w: 32, h: 32 },
+  sidewalk: { sheet: 'lz-t2', x: 112, y: 960, w: 32, h: 32 },
+};
+// pure grass fill tiles + tuft variants from the terrain autotile block
+const GRASS_FILL: [number, number][] = [[16, 112], [48, 128]];
+const GRASS_VAR: [number, number][] = [[48, 112], [64, 112], [64, 96]];
+
+export function preloadTownArt(scene: Phaser.Scene) {
+  for (const key of Object.keys(FILES)) scene.load.image(key, BASE + FILES[key]);
+}
+
+const src = (scene: Phaser.Scene, key: string) =>
+  scene.textures.get(key).getSourceImage() as HTMLImageElement;
+
+function tileRegion(
+  ctx: CanvasRenderingContext2D, img: HTMLImageElement,
+  r: { x: number; y: number; w: number; h: number },
+  dx0: number, dy0: number, dx1: number, dy1: number,
+) {
+  for (let y = dy0; y < dy1; y += r.h) {
+    const h = Math.min(r.h, dy1 - y);
+    for (let x = dx0; x < dx1; x += r.w) {
+      const w = Math.min(r.w, dx1 - x);
+      ctx.drawImage(img, r.x, r.y, w, h, x, y, w, h);
+    }
+  }
+}
+
+// occupancy source, satisfied structurally by OutbreakScene
+export interface TownWatch {
+  agents: { x: number; y: number; state: string }[];
+  zombies: { x: number; y: number; state: string; named: unknown }[];
+}
+
+export class TownArt {
+  private roofs: { poi: Poi; img: Phaser.GameObjects.Image; alpha: number }[] = [];
+
+  build(scene: Phaser.Scene) {
+    this.bakeGround(scene);
+    this.buildPois(scene);
+    this.placeSprites(scene);
+  }
+
+  // ---------- ground ----------
+
+  private bakeGround(scene: Phaser.Scene) {
+    const W = MAP_W / 2, H = MAP_H / 2;   // native px
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    const t1 = src(scene, 'lz-t1'), t2 = src(scene, 'lz-t2');
+
+    for (let y = 0; y < H; y += 16) {
+      for (let x = 0; x < W; x += 16) {
+        const r = Math.random();
+        const [sx, sy] = r < 0.8
+          ? GRASS_FILL[r < 0.55 ? 0 : 1]
+          : GRASS_VAR[Math.random() * GRASS_VAR.length | 0];
+        ctx.drawImage(t1, sx, sy, 16, 16, x, y, 16, 16);
+      }
+    }
+
+    // mottle the lawn so the repeat doesn't read on the wide shot
+    ctx.fillStyle = 'rgba(8, 16, 8, 0.10)';
+    for (let i = 0; i < 130; i++) {
+      const r = 20 + Math.random() * 55;
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * W, Math.random() * H, r, r * (0.4 + Math.random() * 0.4), 0, 0, 7);
+      ctx.fill();
+    }
+    const tufts = src(scene, 'grass-tufts');
+    for (let i = 0; i < 110; i++) {
+      ctx.drawImage(tufts, Math.random() * (W - 16) | 0, Math.random() * (H - 16) | 0);
+    }
+
+    // roads (native halves of the world bands)
+    const hy0 = ROAD_H.y0 / 2, hy1 = ROAD_H.y1 / 2;
+    const vx0 = ROAD_V.x0 / 2, vx1 = ROAD_V.x1 / 2;
+    const wk = WALK / 2;
+    // sidewalks first (roads overdraw their inner edge)
+    tileRegion(ctx, t2, REG.sidewalk, 0, hy0 - wk, W, hy1 + wk);
+    tileRegion(ctx, t2, REG.sidewalk, vx0 - wk, 0, vx1 + wk, H);
+    tileRegion(ctx, t2, REG.asphalt, 0, hy0, W, hy1);
+    tileRegion(ctx, t2, REG.asphalt, vx0, 0, vx1, H);
+
+    // curbs
+    ctx.fillStyle = '#43463e';
+    ctx.fillRect(0, hy0 - 1, W, 1); ctx.fillRect(0, hy1, W, 1);
+    ctx.fillRect(vx0 - 1, 0, 1, H); ctx.fillRect(vx1, 0, 1, H);
+
+    // centre dashes, stopping at the intersection
+    ctx.fillStyle = '#c9cabe';
+    const cy = (hy0 + hy1) / 2 - 1, cx = (vx0 + vx1) / 2 - 1;
+    for (let x = 8; x < W - 8; x += 24) {
+      if (x > vx0 - wk - 16 && x < vx1 + wk) continue;
+      ctx.fillRect(x, cy, 10, 2);
+    }
+    for (let y = 8; y < H - 8; y += 24) {
+      if (y > hy0 - wk - 16 && y < hy1 + wk) continue;
+      ctx.fillRect(cx, y, 2, 10);
+    }
+
+    // motel parking apron + stalls
+    const mo = POIS.find(p => p.name === 'MOTEL')!;
+    const mx0 = (mo.x - mo.w / 2) / 2, mx1 = (mo.x + mo.w / 2) / 2, my1 = (mo.y + mo.h / 2) / 2;
+    tileRegion(ctx, t2, REG.asphalt, mx0, my1, mx1, my1 + 36);
+    ctx.fillStyle = '#b9bab0';
+    for (let x = mx0 + 8; x < mx1 - 4; x += 28) ctx.fillRect(x, my1 + 2, 2, 26);
+
+    // gas station forecourt
+    const gs = POIS.find(p => p.name === 'GAS STOP')!;
+    const gx0 = (gs.x - gs.w / 2) / 2, gx1 = (gs.x + gs.w / 2) / 2, gy1 = (gs.y + gs.h / 2) / 2;
+    tileRegion(ctx, t2, REG.sidewalk, gx0 - 8, gy1 - 8, gx1 + 8, gy1 + 30);
+    ctx.fillStyle = 'rgba(20, 20, 16, 0.45)';
+    ctx.beginPath(); ctx.ellipse(gx0 + 60, gy1 + 12, 14, 5, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(gx1 - 40, gy1 + 6, 10, 4, 0, 0, 7); ctx.fill();
+
+    // interior floors (revealed by the roof-fade x-ray)
+    for (const p of POIS) this.bakeFloor(ctx, p);
+
+    const tex = scene.textures.addCanvas('town-ground', cv)!;
+    tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    scene.add.image(0, 0, 'town-ground').setOrigin(0, 0).setScale(2).setDepth(-10);
+  }
+
+  private bakeFloor(ctx: CanvasRenderingContext2D, p: Poi) {
+    const x0 = (p.x - p.w / 2) / 2, y0 = (p.y - p.h / 2) / 2, w = p.w / 2, h = p.h / 2;
+    ctx.fillStyle = '#211f1a';
+    ctx.fillRect(x0, y0, w, h);
+    // plank seams
+    ctx.fillStyle = '#191713';
+    for (let y = y0 + 8; y < y0 + h; y += 8) ctx.fillRect(x0, y, w, 1);
+    for (let x = x0 + 24; x < x0 + w; x += 24) ctx.fillRect(x, y0, 1, h);
+    // wall trim
+    ctx.strokeStyle = '#0f0e0b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x0 + 1.5, y0 + 1.5, w - 3, h - 3);
+  }
+
+  // ---------- buildings ----------
+
+  private buildPois(scene: Phaser.Scene) {
+    for (const p of POIS) {
+      const cv = document.createElement('canvas');
+      cv.width = p.w / 2; cv.height = p.h / 2;
+      const ctx = cv.getContext('2d')!;
+      ctx.imageSmoothingEnabled = false;
+      this.compose(scene, ctx, p);
+      this.paintBreaches(ctx, p);
+      const tex = scene.textures.addCanvas(`bld-${p.name}`, cv)!;
+      tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      const img = scene.add.image(p.x - p.w / 2, p.y - p.h / 2, `bld-${p.name}`)
+        .setOrigin(0, 0).setScale(2).setDepth(p.y + p.h / 2);
+      this.roofs.push({ poi: p, img, alpha: 1 });
+
+      scene.add.text(p.x, p.y - p.h / 2 - 12, p.name, {
+        fontFamily: 'Menlo, monospace', fontSize: '12px', color: '#93a688',
+      }).setOrigin(0.5, 1).setResolution(3).setStroke('#070907', 4).setAlpha(0.9).setDepth(2500);
+    }
+  }
+
+  private compose(scene: Phaser.Scene, ctx: CanvasRenderingContext2D, p: Poi) {
+    const at = (key: string, dx: number, dy: number) => ctx.drawImage(src(scene, key), dx, dy);
+    switch (p.name) {
+      case 'PHARMACY':
+        at('lz-market5', 0, 0);
+        break;
+      case 'DINER':
+        at('lz-roof2', 0, 0);
+        at('lz-butchery', 0, 96);
+        break;
+      case 'HARDWARE':
+        at('lz-hardware', 0, 0);
+        break;
+      case 'MOTEL':
+        at('lz-roof6', 0, 0); at('lz-roof6', 112, 0);
+        at('lz-condo-gf', 0, 96); at('lz-condo-gf', 112, 96);
+        at('lz-hotel-sign', 40, 6);
+        break;
+      case 'GAS STOP':
+        at('lz-gas', 0, 0);
+        break;
+      case 'CHURCH':
+        at('lz-chapel', 0, 0);
+        break;
+    }
+  }
+
+  // a smashed hole where physics has a door but the art doesn't
+  private paintBreaches(ctx: CanvasRenderingContext2D, p: Poi) {
+    const W = p.w / 2, H = p.h / 2;
+    for (const d of p.doors) {
+      if (!d.breach) continue;
+      ctx.fillStyle = '#0c0d0a';
+      if (d.side === 'e' || d.side === 'w') {
+        const y = d.t * H - 8;
+        const x = d.side === 'w' ? 0 : W - 6;
+        ctx.fillRect(x, y, 6, 16);
+        ctx.fillStyle = '#33362c';
+        ctx.fillRect(x, y - 2, 6, 2); ctx.fillRect(x, y + 16, 6, 2);
+      } else {
+        const x = d.t * W - 10;
+        const y = d.side === 'n' ? 0 : H - 6;
+        ctx.fillRect(x, y, 20, 6);
+        ctx.fillStyle = '#33362c';
+        ctx.fillRect(x - 2, y, 2, 6); ctx.fillRect(x + 20, y, 2, 6);
+      }
+    }
+  }
+
+  // ---------- props & vehicles ----------
+
+  private placeSprites(scene: Phaser.Scene) {
+    for (const v of VEHICLES) {
+      const h = src(scene, v.key).height;
+      scene.add.image(v.x, v.y, v.key).setScale(2).setDepth(v.y + h - 8);
+    }
+    for (const pr of PROPS) {
+      const h = src(scene, pr.key).height;
+      scene.add.image(pr.x, pr.y, pr.key).setScale(2).setDepth(pr.y + h - 4);
+    }
+  }
+
+  // ---------- per-frame ----------
+
+  update(watch: TownWatch, dt: number) {
+    for (const r of this.roofs) {
+      const p = r.poi;
+      const inside = (o: { x: number; y: number; state: string }) =>
+        o.state !== 'dead' &&
+        Math.abs(o.x - p.x) < p.w / 2 - 6 && Math.abs(o.y - p.y) < p.h / 2 - 6;
+      const occupied = watch.agents.some(inside) ||
+        watch.zombies.some(z => z.named !== null && inside(z));
+      const target = occupied ? 0.28 : 1;
+      r.alpha += (target - r.alpha) * Math.min(1, dt * 6);
+      if (Math.abs(r.alpha - target) < 0.01) r.alpha = target;
+      r.img.setAlpha(r.alpha);
+    }
+  }
+}
