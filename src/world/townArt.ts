@@ -6,7 +6,9 @@
 //     someone is inside (broadcast x-ray)
 //   - props + vehicles: y-sorted images from the singles library
 import Phaser from 'phaser';
-import { MAP_W, MAP_H, ROAD_H, ROAD_V, WALK, POIS, VEHICLES, PROPS, type Poi } from './town';
+import {
+  MAP_W, MAP_H, ROAD_H, ROAD_V, WALK, POIS, VEHICLES, PROPS, DRESSING, type Poi,
+} from './town';
 
 const BASE = 'assets/limezu/Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/';
 const T1 = '1_Terrains_and_Fences_16x16.png';
@@ -65,6 +67,47 @@ const FILES: Record<string, string> = {
   'grass-tufts': GY + 'Grass_Tufts.png',
 };
 
+// Cute SCKR "Post-Apocalyptic Zombie City" pages (painterly, decals only)
+const SK = 'assets/sckr-zombie-city/zombie city/';
+const SK_PAGES: Record<string, string> = {
+  sk1: SK + '1.png', sk2: SK + '2.png', sk3: SK + '3.png',
+  sk4: SK + '4.png', sk7: SK + '7.png', sk8: SK + '8.png',
+};
+
+// crops for the y-sorted dressing objects placed via town.ts DRESSING
+const SK_CROPS: Record<string, { page: string; x: number; y: number; w: number; h: number; scale?: number }> = {
+  'sk-outbreak-sign': { page: 'sk3', x: 238, y: 598, w: 140, h: 78 },
+  'sk-helpus-wall': { page: 'sk3', x: 0, y: 593, w: 230, h: 82 },
+  'sk-zombie-xing': { page: 'sk2', x: 520, y: 196, w: 70, h: 88 },
+  'sk-evac-signs': { page: 'sk2', x: 478, y: 100, w: 122, h: 92 },
+  'sk-zombie-zone': { page: 'sk4', x: 0, y: 678, w: 92, h: 88 },
+  'sk-survivors-here': { page: 'sk4', x: 378, y: 578, w: 132, h: 105 },
+  'sk-danger-graffiti': { page: 'sk4', x: 573, y: 583, w: 113, h: 95 },
+  'sk-help-billboard': { page: 'sk4', x: 289, y: 682, w: 108, h: 82 },
+  'sk-barricade-metal': { page: 'sk1', x: 290, y: 390, w: 95, h: 45, scale: 1.3 },
+  'sk-barbed-wire': { page: 'sk2', x: 390, y: 197, w: 120, h: 85 },
+  'sk-barricade-stripes': { page: 'sk2', x: 676, y: 105, w: 90, h: 62, scale: 1.3 },
+  'sk-barricade-orange': { page: 'sk8', x: 383, y: 553, w: 95, h: 45, scale: 1.3 },
+  'sk-tent-1': { page: 'sk1', x: 670, y: 483, w: 95, h: 95, scale: 1.2 },
+  'sk-tent-2': { page: 'sk1', x: 578, y: 588, w: 92, h: 102, scale: 1.2 },
+  'sk-tent-small': { page: 'sk1', x: 577, y: 678, w: 96, h: 86, scale: 1.2 },
+  'sk-tires': { page: 'sk2', x: 388, y: 288, w: 190, h: 95 },
+  'sk-containers': { page: 'sk1', x: 473, y: 600, w: 110, h: 150, scale: 1.1 },
+  'sk-rubble-1': { page: 'sk3', x: 0, y: 487, w: 120, h: 100 },
+  'sk-rubble-2': { page: 'sk3', x: 130, y: 487, w: 113, h: 100 },
+  'sk-rubble-3': { page: 'sk3', x: 243, y: 487, w: 135, h: 100 },
+  'sk-pallet': { page: 'sk7', x: 185, y: 685, w: 120, h: 80 },
+  'sk-crates': { page: 'sk7', x: 378, y: 675, w: 140, h: 90 },
+};
+
+// flat stains baked into the ground (drawn at half size)
+const SK_GROUND: { page: string; x: number; y: number; w: number; h: number; at: [number, number][] }[] = [
+  { page: 'sk1', x: 390, y: 487, w: 88, h: 58, at: [[830, 1010], [2440, 700]] },          // green puddle
+  { page: 'sk1', x: 473, y: 490, w: 95, h: 60, at: [[1660, 1210], [520, 420]] },          // blue puddle
+  { page: 'sk7', x: 233, y: 578, w: 66, h: 52, at: [[1450, 860], [1240, 780], [2280, 880]] },  // dried blood
+  { page: 'sk7', x: 247, y: 645, w: 40, h: 26, at: [[1500, 920], [660, 750], [2420, 1350]] },
+];
+
 // source regions on the sheets (native px) — found by pixel-scanning the sheets
 const REG = {
   asphalt: { sheet: 'lz-t2', x: 328, y: 184, w: 32, h: 32 },
@@ -76,6 +119,7 @@ const GRASS_VAR: [number, number][] = [[48, 112], [64, 112], [64, 96]];
 
 export function preloadTownArt(scene: Phaser.Scene) {
   for (const key of Object.keys(FILES)) scene.load.image(key, BASE + FILES[key]);
+  for (const key of Object.keys(SK_PAGES)) scene.load.image(key, SK_PAGES[key]);
 }
 
 const src = (scene: Phaser.Scene, key: string) =>
@@ -105,9 +149,26 @@ export class TownArt {
   private roofs: { poi: Poi; img: Phaser.GameObjects.Image; alpha: number }[] = [];
 
   build(scene: Phaser.Scene) {
+    this.registerSkFrames(scene);
     this.bakeGround(scene);
     this.buildPois(scene);
     this.placeSprites(scene);
+    this.placeDressing(scene);
+  }
+
+  // named crops on the SCKR pages (dressing + runtime blood splats)
+  private registerSkFrames(scene: Phaser.Scene) {
+    for (const key of Object.keys(SK_CROPS)) {
+      const c = SK_CROPS[key];
+      const tex = scene.textures.get(c.page);
+      if (!tex.has(key)) tex.add(key, 0, c.x, c.y, c.w, c.h);
+    }
+    const sk7 = scene.textures.get('sk7');
+    if (!sk7.has('blood-big')) {
+      sk7.add('blood-big', 0, 233, 578, 66, 52);
+      sk7.add('blood-small', 0, 247, 645, 40, 26);
+      sk7.add('blood-drip', 0, 533, 633, 45, 30);
+    }
   }
 
   // ---------- ground ----------
@@ -184,6 +245,15 @@ export class TownArt {
     ctx.fillStyle = 'rgba(20, 20, 16, 0.45)';
     ctx.beginPath(); ctx.ellipse(gx0 + 60, gy1 + 12, 14, 5, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(gx1 - 40, gy1 + 6, 10, 4, 0, 0, 7); ctx.fill();
+
+    // dried stains and puddles (SCKR, drawn at half size = native-ish scale)
+    for (const s of SK_GROUND) {
+      const page = src(scene, s.page);
+      for (const [wx, wy] of s.at) {
+        ctx.drawImage(page, s.x, s.y, s.w, s.h,
+          (wx / 2 - s.w / 4) | 0, (wy / 2 - s.h / 4) | 0, s.w / 2 | 0, s.h / 2 | 0);
+      }
+    }
 
     // interior floors (revealed by the roof-fade x-ray)
     for (const p of POIS) this.bakeFloor(ctx, p);
@@ -288,6 +358,16 @@ export class TownArt {
     for (const pr of PROPS) {
       const h = src(scene, pr.key).height;
       scene.add.image(pr.x, pr.y, pr.key).setScale(2).setDepth(pr.y + h - 4);
+    }
+  }
+
+  // SCKR dressing: baseline-anchored, y-sorted, half apparent pixel scale
+  private placeDressing(scene: Phaser.Scene) {
+    for (const d of DRESSING) {
+      const c = SK_CROPS[d.key];
+      if (!c) continue;
+      scene.add.image(d.x, d.y, c.page, d.key)
+        .setOrigin(0.5, 1).setScale(c.scale ?? 1).setDepth(d.y - 2);
     }
   }
 

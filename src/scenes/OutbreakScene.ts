@@ -9,7 +9,7 @@ import { preloadHC, registerHC, faceURI, zomFaceURI } from '../hcSprites';
 import { Agent, SCALE, type DeathCause, type Foe } from '../agents/Agent';
 import { Zombie } from '../agents/Zombie';
 import {
-  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, buildingWalls, poiAt,
+  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, buildingWalls, poiAt,
   type LootItem, type Poi,
 } from '../world/town';
 import { TownArt, preloadTownArt } from '../world/townArt';
@@ -218,7 +218,7 @@ export class OutbreakScene extends Phaser.Scene {
       { x: WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
       { x: MAP_W - WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
       ...VEHICLES.map(v => ({ x: v.x, y: v.y, hx: v.hx, hy: v.hy })),
-      ...PROPS.filter(p => p.coll)
+      ...[...PROPS, ...DRESSING].filter(p => p.coll)
         .map(p => ({ x: p.x, y: p.y + (p.coll!.dy ?? 0), hx: p.coll!.hx, hy: p.coll!.hy })),
     ];
     for (const p of POIS) solids.push(...buildingWalls(p));
@@ -655,11 +655,17 @@ export class OutbreakScene extends Phaser.Scene {
 
   spawnBlood(x: number, y: number, n: number, pool: boolean) {
     this.bloodEmitter.explode(n, x, y);
-    const g = this.make.graphics({}, false);
     if (pool) {
-      g.fillStyle(0x5a1410, 0.9).fillEllipse(x, y + 6, 26 + Math.random() * 14, 14 + Math.random() * 8);
+      // a real SCKR pool under the body + a satellite spatter
+      this.decals.stamp('sk7', 'blood-big', x, y + 4, { alpha: 0.92 });
+      this.decals.stamp('sk7', 'blood-small',
+        x + Phaser.Math.Between(-30, 30), y + Phaser.Math.Between(-2, 26), { alpha: 0.85 });
+    } else if (Math.random() < 0.3) {
+      this.decals.stamp('sk7', Math.random() < 0.5 ? 'blood-small' : 'blood-drip',
+        x + Phaser.Math.Between(-10, 10), y + Phaser.Math.Between(-4, 12), { alpha: 0.7 });
     }
-    for (let i = 0; i < (pool ? 10 : 3); i++) {
+    const g = this.make.graphics({}, false);
+    for (let i = 0; i < (pool ? 8 : 3); i++) {
       g.fillStyle(0x6e1812, 0.85)
         .fillRect(x + Phaser.Math.Between(-14, 14), y + Phaser.Math.Between(-10, 12), 2, 2);
     }

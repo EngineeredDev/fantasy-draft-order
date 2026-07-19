@@ -115,6 +115,41 @@ export const PROPS: Prop[] = [
   { key: 'grass-tufts',  x: 1090, y: 1010 }, { key: 'grass-tufts',  x: 1255, y: 1330 },
 ];
 
+// Cute SCKR set dressing (painterly, ~2-3x our pixel density — placed at
+// half apparent scale). Keys resolve to page crops in townArt.ts.
+// y = baseline (bottom edge); coll boxes are centered above the baseline.
+export const DRESSING: Prop[] = [
+  // the signature pieces
+  { key: 'sk-outbreak-sign', x: 1330, y: 952 },
+  { key: 'sk-helpus-wall', x: 900, y: 966, coll: { hx: 110, hy: 12, dy: -14 } },
+  { key: 'sk-zombie-xing', x: 1590, y: 738 },
+  { key: 'sk-evac-signs', x: 2210, y: 942 },
+  { key: 'sk-zombie-zone', x: 1272, y: 1016 },
+  { key: 'sk-survivors-here', x: 700, y: 1146, coll: { hx: 60, hy: 10, dy: -12 } },
+  { key: 'sk-danger-graffiti', x: 2560, y: 906, coll: { hx: 52, hy: 10, dy: -12 } },
+  { key: 'sk-help-billboard', x: 600, y: 306 },
+  // roadblocks at the sealed town edges
+  { key: 'sk-barricade-metal', x: 130, y: 850 },
+  { key: 'sk-barbed-wire', x: 210, y: 862 },
+  { key: 'sk-barricade-stripes', x: 2790, y: 848 },
+  { key: 'sk-barricade-orange', x: 1472, y: 118 },
+  { key: 'sk-barricade-orange', x: 1440, y: 1572 },
+  // refugee camp that didn't make it (NE field)
+  { key: 'sk-tent-1', x: 2350, y: 350, coll: { hx: 44, hy: 18, dy: -20 } },
+  { key: 'sk-tent-2', x: 2480, y: 430, coll: { hx: 42, hy: 18, dy: -20 } },
+  { key: 'sk-tent-small', x: 2260, y: 452, coll: { hx: 40, hy: 16, dy: -18 } },
+  { key: 'sk-crates', x: 2380, y: 500 },
+  // junk around town
+  { key: 'sk-tires', x: 2180, y: 1490, coll: { hx: 60, hy: 22, dy: -24 } },
+  { key: 'sk-containers', x: 2680, y: 1220, coll: { hx: 54, hy: 26, dy: -30 } },
+  { key: 'sk-rubble-1', x: 760, y: 712, coll: { hx: 48, hy: 20, dy: -22 } },
+  { key: 'sk-rubble-2', x: 2080, y: 640, coll: { hx: 46, hy: 20, dy: -22 } },
+  { key: 'sk-rubble-3', x: 1120, y: 1400, coll: { hx: 50, hy: 20, dy: -22 } },
+  { key: 'sk-rubble-1', x: 360, y: 1130, coll: { hx: 48, hy: 20, dy: -22 } },
+  { key: 'sk-pallet', x: 1900, y: 1470 },
+  { key: 'sk-crates', x: 2030, y: 470 },
+];
+
 const DOOR_W = 56;
 const T = 12;  // wall thickness
 
