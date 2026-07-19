@@ -1,9 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SYSTEM } from './personas.ts';
 import { complete, extractJson, LIVE } from './llm.ts';
 import { speak, voiceLines, TTS_LIVE, type Speaker } from './tts.ts';
 
+const here = dirname(fileURLToPath(import.meta.url));
+const TAPES_FILE = join(here, '..', 'data', 'hype-tapes.json');
+
 export interface Line { s: Speaker; t: string; a?: string }
-interface ManagerInfo { name: string; agg: number; lck: number; cwd: number }
+export interface ManagerInfo { name: string; agg: number; lck: number; cwd: number }
 interface Ev { kind: string; text: string; simSec: number; alive: number; horde: number; tag?: string }
 interface EulogyReq {
   tag: string; name: string; cause: string; byLabel: string | null;
@@ -19,8 +25,9 @@ const mmss = (sec: number) => `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0
 
 // The emergency-broadcast PA is scripted, not generated — the bit is that the
 // Township's automated system stays bureaucratically calm about the apocalypse.
-// Rendered once through TTS, then served from the disk cache forever.
-const PA: Record<string, string[]> = {
+// Rendered once through TTS, then served from the disk cache forever
+// (scripts/audio/pregen-broadcast.mjs warms it ahead of show night).
+export const PA: Record<string, string[]> = {
   start: [
     'Attention all residents of Toms River. The quarantine has failed. A curfew is in effect... indefinitely. Good luck. And good night.',
   ],
@@ -40,6 +47,19 @@ const PA: Record<string, string[]> = {
     'This is the final siren. To those still standing: the Township of Toms River thanks you for your participation.',
   ],
 };
+// shared by the live path and scripts/audio/pregen-broadcast.mjs
+export const hypePrompt = (managers: ManagerInfo[]): string => {
+  const roster = managers
+    .map(m => `${m.name} (aggression ${m.agg}, luck ${m.lck}, cowardice ${m.cwd})`).join('\n');
+  return `PREGAME HYPE TAPES. Before the outbreak starts, the broadcast introduces all 14 managers.\n`
+    + `ROSTER:\n${roster}\n\nFor EACH manager, exactly 2 lines:\n`
+    + `1. hype — the trailer-voice tale of the tape: mock-epic, escalating, built on their REAL lore `
+    + `(titles, chokes, rivalries, nicknames) with one stat woven in. 25-35 words.\n`
+    + `2. howie — one-line jab deflating the hype. Under 18 words.\n`
+    + `Output ONLY a JSON array of 14 objects, in roster order:\n`
+    + `[{"name":"KEVIN","lines":[{"s":"hype","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
+};
+
 const paKindOf = (ev: Ev): string | null => {
   if (ev.kind === 'start' || ev.kind === 'siren') return ev.kind;
   if (ev.kind === 'worldevent') return ev.tag?.match(/^evt-(supply|breach|blackout)/)?.[1] ?? null;
@@ -247,19 +267,26 @@ export class Director {
   // pregame hype tapes: one call, all 14 tapes, sent as tagged sets.
   // The HYPE trailer voice carries each tape; Howie stamps the jab on the end.
   private async hype() {
-    const roster = this.managers
-      .map(m => `${m.name} (aggression ${m.agg}, luck ${m.lck}, cowardice ${m.cwd})`).join('\n');
-    const user = `PREGAME HYPE TAPES. Before the outbreak starts, the broadcast introduces all 14 managers.\n`
-      + `ROSTER:\n${roster}\n\nFor EACH manager, exactly 2 lines:\n`
-      + `1. hype — the trailer-voice tale of the tape: mock-epic, escalating, built on their REAL lore `
-      + `(titles, chokes, rivalries, nicknames) with one stat woven in. 25-35 words.\n`
-      + `2. howie — one-line jab deflating the hype. Under 18 words.\n`
-      + `Output ONLY a JSON array of 14 objects, in roster order:\n`
-      + `[{"name":"KEVIN","lines":[{"s":"hype","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
+    // pre-generated tapes (scripts/audio/pregen-broadcast.mjs) play instantly
+    // and free — audio comes straight out of the disk cache
+    try {
+      const tapes = JSON.parse(readFileSync(TAPES_FILE, 'utf8')) as { name: string; lines: Line[] }[];
+      const names = new Set(this.managers.map(m => m.name));
+      if (tapes.length === this.managers.length && tapes.every(t => names.has(t.name))) {
+        this.busy++;
+        try {
+          await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
+          this.send({ t: 'hype', tapes });
+          this.log(`hype tapes served from ${TAPES_FILE}`);
+          return;
+        } finally { this.busy--; }
+      }
+      this.log('hype-tapes.json roster mismatch — regenerating live');
+    } catch { /* no pre-generated tapes — generate live */ }
     try {
       this.busy++;
       // 14 tapes is the biggest generation of the night — give it real time
-      const raw = await complete(SYSTEM, user, 4000, 120000);
+      const raw = await complete(SYSTEM, hypePrompt(this.managers), 4000, 120000);
       const arr = extractJson(raw);
       if (!Array.isArray(arr)) throw new Error('not an array');
       const tapes = arr.filter(t => t && typeof t.name === 'string' && Array.isArray(t.lines));
