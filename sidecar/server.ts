@@ -5,6 +5,7 @@
 import { WebSocketServer } from 'ws';
 import { Director } from './director.ts';
 import { LIVE, MODEL } from './llm.ts';
+import { TTS_LIVE, ttsSpent } from './tts.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? 7777);
 const wss = new WebSocketServer({ port: PORT });
@@ -36,7 +37,10 @@ wss.on('connection', ws => {
       log(`error handling ${msg.t}: ${err}`);
     }
   });
-  ws.on('close', () => { clearInterval(pump); log('sim disconnected'); });
+  ws.on('close', () => {
+    clearInterval(pump);
+    log(`sim disconnected${TTS_LIVE ? ` — ${ttsSpent()} TTS chars spent this session` : ''}`);
+  });
   ws.on('error', err => log(`ws error: ${err.message}`));
 });
 
@@ -44,3 +48,6 @@ console.log(`[booth] listening on ws://localhost:${PORT}`);
 console.log(LIVE
   ? `[booth] LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
   : '[booth] MOCK MODE — no OPENROUTER_API_KEY, serving canned lines');
+console.log(TTS_LIVE
+  ? '[booth] VOICES LIVE via ElevenLabs (disable with TTS_OFF=1)'
+  : '[booth] TTS off — browser speechSynthesis fallback');

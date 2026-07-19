@@ -1,0 +1,7 @@
+{
+  "brick": { "id": "5X5COXWH4RDZHajtKbLV", "label": "Cotton Dodgeball (clone)", "model": "eleven_v3" },
+  "howie": { "id": "C5cCCVaxtlqM3ebNHar2", "label": "Pepper Brooks Dodgeball (clone)", "model": "eleven_v3" },
+  "mort":  { "id": "MOxlQlsiYh55djcsExZX", "label": "Outbreak MORT (In Memoriam)", "model": "eleven_v3" },
+  "pa":    { "id": "imnC1bNOPw7gu14BfsbI", "label": "Outbreak PA (Emergency Broadcast)", "model": "eleven_v3" },
+  "hype":  { "id": "SrXW9vl9kiIJJVMLKKnd", "label": "Outbreak HYPE (Tale of the Tape)", "model": "eleven_v3" }
+}

@@ -1,7 +1,8 @@
 import { SYSTEM } from './personas.ts';
 import { complete, extractJson, LIVE } from './llm.ts';
+import { speak, voiceLines, TTS_LIVE, type Speaker } from './tts.ts';
 
-export interface Line { s: 'brick' | 'howie'; t: string }
+export interface Line { s: Speaker; t: string; a?: string }
 interface ManagerInfo { name: string; agg: number; lck: number; cwd: number }
 interface Ev { kind: string; text: string; simSec: number; alive: number; horde: number; tag?: string }
 interface EulogyReq {
@@ -16,30 +17,64 @@ const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
 const mmss = (sec: number) => `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`;
 
+// The emergency-broadcast PA is scripted, not generated — the bit is that the
+// Township's automated system stays bureaucratically calm about the apocalypse.
+// Rendered once through TTS, then served from the disk cache forever.
+const PA: Record<string, string[]> = {
+  start: [
+    'Attention all residents of Toms River. The quarantine has failed. A curfew is in effect... indefinitely. Good luck. And good night.',
+  ],
+  supply: [
+    'Attention survivors. An unscheduled aid delivery is now inbound. The Township apologizes for the noise... and for what the noise attracts.',
+    'Attention. A supply crate is entering the township. Contents: medical supplies, blunt instruments, and false hope.',
+  ],
+  breach: [
+    'Attention. A perimeter fence has failed. Please disregard all previous assurances regarding the perimeter fence.',
+    'Attention. Additional guests have entered the township. The Township reminds you that running is permitted... and encouraged.',
+  ],
+  blackout: [
+    'Attention. The power grid is experiencing a scheduled interruption. The darkness is temporary. What is in the darkness... is not.',
+    'Attention. Streetlight service has been suspended. The Township recommends you stop screaming. They triangulate.',
+  ],
+  siren: [
+    'This is the final siren. To those still standing: the Township of Toms River thanks you for your participation.',
+  ],
+};
+const paKindOf = (ev: Ev): string | null => {
+  if (ev.kind === 'start' || ev.kind === 'siren') return ev.kind;
+  if (ev.kind === 'worldevent') return ev.tag?.match(/^evt-(supply|breach|blackout)/)?.[1] ?? null;
+  return null;
+};
+
 // canned fallbacks so the show never goes silent (mock mode / LLM failure)
 const CANNED_EULOGY: Record<string, Line[][]> = {
   horde: [
-    [{ s: 'brick', t: 'And that, folks, is how the town takes you — NAME, swallowed by the horde.' },
+    [{ s: 'mort', t: 'He was not fast. He was not clever. He was, briefly, warm.' },
+     { s: 'brick', t: 'And that, folks, is how the town takes you — NAME, swallowed by the horde.' },
      { s: 'howie', t: 'The zombies held a meeting about NAME, Brick, and the vote was unanimous.' }],
-    [{ s: 'brick', t: 'NAME fought to the last. The horde simply had more roster depth.' },
+    [{ s: 'mort', t: 'The horde has no draft strategy. The horde simply drafts everyone.' },
+     { s: 'brick', t: 'NAME fought to the last. The horde simply had more roster depth.' },
      { s: 'howie', t: 'Cardio, Brick. It always comes down to cardio.' }],
   ],
   revenge: [
-    [{ s: 'brick', t: 'Revenge from beyond the grave — NAME, taken down by a former league mate.' },
+    [{ s: 'mort', t: 'In this league, your friends bury you. Then they come back to check.' },
+     { s: 'brick', t: 'Revenge from beyond the grave — NAME, taken down by a former league mate.' },
      { s: 'howie', t: 'You can veto a trade, Brick, but you cannot veto the undead.' }],
   ],
   finished: [
-    [{ s: 'brick', t: 'Finished off in cold blood. NAME learned there are no friends after dark.' },
+    [{ s: 'mort', t: 'Let the record show: it was not the dead who did this.' },
+     { s: 'brick', t: 'Finished off in cold blood. NAME learned there are no friends after dark.' },
      { s: 'howie', t: 'That wasn’t survival, Brick. That was personal.' }],
   ],
   bleed: [
-    [{ s: 'brick', t: 'NAME crawled off alone, and nobody came back. Brutal way to lose a draft slot.' },
+    [{ s: 'mort', t: 'He called for help. The league checked their lineups.' },
+     { s: 'brick', t: 'NAME crawled off alone, and nobody came back. Brutal way to lose a draft slot.' },
      { s: 'howie', t: 'Fourteen managers in this league and not one friend among them, Brick.' }],
   ],
 };
 const CANNED_BANTER: Line[][] = [
   [{ s: 'brick', t: 'The night grinds on, folks, and the horde is only getting hungrier.' }],
-  [{ s: 'howie', t: 'I’ve seen livelier drafts, Brick, and I once watched Colin pick from an airport shuttle.' }],
+  [{ s: 'howie', t: 'I’ve seen livelier drafts, Brick, and I once watched a man pick from an airport shuttle.' }],
   [{ s: 'brick', t: 'Every manager still breathing is one bad corner away from pick fourteen.' }],
 ];
 
@@ -67,7 +102,10 @@ export class Director {
     this.lastBanterAt = Date.now();                // let the sim breathe first
     this.lastMention.clear();
     for (const m of managers) this.lastMention.set(m.name, Date.now());
-    this.send({ t: 'status', live: LIVE, model: process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5' });
+    this.send({
+      t: 'status', live: LIVE, tts: TTS_LIVE,
+      model: process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5',
+    });
     if (pregame) void this.hype();
   }
 
@@ -82,6 +120,9 @@ export class Director {
     }
     this.buffer.push(ev);
     if (this.buffer.length > 14) this.buffer.shift();
+    // the Township weighs in first — instant, cached, always on message
+    const paKind = paKindOf(ev);
+    if (paKind) void this.paLine(paKind, ev.tag);
     // tagged events (world events) get an immediate on-card reaction
     if (ev.tag) void this.reactTagged(ev);
     // big untagged beats shouldn't wait out the full banter gap
@@ -117,21 +158,29 @@ export class Director {
     }
   }
 
-  private async gen(user: string, maxTokens: number): Promise<Line[]> {
+  private async gen(user: string, maxTokens: number, speakers: Speaker[] = ['brick', 'howie']): Promise<Line[]> {
     this.busy++;
     try {
       const raw = await complete(SYSTEM, user, maxTokens);
       const arr = extractJson(raw);
       if (!Array.isArray(arr)) throw new Error('not an array');
       const lines = arr
-        .filter((L): L is Line => !!L && (L.s === 'brick' || L.s === 'howie') && typeof L.t === 'string')
-        .map(L => ({ s: L.s, t: L.t.slice(0, 220) }));
+        .filter((L): L is Line => !!L && speakers.includes(L.s) && typeof L.t === 'string')
+        .map(L => ({ s: L.s, t: L.t.slice(0, 260) }));
       if (!lines.length) throw new Error('no valid lines');
       this.noteMentions(lines);
       return lines;
     } finally {
       this.busy--;
     }
+  }
+
+  private async paLine(kind: string, tag?: string) {
+    const t = pick(PA[kind] ?? PA.breach);
+    const a = await speak('pa', t, this.log) ?? undefined;
+    // world-event PA rides the event card (tagged); start/siren play immediately
+    if (tag) this.send({ t: 'lines', tag, lines: [{ s: 'pa', t, a }], lead: true });
+    else this.send({ t: 'line', s: 'pa', text: t, a });
   }
 
   private async banter(events: Ev[]) {
@@ -142,82 +191,94 @@ export class Director {
       + `\n\nReact to the most interesting of these. 1-2 lines total.`;
     try {
       const lines = await this.gen(user, 300);
-      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t });
+      await voiceLines(lines, this.log);
+      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
     } catch (err) {
       this.log(`banter failed (${err}), using canned line`);
-      for (const L of pick(CANNED_BANTER)) this.send({ t: 'line', s: L.s, text: L.t });
+      const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.log);
+      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
     }
   }
 
   // world-event reaction: plays over the amber takeover card, so it's tagged
   private async reactTagged(ev: Ev) {
     const user = `WORLD EVENT just hit at ${mmss(ev.simSec)} (${ev.alive} alive, ${ev.horde} walkers):\n`
-      + `${ev.text}\n${this.stateBlock()}\n\nReact to THIS event. Exactly 2 lines: brick then howie.`;
+      + `${ev.text}\n${this.stateBlock()}\n\nThe emergency PA has already made its announcement over the card. `
+      + `React to THIS event. Exactly 2 lines: brick then howie.`;
     try {
       const lines = await this.gen(user, 300);
+      await voiceLines(lines, this.log);
       this.send({ t: 'lines', tag: ev.tag, lines });
     } catch (err) {
       this.log(`event reaction failed (${err})`);
-      this.send({
-        t: 'lines', tag: ev.tag, lines: [
-          { s: 'brick', t: 'The town itself is turning on them now, folks.' },
-          { s: 'howie', t: 'I love this game, Brick.' },
-        ],
-      });
+      const lines = await voiceLines([
+        { s: 'brick' as Speaker, t: 'The town itself is turning on them now, folks.' },
+        { s: 'howie' as Speaker, t: 'I love this game, Brick.' },
+      ], this.log);
+      this.send({ t: 'lines', tag: ev.tag, lines });
     }
   }
 
   async eulogy(req: EulogyReq) {
     const stats = [`survived ${mmss(req.simSec)}`, `${req.zKills} walker kills`, `${req.kills} PvP kills`,
       req.weapon !== 'fists' ? `died holding the ${req.weapon}` : 'died empty-handed'].join(', ');
-    const user = `ELIMINATION CEREMONY. The sim is frozen on the obituary card. Deliver the eulogy-roast.\n`
+    const user = `ELIMINATION CEREMONY. The sim is frozen on the obituary card. Deliver the eulogy.\n`
       + `DEAD: ${req.name} — cause: ${req.cause}${req.byLabel ? ` (by ${req.byLabel})` : ''}\n`
       + `Elimination №${req.elimNo} of 14 → pick №${req.pickNo} LOCKED. Stats: ${stats}.\n`
-      + `${this.stateBlock()}\n\nExactly 3 lines: brick (solemn sportscaster obituary), `
-      + `howie (the roast — use their lore), brick (button it with the draft-pick stakes).`;
+      + `${this.stateBlock()}\n\nExactly 4 lines, in order:\n`
+      + `1. mort — the In Memoriam narrator. One devastating, funeral-solemn sentence about the fallen. `
+      + `Dry as a headstone. Use their real lore or how they died. Under 20 words.\n`
+      + `2. brick — solemn sportscaster obituary, cite the night's stats.\n`
+      + `3. howie — the roast. Their lore is the ammunition.\n`
+      + `4. brick — button it with the draft-pick stakes.`;
     try {
-      const lines = await this.gen(user, 350);
+      const lines = await this.gen(user, 400, ['mort', 'brick', 'howie']);
+      await voiceLines(lines, this.log);
       this.send({ t: 'lines', tag: req.tag, lines });
     } catch (err) {
       this.log(`eulogy failed (${err}), using canned`);
       const lines = pick(CANNED_EULOGY[req.cause] ?? CANNED_EULOGY.horde)
         .map(L => ({ ...L, t: L.t.replaceAll('NAME', req.name) }));
+      await voiceLines(lines, this.log);
       this.send({ t: 'lines', tag: req.tag, lines });
     }
   }
 
-  // pregame hype tapes: one call, all 14 tapes, sent as tagged sets
+  // pregame hype tapes: one call, all 14 tapes, sent as tagged sets.
+  // The HYPE trailer voice carries each tape; Howie stamps the jab on the end.
   private async hype() {
     const roster = this.managers
       .map(m => `${m.name} (aggression ${m.agg}, luck ${m.lck}, cowardice ${m.cwd})`).join('\n');
-    const user = `PREGAME HYPE TAPES. Before the outbreak starts, the booth introduces all 14 managers.\n`
-      + `ROSTER:\n${roster}\n\nFor EACH manager, exactly 2 lines: brick (mock-epic tale-of-the-tape intro, `
-      + `cite a stat), howie (the roast — lore first, stats second).\n`
+    const user = `PREGAME HYPE TAPES. Before the outbreak starts, the broadcast introduces all 14 managers.\n`
+      + `ROSTER:\n${roster}\n\nFor EACH manager, exactly 2 lines:\n`
+      + `1. hype — the trailer-voice tale of the tape: mock-epic, escalating, built on their REAL lore `
+      + `(titles, chokes, rivalries, nicknames) with one stat woven in. 25-35 words.\n`
+      + `2. howie — one-line jab deflating the hype. Under 18 words.\n`
       + `Output ONLY a JSON array of 14 objects, in roster order:\n`
-      + `[{"name":"KEVIN","lines":[{"s":"brick","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
+      + `[{"name":"KEVIN","lines":[{"s":"hype","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
     try {
       this.busy++;
       // 14 tapes is the biggest generation of the night — give it real time
-      const raw = await complete(SYSTEM, user, 3500, 120000);
+      const raw = await complete(SYSTEM, user, 4000, 120000);
       const arr = extractJson(raw);
       if (!Array.isArray(arr)) throw new Error('not an array');
       const tapes = arr.filter(t => t && typeof t.name === 'string' && Array.isArray(t.lines));
       if (!tapes.length) throw new Error('no tapes');
       for (const t of tapes) this.noteMentions(t.lines);
+      await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
       this.send({ t: 'hype', tapes });
       this.log(`hype tapes generated for ${tapes.length} managers`);
     } catch (err) {
       this.log(`hype failed (${err}), using canned`);
-      this.send({
-        t: 'hype',
-        tapes: this.managers.map(m => ({
-          name: m.name,
-          lines: [
-            { s: 'brick', t: `${m.name}. Aggression ${m.agg}, luck ${m.lck}. The tape does not lie, folks.` },
-            { s: 'howie', t: `Cowardice ${m.cwd}, Brick. I’ve made my prediction and it’s not kind.` },
-          ],
-        })),
-      });
+      const tapes = this.managers.map(m => ({
+        name: m.name,
+        lines: [
+          { s: 'hype' as Speaker, t: `${m.name}! Aggression ${m.agg}! Luck ${m.lck}! One township stands between this man and pick number one!` },
+          { s: 'howie' as Speaker, t: `Cowardice ${m.cwd}, Brick. I’ve made my prediction and it’s not kind.` },
+        ],
+      }));
+      await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
+      this.send({ t: 'hype', tapes });
     } finally {
       this.busy--;
     }

@@ -1,23 +1,35 @@
 import type { OutbreakScene } from '../scenes/OutbreakScene';
 import { MANAGERS } from '../data/managers';
 
-export interface BoothLine { s: 'brick' | 'howie'; t: string }
+export type BoothSpeaker = 'brick' | 'howie' | 'mort' | 'pa' | 'hype';
+export interface BoothLine { s: BoothSpeaker; t: string; a?: string }
 export interface HypeTape { name: string; lines: BoothLine[] }
 
-interface Utter { s: 'brick' | 'howie'; text: string; tag?: string }
+interface Utter { s: BoothSpeaker; text: string; tag?: string; a?: string }
 
 const BOOTH_URL = 'ws://localhost:7777';
-const REQUEST_WAIT_MS = 15000;   // how long a card holds for lines still being generated
+const REQUEST_WAIT_MS = 45000;   // LLM + ElevenLabs render both happen before lines arrive
+
+const LABEL: Record<BoothSpeaker, string> = {
+  brick: 'BRICK', howie: 'HOWIE', mort: 'IN MEMORIAM', pa: 'TOMS RIVER EBS', hype: 'THE TAPE',
+};
+
+// v3 audio tags ([laughs], [whispers]...) are performance directions for the
+// TTS — never show them in captions or feed them to speechSynthesis
+const stripTags = (t: string) => t.replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2,}/g, ' ').trim();
 
 // estimated speech length — used when muted / headless, and as a watchdog
 const estMs = (text: string) => 600 + text.split(/\s+/).length * 340;
 
-// Client for the commentary sidecar: streams sim events out, queues Brick &
-// Howie lines back through TTS + captions. Fully optional — if the sidecar
-// isn't running, the show plays exactly as it did in Phase 2.
+// Client for the commentary sidecar: streams sim events out, queues booth
+// lines back through TTS + captions. Lines arrive with ElevenLabs audio
+// attached (base64 MP3) and play through WebAudio; lines without audio fall
+// back to speechSynthesis, so the show still talks when the sidecar runs
+// without an ElevenLabs key. Fully optional — no sidecar, no booth, no harm.
 export class Booth {
   connected = false;
   muted = false;
+  speechActive = false;          // jukebox ducking reads this
 
   private scene: OutbreakScene;
   private ws: WebSocket | null = null;
@@ -32,6 +44,9 @@ export class Booth {
   private capHide = 0;
   private voiceBrick: SpeechSynthesisVoice | null = null;
   private voiceHowie: SpeechSynthesisVoice | null = null;
+  private ac: AudioContext | null = null;
+  private voGain: GainNode | null = null;
+  private curSrc: AudioBufferSourceNode | null = null;
 
   private capEl = document.getElementById('captions')!;
   private statusEl = document.getElementById('booth')!;
@@ -42,6 +57,10 @@ export class Booth {
     if ('speechSynthesis' in window) {
       speechSynthesis.onvoiceschanged = () => this.pickVoices();
     }
+    // autoplay policy: the AudioContext unlocks on the first gesture, same as SoundKit
+    const kick = () => { this.ensureAc(); };
+    window.addEventListener('pointerdown', kick);
+    window.addEventListener('keydown', kick);
     this.connect();
   }
 
@@ -52,6 +71,19 @@ export class Booth {
     this.voiceBrick = en.find(v => /Daniel|Alex|Aaron|Fred|Arthur/i.test(v.name)) ?? en[0];
     this.voiceHowie = en.find(v => v !== this.voiceBrick && /Rocko|Reed|Gordon|Samantha|Karen/i.test(v.name))
       ?? en.find(v => v !== this.voiceBrick) ?? this.voiceBrick;
+  }
+
+  private ensureAc(): AudioContext | null {
+    if (!this.ac) {
+      try {
+        this.ac = new AudioContext();
+        this.voGain = this.ac.createGain();
+        this.voGain.gain.value = 0.9;
+        this.voGain.connect(this.ac.destination);
+      } catch { return null; }
+    }
+    if (this.ac.state === 'suspended') void this.ac.resume();
+    return this.ac;
   }
 
   private connect() {
@@ -88,18 +120,20 @@ export class Booth {
     else if (msg.t === 'line') {
       // untagged banter — drop it rather than let a backlog build up
       if (this.queue.filter(u => !u.tag).length >= 2) return;
-      this.queue.push({ s: msg.s, text: msg.text });
+      this.queue.push({ s: msg.s, text: msg.text, a: msg.a });
       this.pump();
     } else if (msg.t === 'lines') {
       if (this.closed.has(msg.tag)) return;        // card already gone — too late
-      const utters: Utter[] = msg.lines.map((L: BoothLine) => ({ s: L.s, text: L.t, tag: msg.tag }));
-      this.awaiting.delete(msg.tag);
+      const utters: Utter[] = msg.lines.map((L: BoothLine) => ({ s: L.s, text: L.t, a: L.a, tag: msg.tag }));
+      // a tag can arrive in two batches (PA bulletin leads, booth reaction
+      // follows) — append, and only a non-lead batch resolves the wait
+      if (!msg.lead) this.awaiting.delete(msg.tag);
       if (msg.tag === this.openTag) { this.queue.push(...utters); this.pump(); }
-      else this.stored.set(msg.tag, utters);
+      else this.stored.set(msg.tag, [...(this.stored.get(msg.tag) ?? []), ...utters]);
     } else if (msg.t === 'hype') {
       const tapes = msg.tapes as HypeTape[];
       tapes.forEach((tape, i) =>
-        this.stored.set(`hype-${i}`, tape.lines.map(L => ({ s: L.s, text: L.t, tag: `hype-${i}` }))));
+        this.stored.set(`hype-${i}`, tape.lines.map(L => ({ s: L.s, text: L.t, a: L.a, tag: `hype-${i}` }))));
       this.scene.startPregame(tapes);
     }
   }
@@ -163,21 +197,65 @@ export class Booth {
     if (this.speaking || !this.queue.length) return;
     const u = this.queue.shift()!;
     this.speaking = u;
+    this.speechActive = true;
+    const clean = stripTags(u.text);
     clearTimeout(this.capHide);
     this.capEl.innerHTML =
-      `<div class="cap-line ${u.s}"><b>${u.s === 'brick' ? 'BRICK' : 'HOWIE'}</b>${u.text}</div>`;
+      `<div class="cap-line ${u.s}"><b>${LABEL[u.s] ?? u.s.toUpperCase()}</b>${clean}</div>`;
     this.capEl.style.display = 'block';
 
-    const est = estMs(u.text);
+    if (!this.muted && u.a && this.playAudio(u)) return;   // ElevenLabs path
+    this.speakSynth(u, clean);                             // fallback path
+  }
+
+  // returns false if WebAudio can't run (locked/failed) so pump falls back
+  private playAudio(u: Utter): boolean {
+    const ac = this.ensureAc();
+    if (!ac || ac.state !== 'running' || !this.voGain) return false;
+    try {
+      const b = atob(u.a!);
+      const bytes = new Uint8Array(b.length);
+      for (let i = 0; i < b.length; i++) bytes[i] = b.charCodeAt(i);
+      // decode is async; a generous provisional watchdog covers decode failure
+      this.watchdog = window.setTimeout(() => this.finishUtter(), estMs(u.text) * 2 + 4000);
+      ac.decodeAudioData(bytes.buffer).then(buf => {
+        if (this.speaking !== u) return;               // cut while decoding
+        clearTimeout(this.watchdog);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        let head: AudioNode = src;
+        if (u.s === 'pa') {                            // the Township speaks through a bad speaker
+          const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
+          const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9;
+          const drive = ac.createGain(); drive.gain.value = 1.5;
+          head.connect(hp); hp.connect(bp); bp.connect(drive); head = drive;
+        }
+        head.connect(this.voGain!);
+        src.onended = () => { if (this.speaking === u) this.finishUtter(); };
+        this.curSrc = src;
+        src.start();
+        this.watchdog = window.setTimeout(() => this.finishUtter(), buf.duration * 1000 + 1500);
+      }).catch(() => { if (this.speaking === u) { clearTimeout(this.watchdog); this.speakSynth(u, stripTags(u.text)); } });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private speakSynth(u: Utter, clean: string) {
+    const est = estMs(clean);
     if (!this.muted && 'speechSynthesis' in window) {
-      const utt = new SpeechSynthesisUtterance(u.text.replace(/☠/g, 'zombie '));
-      if (u.s === 'brick') {
-        if (this.voiceBrick) utt.voice = this.voiceBrick;
-        utt.pitch = 0.7; utt.rate = 1.02;
-      } else {
-        if (this.voiceHowie) utt.voice = this.voiceHowie;
-        utt.pitch = 1.3; utt.rate = 1.12;
-      }
+      const utt = new SpeechSynthesisUtterance(clean.replace(/☠/g, 'zombie '));
+      const tune: Record<BoothSpeaker, [SpeechSynthesisVoice | null, number, number]> = {
+        brick: [this.voiceBrick, 0.7, 1.02],
+        howie: [this.voiceHowie, 1.3, 1.12],
+        mort: [this.voiceBrick, 0.55, 0.85],
+        pa: [this.voiceBrick, 0.9, 0.95],
+        hype: [this.voiceHowie, 1.05, 1.15],
+      };
+      const [voice, pitch, rate] = tune[u.s] ?? tune.brick;
+      if (voice) utt.voice = voice;
+      utt.pitch = pitch; utt.rate = rate;
       utt.onend = () => this.finishUtter();
       utt.onerror = () => this.finishUtter();
       speechSynthesis.speak(utt);
@@ -192,6 +270,8 @@ export class Booth {
     if (!this.speaking) return;
     clearTimeout(this.watchdog);
     this.speaking = null;
+    this.speechActive = false;
+    this.curSrc = null;
     if (!this.queue.length) {
       this.capHide = window.setTimeout(() => { this.capEl.style.display = 'none'; }, 900);
     }
@@ -200,12 +280,16 @@ export class Booth {
 
   private cutCurrent() {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    try { this.curSrc?.stop(); } catch { /* already stopped */ }
     this.finishUtter();
   }
 
   toggleMute() {
     this.muted = !this.muted;
-    if (this.muted && 'speechSynthesis' in window) speechSynthesis.cancel();
+    if (this.muted) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      try { this.curSrc?.stop(); } catch { /* already stopped */ }
+    }
     this.scene.feed(this.muted ? '🔇 booth muted' : '🔊 booth unmuted', 'event');
   }
 
@@ -213,8 +297,10 @@ export class Booth {
     this.destroyed = true;
     this.ws?.close();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    try { this.curSrc?.stop(); } catch { /* already stopped */ }
     clearTimeout(this.watchdog);
     clearTimeout(this.capHide);
     this.capEl.style.display = 'none';
+    void this.ac?.close();
   }
 }
