@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { OutbreakScene } from './scenes/OutbreakScene';
 
-new Phaser.Game({
+// exposed for headless Playwright verification runs
+(window as any).game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: 960,

@@ -163,14 +163,21 @@ we rethink before investing further.
         blackout power-down, pick-lock gong; [N] mutes SFX, positional
         falloff from camera. Autoplay policy: needs one click/keypress.
         (Upgrade path if wanted: real samples slot into the same SoundKit API.)
-- [ ] **Phase 4 addendum — make the anonymous horde read as DEAD (grey direction approved 2026-07-18, awaiting go)**
-  - [ ] Swap generic walkers from zombie-twin civilian sheets to rot-recolored `$*ZomBase`
+- [x] **Phase 4 addendum — make the anonymous horde read as DEAD (grey direction approved 2026-07-18; SHIPPED same day)**
+  - [x] Swap generic walkers from zombie-twin civilian sheets to rot-recolored `$*ZomBase`
         bodies (already owned — `assets/horror-city/bases/Bases/`; 20x32 frames in the same
         60x128 block geometry the loader already speaks). Grey corpse recipes: ash / slate /
         mottled / pale / gorged, per-walker brightness jitter (charcoal cut — dies under the
         night dim). Named zombie-managers unchanged: outfit = "used to be somebody".
         Lab page: `assets/zombie-lab.html` (needs dev server). Green recolor rejected —
         reads radioactive; parked in backlog as a special-walker skin.
+        DONE: `rotTexture()` in hcSprites.ts bakes 24 canvas textures at load
+        (12 bodies × 2 recipe variants, deterministic clumpy blotch/blood noise,
+        maw kept dark, underwear → rags); walker pool = the 24 rot skins;
+        `hc-zc` civilian-twin sheets no longer loaded; named zombies untouched;
+        `window.game` exposed for headless verification. Verified: full turbo
+        run to "GREG SURVIVES", 14-pick board, walkers/corpses/risen managers
+        all reading correctly, console clean.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
