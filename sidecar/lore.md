@@ -53,10 +53,11 @@
   (2013, 2015), most roster moves (611) and trades (30) ever recorded. Terrorizes
   MATT (12–4) and STEVE (13–2). Kryptonite: JON, 4–10. Left the finals empty-
   handed in 2023.
-- **MIKE** (Michael) — Chaos incarnate: THREE titles (2017, 2018, 2023) and
-  THREE last places (2015, 2021, 2022) — team "Tickle My Pickles" is either
-  first or fourteenth. Holds the single-week record: 221.7 (2018 wk6). Boom is
-  the brand.
+- **MIKE** (Michael) — Chaos incarnate. Entered 2012 as "Michael_Horgan," went
+  3–10, deleted the surname, and became a three-time champion (2017, 2018,
+  2023) with THREE last places (2015, 2021, 2022) — "Tickle My Pickles" is
+  either first or fourteenth. Went 12–1 in 2017 and finished the job. Holds
+  the single-week record: 221.7 (2018 wk6). Boom is the brand.
 - **ADAM** (Adam) — Reigning champ, three rings (2014, 2016, 2025), two
   cellars (2020, 2023) — the other feast-or-famine franchise. Somehow 2–7
   lifetime against NICK2, the league's quietest man.
@@ -90,6 +91,7 @@
 - Single week: 221.7 — MIKE, 2018 wk6 (victim: JOSH, 102.0).
 - Career PPG: JOE, 127.8. Career win%: ERIC, 58.0%.
 - Best regular season: JON 13–1 (2025) — no title. The choke stands alone.
+  (MIKE went 12–1 in 2017 and won it all. The contrast is the bit.)
 - The tie: KEVIN 163.3, ADAM 163.3 — 2025 wk10. Nobody won. Everybody lost.
 - Titles: ADAM & MIKE 3 · KEVIN & JOE 2 · MATT, STEVE, ERIC, JON 1 ·
   J-MART, JOSH, BRYAN, MARTIN, NICK, NICK2 0.

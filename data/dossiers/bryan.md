@@ -37,20 +37,19 @@ Manager key: `Bryan` (nickname-derived — Yahoo hides GUIDs now; merge renames 
 | Opponent | W–L–T | PF | PA |
 |---|---|---|---|
 | steve fischer | 11–11–0 | 2603 | 2587 |
+| Michael | 10–9–0 | 2074 | 2225 |
 | josh sternlieb | 11–7–0 | 2105 | 2149 |
 | j-mart | 5–11–0 | 1804 | 1936 |
 | Matthew | 7–9–0 | 1874 | 1779 |
 | Kevin Mulholland | 8–8–0 | 2113 | 2076 |
 | Joe | 4–12–0 | 1865 | 1974 |
 | Adam | 9–7–0 | 1851 | 1763 |
-| Michael | 8–8–0 | 1761 | 1916 |
 | Eric | 6–9–0 | 1693 | 1913 |
 | jonathan | 9–5–0 | 1761 | 1477 |
 | Martin | 6–8–0 | 1606 | 1810 |
 | Nick | 7–2–0 | 1205 | 1120 |
 | nick | 5–3–0 | 968 | 883 |
 | Mark | 2–2–0 | 453 | 461 |
-| Michael_Horgan | 2–1–0 | 313 | 310 |
 | --hidden--#t12 | 1–2–0 | 348 | 405 |
 | --hidden--#t4 | 0–3–0 | 320 | 388 |
 | --hidden--#t10 | 1–1–0 | 301 | 268 |
@@ -66,4 +65,4 @@ Manager key: `Bryan` (nickname-derived — Yahoo hides GUIDs now; merge renames 
 Trade partners: Kevin Mulholland ×2, Adam ×2, Joe ×4, Nick ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 25 · Loyalty 77 · Luck 52 · Cowardice 57
+- Aggression 25 · Loyalty 75 · Luck 52 · Cowardice 57

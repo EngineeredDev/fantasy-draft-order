@@ -34,6 +34,11 @@ const ALIASES = {
   // Bryan (Matt, 2026-07-19); Bryan-vs-Bryan self-matchups are skipped.
   'Bryan#t2': 'Bryan',
   'Bryan#t11': 'Bryan',
+  // Same person, renamed after year one (Matt, 2026-07-19): 2012-only
+  // "Michael_Horgan" → "Michael" from 2013 on, no season overlap.
+  'Michael_Horgan': 'Michael',
+  // UNCONFIRMED same pattern: "Mark" 2012–2013 only, "Martin" starts 2014.
+  // If Matt confirms they're the same person: 'Mark': 'Martin',
 };
 
 // ---- gather ----------------------------------------------------------------
@@ -161,7 +166,8 @@ for (const s of seasons) {
 
 function nick(key) {
   const m = mgrs.get(key);
-  const d = m ? [...m.nicknames].filter((n) => !n.startsWith('co: '))[0] ?? key : key;
+  // latest nickname wins (Michael_Horgan renamed to Michael after 2012)
+  const d = m ? [...m.nicknames].filter((n) => !n.startsWith('co: ')).at(-1) ?? key : key;
   // ambiguous displays (the two 2012 Bryans) carry their slot key
   return d === key || !key.includes('#') ? d : `${d} [${key}]`;
 }

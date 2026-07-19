@@ -37,8 +37,8 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 |---|---|---|---|
 | josh sternlieb | 8–10–0 | 2052 | 2073 |
 | j-mart | 9–9–0 | 2182 | 2383 |
+| Michael | 6–12–0 | 1963 | 2137 |
 | Eric | 5–12–0 | 1948 | 2175 |
-| Michael | 6–11–0 | 1891 | 2019 |
 | Kevin Mulholland | 12–4–0 | 1958 | 1869 |
 | Bryan | 9–7–0 | 1779 | 1874 |
 | Joe | 4–12–0 | 1668 | 1962 |
@@ -50,7 +50,6 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 | Nick | 5–4–0 | 1117 | 1180 |
 | Mark | 2–0–0 | 342 | 244 |
 | --hidden--#t10 | 0–1–0 | 94 | 101 |
-| Michael_Horgan | 0–1–0 | 72 | 118 |
 | --hidden--#t4 | 1–0–0 | 116 | 109 |
 | --hidden--#t12 | 0–1–0 | 73 | 108 |
 | --hidden--#t5 | 1–0–0 | 162 | 94 |
@@ -65,4 +64,4 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 Trade partners: --hidden--#t5 ×1, Michael ×1, Joe ×1, Eric ×1, steve fischer ×1, josh sternlieb ×1
 
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
-- Aggression 54 · Loyalty 66 · Luck 82 · Cowardice 18
+- Aggression 54 · Loyalty 63 · Luck 82 · Cowardice 18
