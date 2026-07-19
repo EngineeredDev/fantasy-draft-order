@@ -1,0 +1,518 @@
+{
+	"league_key": "461.l.185083",
+	"league_id": "185083",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2025/f1/185083",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/recordbook?layout=webview&device=smartphone",
+	"logo_url": "https://s.yimg.com/ep/cx/blendr/v2/image-avatar-football-trophy-kc-png_1721783527415.png",
+	"draft_status": "postdraft",
+	"num_teams": 14,
+	"edit_key": "17",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1767859352",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "449_159120",
+	"renewed": "470_132978",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 17,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "17",
+	"start_week": "1",
+	"start_date": "2025-09-04",
+	"end_week": "17",
+	"end_date": "2025-12-29",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2025",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "15",
+				"week_start": "2025-12-09",
+				"week_end": "2025-12-15",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/recap?week=15&mid1=1&mid2=13",
+				"matchup_recap_title": "Here Comes The Sun God Schools Bowers castle in a Fantasy Faceoff!",
+				"matchup_grades": [
+					{
+						"team_key": "461.l.185083.t.1",
+						"grade": "D-"
+					},
+					{
+						"team_key": "461.l.185083.t.13",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "461.l.185083.t.13",
+				"teams": [
+					{
+						"team_key": "461.l.185083.t.1",
+						"team_id": "1",
+						"name": "Bowers castle",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1_j.png"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 9,
+						"faab_balance": "1",
+						"number_of_moves": 28,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "591",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "87.60"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "102.04"
+						}
+					},
+					{
+						"team_key": "461.l.185083.t.13",
+						"team_id": "13",
+						"name": "Here Comes The Sun God",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/13",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/43849816475_d3e471.jpg"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 1,
+						"faab_balance": "80",
+						"number_of_moves": 7,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/13/draftrecap",
+						"managers": [
+							{
+								"manager_id": "13",
+								"nickname": "nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "641",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "168.22"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "108.31"
+						}
+					}
+				]
+			},
+			{
+				"week": "15",
+				"week_start": "2025-12-09",
+				"week_end": "2025-12-15",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/recap?week=15&mid1=2&mid2=6",
+				"matchup_recap_title": "Bad Grandpa Sneaks Past Puka Fried Rice: D- for Drama!",
+				"matchup_grades": [
+					{
+						"team_key": "461.l.185083.t.2",
+						"grade": "D+"
+					},
+					{
+						"team_key": "461.l.185083.t.6",
+						"grade": "B+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "461.l.185083.t.6",
+				"teams": [
+					{
+						"team_key": "461.l.185083.t.2",
+						"team_id": "2",
+						"name": "Puka Fried Rice",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 5,
+						"waiver_priority": 14,
+						"faab_balance": "41",
+						"number_of_moves": 45,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "871",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "115.34"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "134.60"
+						}
+					},
+					{
+						"team_key": "461.l.185083.t.6",
+						"team_id": "6",
+						"name": "Bad Grandpa",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/b9e37f925b3bf635dcc8c844890842cb84b1a15bd40644de64e75e0be0d36aa2.jpg"
+							}
+						],
+						"previous_season_team_rank": 13,
+						"waiver_priority": 12,
+						"faab_balance": "0",
+						"number_of_moves": 25,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "560",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "118.27"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "113.94"
+						}
+					}
+				]
+			},
+			{
+				"week": "15",
+				"week_start": "2025-12-09",
+				"week_end": "2025-12-15",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/recap?week=15&mid1=9&mid2=12",
+				"matchup_recap_title": "Henry Given Sunday Crushes Ging and Jews: A+ vs. D+  Guess Who Gets the Gold Star!",
+				"matchup_grades": [
+					{
+						"team_key": "461.l.185083.t.9",
+						"grade": "D+"
+					},
+					{
+						"team_key": "461.l.185083.t.12",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "461.l.185083.t.12",
+				"teams": [
+					{
+						"team_key": "461.l.185083.t.9",
+						"team_id": "9",
+						"name": "Ging and Jews",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25294390196_a0c0ffc8df.jpg"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 3,
+						"faab_balance": "37",
+						"number_of_moves": 21,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "F",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "545",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "105.83"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "112.65"
+						}
+					},
+					{
+						"team_key": "461.l.185083.t.12",
+						"team_id": "12",
+						"name": "Henry Given Sunday",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/4f31cf62e61af61b63de359c6ffa01309773cbfaed4bae2aed771fcb17bfad35.jpg"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 11,
+						"faab_balance": "0",
+						"number_of_moves": 64,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "807",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "144.25"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "115.49"
+						}
+					}
+				]
+			},
+			{
+				"week": "15",
+				"week_start": "2025-12-09",
+				"week_end": "2025-12-15",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/recap?week=15&mid1=11&mid2=14",
+				"matchup_recap_title": "Super Omarion Bros Takes a Victory Lap While Notorious TMP Stumbles into Oblivion!",
+				"matchup_grades": [
+					{
+						"team_key": "461.l.185083.t.11",
+						"grade": "B+"
+					},
+					{
+						"team_key": "461.l.185083.t.14",
+						"grade": "D"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "461.l.185083.t.11",
+				"teams": [
+					{
+						"team_key": "461.l.185083.t.11",
+						"team_id": "11",
+						"name": "Super Omarion Bros",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/ep/cx/blendr/v2/image-astrobot-png_1721951619861.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 10,
+						"faab_balance": "0",
+						"number_of_moves": 44,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "720",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "101.33"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "113.43"
+						}
+					},
+					{
+						"team_key": "461.l.185083.t.14",
+						"team_id": "14",
+						"name": "Notorious TMP",
+						"url": "https://football.fantasysports.yahoo.com/2025/f1/185083/14",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/3645cdcc673e2957679685002b8f96486e886210f3e39e8e91023d885a2a2688.png"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 7,
+						"faab_balance": "40",
+						"number_of_moves": 33,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2025/f1/185083/14/draftrecap",
+						"managers": [
+							{
+								"manager_id": "14",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "673",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "67.04"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "15",
+							"total": "81.90"
+						}
+					}
+				]
+			}
+		],
+		"week": "15"
+	}
+}

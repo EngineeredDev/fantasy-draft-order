@@ -1,0 +1,512 @@
+{
+	"league_key": "359.l.336079",
+	"league_id": "336079",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2016/f1/336079",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 12,
+	"edit_key": "16",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1483604728",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "348_173206",
+	"renewed": "371_558840",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 16,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "16",
+	"start_week": "1",
+	"start_date": "2016-09-08",
+	"end_week": "16",
+	"end_date": "2016-12-26",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2016",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "14",
+				"week_start": "2016-12-06",
+				"week_end": "2016-12-12",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/recap?week=14&mid1=2&mid2=4",
+				"matchup_recap_title": "Consolation: A Team Has No Name Waxes Amendonuts",
+				"matchup_grades": [
+					{
+						"team_key": "359.l.336079.t.2",
+						"grade": "F"
+					},
+					{
+						"team_key": "359.l.336079.t.4",
+						"grade": "B-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "359.l.336079.t.4",
+				"teams": [
+					{
+						"team_key": "359.l.336079.t.2",
+						"team_id": "2",
+						"name": "Amendonuts",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 4,
+						"number_of_moves": 19,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "555",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "64.52"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "100.59"
+						}
+					},
+					{
+						"team_key": "359.l.336079.t.4",
+						"team_id": "4",
+						"name": "A Team Has No Name",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 1,
+						"number_of_moves": 14,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "623",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "126.04"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "121.53"
+						}
+					}
+				]
+			},
+			{
+				"week": "14",
+				"week_start": "2016-12-06",
+				"week_end": "2016-12-12",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/recap?week=14&mid1=3&mid2=8",
+				"matchup_recap_title": "Consolation: Duke Nuk'em Beats The Big Green",
+				"matchup_grades": [
+					{
+						"team_key": "359.l.336079.t.3",
+						"grade": "F"
+					},
+					{
+						"team_key": "359.l.336079.t.8",
+						"grade": "C-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "359.l.336079.t.8",
+				"teams": [
+					{
+						"team_key": "359.l.336079.t.3",
+						"team_id": "3",
+						"name": "The Big Green",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/28898387070_334381d0ef.jpg"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 2,
+						"number_of_moves": 29,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "579",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "72.45"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "110.82"
+						}
+					},
+					{
+						"team_key": "359.l.336079.t.8",
+						"team_id": "8",
+						"name": "Duke Nuk'em",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/29387007251_c2b4344617.jpg"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 3,
+						"number_of_moves": 19,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "781",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "94.19"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "114.46"
+						}
+					}
+				]
+			},
+			{
+				"week": "14",
+				"week_start": "2016-12-06",
+				"week_end": "2016-12-12",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/recap?week=14&mid1=5&mid2=11",
+				"matchup_recap_title": "Playoffs: MillLe’Veon Falcon Gives the Business to Ready 2 rock n Rawls",
+				"matchup_grades": [
+					{
+						"team_key": "359.l.336079.t.5",
+						"grade": "C"
+					},
+					{
+						"team_key": "359.l.336079.t.11",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "359.l.336079.t.11",
+				"teams": [
+					{
+						"team_key": "359.l.336079.t.5",
+						"team_id": "5",
+						"name": "Ready 2 rock n Rawls",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_5.png"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 8,
+						"number_of_moves": 27,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "Martin",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/c2533464-c369-449e-9952-7af6d24bfa9cPk_64sq.jpg",
+								"felo_score": "565",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "95.39"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "117.94"
+						}
+					},
+					{
+						"team_key": "359.l.336079.t.11",
+						"team_id": "11",
+						"name": "MillLe’Veon Falcon",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/28887483656_3f0963c059.jpg"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 12,
+						"number_of_moves": 23,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "851",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "169.40"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "120.14"
+						}
+					}
+				]
+			},
+			{
+				"week": "14",
+				"week_start": "2016-12-06",
+				"week_end": "2016-12-12",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/recap?week=14&mid1=10&mid2=12",
+				"matchup_recap_title": "Playoffs: This Commish is Ass Grinds Out Win over The Brady Bunch",
+				"matchup_grades": [
+					{
+						"team_key": "359.l.336079.t.10",
+						"grade": "C"
+					},
+					{
+						"team_key": "359.l.336079.t.12",
+						"grade": "C"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "359.l.336079.t.10",
+				"teams": [
+					{
+						"team_key": "359.l.336079.t.10",
+						"team_id": "10",
+						"name": "This Commish is Ass",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/lq/i/identity2/profile_96c.png",
+								"missing_logo_size": "1"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 11,
+						"number_of_moves": 25,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/10/draftrecap",
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "687",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "112.34"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "115.56"
+						}
+					},
+					{
+						"team_key": "359.l.336079.t.12",
+						"team_id": "12",
+						"name": "The Brady Bunch",
+						"url": "https://football.fantasysports.yahoo.com/2016/f1/336079/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 5,
+						"number_of_moves": 47,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2016/f1/336079/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "772",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "109.48"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "14",
+							"total": "113.63"
+						}
+					}
+				]
+			}
+		],
+		"week": "14"
+	}
+}

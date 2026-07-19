@@ -1,0 +1,8889 @@
+{
+	"generated_at": "2026-07-19T03:55:45.801Z",
+	"seasons_covered": [
+		"2012",
+		"2013",
+		"2014",
+		"2015",
+		"2016",
+		"2017",
+		"2018",
+		"2019",
+		"2020",
+		"2021",
+		"2022",
+		"2023",
+		"2024",
+		"2025"
+	],
+	"identity": "keyed by normalized nickname (Yahoo returns guid \"--hidden--\" now); merge renames via ALIASES in scripts/yahoo/distill.mjs",
+	"stat_formulas": {
+		"aggression": "percentile of (moves + 2×trades) per season",
+		"loyalty": "0.6×tenure percentile + 0.4×(inverse waiver-churn percentile)",
+		"luck": "0.6×close-game(≤5pt) win% percentile + 0.4×(inverse points-against percentile)",
+		"cowardice": "0.5×(regular-season minus playoff win% gap percentile) + 0.5×(inverse close-game win% percentile)"
+	},
+	"managers": [
+		{
+			"key": "Kevin Mulholland",
+			"nicknames": [
+				"Kevin Mulholland"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.8",
+					"team_name": "Joe Buck Yourself",
+					"rank": 1,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1751.97,
+					"points_against": 1677.87,
+					"draft_grade": null,
+					"moves": 14,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.6",
+					"team_name": "Joe Buck Yourself",
+					"rank": 9,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1570.64,
+					"points_against": 1553.8500000000006,
+					"draft_grade": "A",
+					"moves": 24,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.9",
+					"team_name": "Pimpin' Ain't Breesy",
+					"rank": 11,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1385.58,
+					"points_against": 1643.4199999999998,
+					"draft_grade": "B+",
+					"moves": 18,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.8",
+					"team_name": "Brees Nuts",
+					"rank": 2,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1602.85,
+					"points_against": 1416.74,
+					"draft_grade": "B",
+					"moves": 35,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.3",
+					"team_name": "The Big Green",
+					"rank": 11,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1396.2,
+					"points_against": 1537.6000000000001,
+					"draft_grade": "C+",
+					"moves": 29,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.3",
+					"team_name": "Can You Diggs It?",
+					"rank": 2,
+					"playoff_seed": 2,
+					"wins": 10,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1642.25,
+					"points_against": 1344.93,
+					"draft_grade": "B",
+					"moves": 34,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.6",
+					"team_name": "Bitches Get Switches",
+					"rank": 9,
+					"playoff_seed": 8,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1789.32,
+					"points_against": 1713.3400000000001,
+					"draft_grade": "B",
+					"moves": 40,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.5",
+					"team_name": "The Great CornJulio",
+					"rank": 1,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1672.24,
+					"points_against": 1627.0700000000002,
+					"draft_grade": "C+",
+					"moves": 49,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.13",
+					"team_name": "Team of Misfit Toys",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1595.75,
+					"points_against": 1660.4699999999998,
+					"draft_grade": "C",
+					"moves": 45,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.13",
+					"team_name": "The Jeffersons",
+					"rank": 9,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1739.12,
+					"points_against": 1782.54,
+					"draft_grade": "C+",
+					"moves": 48,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.13",
+					"team_name": "AllgeieRB1",
+					"rank": 11,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1518.93,
+					"points_against": 1675.8799999999999,
+					"draft_grade": "A",
+					"moves": 29,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.3",
+					"team_name": "AllgeieRB1",
+					"rank": 4,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1718.09,
+					"points_against": 1773.9699999999998,
+					"draft_grade": "B-",
+					"moves": 33,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.3",
+					"team_name": "Azor Ahaisiah",
+					"rank": 8,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1657.33,
+					"points_against": 1726.9800000000002,
+					"draft_grade": "D",
+					"moves": 36,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.3",
+					"team_name": "Sutton On These Hoes",
+					"rank": 7,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1713.84,
+					"points_against": 1778.3099999999997,
+					"draft_grade": "C-",
+					"moves": 27,
+					"trades": 1,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 95,
+				"losses": 92,
+				"win_pct": 0.5080213903743316,
+				"championships": [
+					"2012",
+					"2019"
+				],
+				"last_places": [],
+				"runner_ups": [
+					"2015",
+					"2017"
+				],
+				"playoff_record": {
+					"w": 10,
+					"l": 5
+				},
+				"ppg": 121.67973262032083,
+				"pa_pg": 122.52925133689843,
+				"close_record": {
+					"w": 11,
+					"l": 12
+				},
+				"moves": 461,
+				"trades": 13,
+				"best_week": {
+					"season": "2012",
+					"week": 14,
+					"opp_guid": "--hidden--#t12",
+					"pts": 213.93,
+					"opp_pts": 93.41,
+					"won": true,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2014",
+					"week": 6,
+					"opp_guid": "Joe",
+					"pts": 65.56,
+					"opp_pts": 183.53,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 14,
+					"opp_guid": "--hidden--#t12",
+					"pts": 213.93,
+					"opp_pts": 93.41,
+					"won": true,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2014",
+					"week": 6,
+					"opp_guid": "Joe",
+					"pts": 65.56,
+					"opp_pts": 183.53,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2025",
+					"week": 10,
+					"opp_guid": "Adam",
+					"pts": 163.25,
+					"opp_pts": 163.31,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5080213903743316,
+				"po_win_pct": 0.6666666666666666,
+				"close_win_pct": 0.4782608695652174
+			},
+			"h2h": [
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 11,
+					"l": 6,
+					"t": 0,
+					"pf": 2100.0800000000004,
+					"pa": 2127.0499999999997
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 6,
+					"l": 11,
+					"t": 0,
+					"pf": 1935.6799999999998,
+					"pa": 1965.3899999999999
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 7,
+					"l": 10,
+					"t": 0,
+					"pf": 2161.54,
+					"pa": 2261.58
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 4,
+					"l": 12,
+					"t": 0,
+					"pf": 1868.88,
+					"pa": 1957.8100000000004
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1852.98,
+					"pa": 1943.8200000000004
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 7,
+					"l": 9,
+					"t": 0,
+					"pf": 1831.5600000000002,
+					"pa": 2010.81
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 10,
+					"l": 5,
+					"t": 0,
+					"pf": 1966.15,
+					"pa": 1723.6599999999996
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 1807.1899999999998,
+					"pa": 1743.15
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1821.95,
+					"pa": 1883.25
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 10,
+					"l": 4,
+					"t": 0,
+					"pf": 1717.08,
+					"pa": 1637.5200000000002
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 7,
+					"l": 6,
+					"t": 0,
+					"pf": 1611.2300000000002,
+					"pa": 1648.2999999999997
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 8,
+					"l": 4,
+					"t": 0,
+					"pf": 1564.5099999999998,
+					"pa": 1419.5800000000002
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 4,
+					"l": 4,
+					"t": 0,
+					"pf": 941.69,
+					"pa": 1047.42
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 2,
+					"l": 1,
+					"t": 0,
+					"pf": 464.22,
+					"pa": 392.78
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 317.3,
+					"pa": 208.64999999999998
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 247.51,
+					"pa": 250.73000000000002
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 118.03,
+					"pa": 106.51
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 135.73,
+					"pa": 123.43
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 157.46,
+					"pa": 134.49
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 168.03,
+					"pa": 126.1
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 135.12,
+					"pa": 131.42
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"trades": 1
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"trades": 1
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 2
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 2
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 3
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Matthew",
+				"nickname": "Matthew",
+				"w": 4,
+				"l": 12,
+				"t": 0,
+				"pf": 1868.88,
+				"pa": 1957.8100000000004
+			},
+			"victim": {
+				"key": "Martin",
+				"nickname": "Martin",
+				"w": 10,
+				"l": 4,
+				"t": 0,
+				"pf": 1717.08,
+				"pa": 1637.5200000000002
+			},
+			"suggested_stats": {
+				"aggression": 70,
+				"loyalty": 65,
+				"luck": 28,
+				"cowardice": 32
+			}
+		},
+		{
+			"key": "j-mart",
+			"nicknames": [
+				"j-mart"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.1",
+					"team_name": "waka Flacco flame",
+					"rank": 3,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1621.08,
+					"points_against": 1453.42,
+					"draft_grade": null,
+					"moves": 16,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.1",
+					"team_name": "waka Flacco flame",
+					"rank": 6,
+					"playoff_seed": 3,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1617.11,
+					"points_against": 1407.48,
+					"draft_grade": "C",
+					"moves": 24,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.1",
+					"team_name": "Luck dynasty",
+					"rank": 7,
+					"playoff_seed": 8,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1463.79,
+					"points_against": 1545.96,
+					"draft_grade": "C",
+					"moves": 24,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.1",
+					"team_name": "Tucker in the Ass",
+					"rank": 11,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1449.28,
+					"points_against": 1516.06,
+					"draft_grade": "B",
+					"moves": 26,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.1",
+					"team_name": "I need some Luck",
+					"rank": 9,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1595.25,
+					"points_against": 1670.2900000000002,
+					"draft_grade": "B",
+					"moves": 25,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.1",
+					"team_name": "Commissioner Gordon",
+					"rank": 9,
+					"playoff_seed": 10,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1514.39,
+					"points_against": 1536.1999999999998,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.1",
+					"team_name": "Commissioner Gordon",
+					"rank": 4,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1797.91,
+					"points_against": 1710.6,
+					"draft_grade": "A-",
+					"moves": 35,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.1",
+					"team_name": "kittle me this",
+					"rank": 8,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1770.02,
+					"points_against": 1675.4,
+					"draft_grade": "A-",
+					"moves": 20,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.1",
+					"team_name": "Points  wins",
+					"rank": 10,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1742.39,
+					"points_against": 1747.26,
+					"draft_grade": "A",
+					"moves": 44,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.1",
+					"team_name": "My kicker is Gay",
+					"rank": 10,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1778.18,
+					"points_against": 1822.5500000000002,
+					"draft_grade": "A-",
+					"moves": 42,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.1",
+					"team_name": "Rip kickers",
+					"rank": 4,
+					"playoff_seed": 1,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1739.04,
+					"points_against": 1522.76,
+					"draft_grade": "A",
+					"moves": 23,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.1",
+					"team_name": "My Chubb is back",
+					"rank": 10,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1558.58,
+					"points_against": 1576.8400000000001,
+					"draft_grade": "B-",
+					"moves": 26,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.1",
+					"team_name": "Amon ra da Allen train 2London",
+					"rank": 9,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1674.39,
+					"points_against": 1675.1200000000001,
+					"draft_grade": "A-",
+					"moves": 30,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.1",
+					"team_name": "Bowers castle",
+					"rank": 11,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1474.27,
+					"points_against": 1679.37,
+					"draft_grade": "A",
+					"moves": 28,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 92,
+				"losses": 95,
+				"win_pct": 0.4919786096256685,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 2,
+					"l": 7
+				},
+				"ppg": 121.90203208556147,
+				"pa_pg": 120.53106951871655,
+				"close_record": {
+					"w": 12,
+					"l": 8
+				},
+				"moves": 380,
+				"trades": 9,
+				"best_week": {
+					"season": "2020",
+					"week": 13,
+					"opp_guid": "Michael",
+					"pts": 187.23,
+					"opp_pts": 115.46,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2016",
+					"week": 4,
+					"opp_guid": "Martin",
+					"pts": 58.25,
+					"opp_pts": 130.96,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2022",
+					"week": 8,
+					"opp_guid": "Adam",
+					"pts": 184.08,
+					"opp_pts": 80.41,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2018",
+					"week": 4,
+					"opp_guid": "Joe",
+					"pts": 119.98,
+					"opp_pts": 204.93,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2021",
+					"week": 7,
+					"opp_guid": "josh sternlieb",
+					"pts": 147.22,
+					"opp_pts": 172.73,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.4919786096256685,
+				"po_win_pct": 0.2222222222222222,
+				"close_win_pct": 0.6
+			},
+			"h2h": [
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 9,
+					"l": 9,
+					"t": 0,
+					"pf": 2383.31,
+					"pa": 2182.2
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 6,
+					"l": 11,
+					"t": 0,
+					"pf": 2127.0499999999997,
+					"pa": 2100.0800000000004
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1991.5299999999997,
+					"pa": 1948.3899999999999
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 6,
+					"l": 10,
+					"t": 0,
+					"pf": 1970.48,
+					"pa": 2102.7599999999998
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1993.15,
+					"pa": 1897.94
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 6,
+					"l": 9,
+					"t": 0,
+					"pf": 1823.5800000000002,
+					"pa": 2026.41
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 6,
+					"l": 9,
+					"t": 0,
+					"pf": 1766.57,
+					"pa": 1837.8900000000003
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 5,
+					"l": 9,
+					"t": 0,
+					"pf": 1634.5599999999997,
+					"pa": 1665.1499999999999
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1527.55,
+					"pa": 1614.3
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 9,
+					"l": 4,
+					"t": 0,
+					"pf": 1535.0199999999998,
+					"pa": 1432.26
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 6,
+					"l": 7,
+					"t": 0,
+					"pf": 1667.3799999999999,
+					"pa": 1675.72
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 5,
+					"l": 4,
+					"t": 0,
+					"pf": 1013.76,
+					"pa": 975.46
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 5,
+					"l": 3,
+					"t": 0,
+					"pf": 961.9799999999998,
+					"pa": 954.7400000000001
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 262,
+					"pa": 276.26
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 208.04000000000002,
+					"pa": 170.94
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 253.51,
+					"pa": 184.62
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 288.81,
+					"pa": 212.75
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 123.34,
+					"pa": 76.34
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 139.03,
+					"pa": 95.7
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 114.88,
+					"pa": 86.02
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 97.59,
+					"pa": 113.83
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 2
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 2
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 1
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 6,
+				"l": 11,
+				"t": 0,
+				"pf": 2127.0499999999997,
+				"pa": 2100.0800000000004
+			},
+			"victim": {
+				"key": "Bryan",
+				"nickname": "Bryan",
+				"w": 9,
+				"l": 4,
+				"t": 0,
+				"pf": 1535.0199999999998,
+				"pa": 1432.26
+			},
+			"suggested_stats": {
+				"aggression": 61,
+				"loyalty": 69,
+				"luck": 59,
+				"cowardice": 62
+			}
+		},
+		{
+			"key": "josh sternlieb",
+			"nicknames": [
+				"josh sternlieb"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.9",
+					"team_name": "Taking B-Frank's $",
+					"rank": 2,
+					"playoff_seed": 3,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1600.74,
+					"points_against": 1411.24,
+					"draft_grade": null,
+					"moves": 26,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.3",
+					"team_name": "Dr. Andre Nosedic",
+					"rank": 12,
+					"playoff_seed": 10,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1472.53,
+					"points_against": 1593.36,
+					"draft_grade": "B-",
+					"moves": 23,
+					"trades": 4,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.7",
+					"team_name": "Ging and Jewce",
+					"rank": 6,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1555.12,
+					"points_against": 1550.5700000000002,
+					"draft_grade": "C",
+					"moves": 26,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.12",
+					"team_name": "Ging and Jewce",
+					"rank": 7,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1451.92,
+					"points_against": 1600.8100000000002,
+					"draft_grade": "C",
+					"moves": 16,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.6",
+					"team_name": "Ging and Jewce",
+					"rank": 7,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1517.77,
+					"points_against": 1514.5000000000002,
+					"draft_grade": "B+",
+					"moves": 22,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.6",
+					"team_name": "Ging and Jewce",
+					"rank": 6,
+					"playoff_seed": 3,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1515.23,
+					"points_against": 1572.0099999999998,
+					"draft_grade": "C+",
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.9",
+					"team_name": "Ging and Jewce",
+					"rank": 10,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1908.85,
+					"points_against": 1820.0799999999997,
+					"draft_grade": "B",
+					"moves": 9,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.8",
+					"team_name": "Ging and Jewce",
+					"rank": 12,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1583.76,
+					"points_against": 1605.23,
+					"draft_grade": "A-",
+					"moves": 26,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.8",
+					"team_name": "Ging and Jewce",
+					"rank": 11,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1463.92,
+					"points_against": 1576.57,
+					"draft_grade": "C-",
+					"moves": 28,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.8",
+					"team_name": "Ging and Jewce",
+					"rank": 8,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1761.33,
+					"points_against": 1834.1000000000001,
+					"draft_grade": "B-",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.8",
+					"team_name": "Ging and Jewce",
+					"rank": 10,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1601.57,
+					"points_against": 1716.63,
+					"draft_grade": "C+",
+					"moves": 20,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.9",
+					"team_name": "Ging and Jews",
+					"rank": 11,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1608.31,
+					"points_against": 1618.9199999999998,
+					"draft_grade": "C-",
+					"moves": 18,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.9",
+					"team_name": "Ging and Jews",
+					"rank": 3,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1749.82,
+					"points_against": 1759.4499999999998,
+					"draft_grade": "D+",
+					"moves": 35,
+					"trades": 3,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.9",
+					"team_name": "Ging and Jews",
+					"rank": 6,
+					"playoff_seed": 5,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1589.47,
+					"points_against": 1511.57,
+					"draft_grade": "F",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 90,
+				"losses": 97,
+				"win_pct": 0.48128342245989303,
+				"championships": [],
+				"last_places": [
+					"2013"
+				],
+				"runner_ups": [
+					"2012"
+				],
+				"playoff_record": {
+					"w": 4,
+					"l": 8
+				},
+				"ppg": 119.68096256684493,
+				"pa_pg": 121.31037433155085,
+				"close_record": {
+					"w": 7,
+					"l": 12
+				},
+				"moves": 310,
+				"trades": 15,
+				"best_week": {
+					"season": "2018",
+					"week": 4,
+					"opp_guid": "steve fischer",
+					"pts": 202.2,
+					"opp_pts": 99.42,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2019",
+					"week": 15,
+					"opp_guid": "Adam",
+					"pts": 42.03,
+					"opp_pts": 117.81,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"biggest_win": {
+					"season": "2018",
+					"week": 4,
+					"opp_guid": "steve fischer",
+					"pts": 202.2,
+					"opp_pts": 99.42,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2018",
+					"week": 6,
+					"opp_guid": "Michael",
+					"pts": 101.97,
+					"opp_pts": 221.73,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2022",
+					"week": 9,
+					"opp_guid": "nick",
+					"pts": 162.5,
+					"opp_pts": 169.1,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.48128342245989303,
+				"po_win_pct": 0.3333333333333333,
+				"close_win_pct": 0.3684210526315789
+			},
+			"h2h": [
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 10,
+					"l": 9,
+					"t": 0,
+					"pf": 2299.62,
+					"pa": 2300.05
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 10,
+					"l": 8,
+					"t": 0,
+					"pf": 2072.72,
+					"pa": 2052.3199999999997
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 7,
+					"l": 10,
+					"t": 0,
+					"pf": 1912.97,
+					"pa": 2048.9700000000003
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 7,
+					"l": 10,
+					"t": 0,
+					"pf": 1914.4199999999998,
+					"pa": 2190.58
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 10,
+					"l": 6,
+					"t": 0,
+					"pf": 2102.7599999999998,
+					"pa": 1970.48
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 6,
+					"l": 10,
+					"t": 0,
+					"pf": 1897.98,
+					"pa": 1875.97
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 5,
+					"l": 10,
+					"t": 0,
+					"pf": 1723.6599999999996,
+					"pa": 1966.15
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 1844.9600000000003,
+					"pa": 1801.43
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 7,
+					"l": 7,
+					"t": 0,
+					"pf": 1610.1499999999999,
+					"pa": 1759.24
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 6,
+					"l": 7,
+					"t": 0,
+					"pf": 1669.87,
+					"pa": 1587.27
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 6,
+					"l": 7,
+					"t": 0,
+					"pf": 1494.67,
+					"pa": 1501.1199999999997
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1094.71,
+					"pa": 1155.4399999999998
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 3,
+					"l": 5,
+					"t": 0,
+					"pf": 921.13,
+					"pa": 940.2099999999999
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 300.7,
+					"pa": 198.11
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 98.57,
+					"pa": 89.68
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 141.43,
+					"pa": 150.8
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 95.38,
+					"pa": 119.66
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 156,
+					"pa": 109.78
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 95.87,
+					"pa": 103.81
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 149.84,
+					"pa": 110.9
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 104.16,
+					"pa": 102.34
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"trades": 1
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 3
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 3
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"trades": 2
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 1
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"trades": 1
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 5,
+				"l": 10,
+				"t": 0,
+				"pf": 1723.6599999999996,
+				"pa": 1966.15
+			},
+			"victim": {
+				"key": "j-mart",
+				"nickname": "j-mart",
+				"w": 10,
+				"l": 6,
+				"t": 0,
+				"pf": 2102.7599999999998,
+				"pa": 1970.48
+			},
+			"suggested_stats": {
+				"aggression": 43,
+				"loyalty": 78,
+				"luck": 24,
+				"cowardice": 79
+			}
+		},
+		{
+			"key": "Matthew",
+			"nicknames": [
+				"Matthew"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.6",
+					"team_name": "Smoke a Bowe",
+					"rank": 12,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1404.77,
+					"points_against": 1459.75,
+					"draft_grade": null,
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.2",
+					"team_name": "50ShadesofRay",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1580.15,
+					"points_against": 1437.9500000000003,
+					"draft_grade": "B",
+					"moves": 41,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.5",
+					"team_name": "Amendonuts",
+					"rank": 10,
+					"playoff_seed": 10,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1550.64,
+					"points_against": 1701.13,
+					"draft_grade": "C-",
+					"moves": 36,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.9",
+					"team_name": "Amendonuts",
+					"rank": 9,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1485.71,
+					"points_against": 1566.42,
+					"draft_grade": "C+",
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.2",
+					"team_name": "Amendonuts",
+					"rank": 12,
+					"playoff_seed": 12,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1344.27,
+					"points_against": 1654.52,
+					"draft_grade": "C-",
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.2",
+					"team_name": "Amendonuts",
+					"rank": 4,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1249.66,
+					"points_against": 1283.8999999999996,
+					"draft_grade": "C",
+					"moves": 23,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.3",
+					"team_name": "Amendonuts",
+					"rank": 8,
+					"playoff_seed": 11,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1667.18,
+					"points_against": 1766.12,
+					"draft_grade": "B-",
+					"moves": 20,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.3",
+					"team_name": "Amendonuts",
+					"rank": 9,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1566.28,
+					"points_against": 1697.4499999999998,
+					"draft_grade": "C",
+					"moves": 11,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.4",
+					"team_name": "Amendonuts",
+					"rank": 3,
+					"playoff_seed": 2,
+					"wins": 10,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1852.48,
+					"points_against": 1613.12,
+					"draft_grade": "B",
+					"moves": 29,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.4",
+					"team_name": "Amendonuts",
+					"rank": 1,
+					"playoff_seed": 1,
+					"wins": 11,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1838.69,
+					"points_against": 1620.7600000000002,
+					"draft_grade": "B-",
+					"moves": 40,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.4",
+					"team_name": "Amendonuts",
+					"rank": 2,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1733.73,
+					"points_against": 1668.4799999999998,
+					"draft_grade": "B-",
+					"moves": 40,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.4",
+					"team_name": "Amendonuts",
+					"rank": 7,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1627.24,
+					"points_against": 1561.57,
+					"draft_grade": "C",
+					"moves": 30,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.4",
+					"team_name": "Amendonuts",
+					"rank": 7,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1412.51,
+					"points_against": 1570.8600000000001,
+					"draft_grade": "B-",
+					"moves": 29,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.4",
+					"team_name": "Amendonuts",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1454.11,
+					"points_against": 1797.25,
+					"draft_grade": "C",
+					"moves": 17,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 89,
+				"losses": 98,
+				"win_pct": 0.47593582887700536,
+				"championships": [
+					"2021"
+				],
+				"last_places": [
+					"2012",
+					"2016"
+				],
+				"runner_ups": [
+					"2022"
+				],
+				"playoff_record": {
+					"w": 6,
+					"l": 5
+				},
+				"ppg": 116.40331550802141,
+				"pa_pg": 119.78224598930481,
+				"close_record": {
+					"w": 12,
+					"l": 5
+				},
+				"moves": 373,
+				"trades": 6,
+				"best_week": {
+					"season": "2021",
+					"week": 17,
+					"opp_guid": "jonathan",
+					"pts": 185.77,
+					"opp_pts": 155.27,
+					"won": true,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2017",
+					"week": 13,
+					"opp_guid": "Joe",
+					"pts": 55.18,
+					"opp_pts": 137.08,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2021",
+					"week": 12,
+					"opp_guid": "Martin",
+					"pts": 163.12,
+					"opp_pts": 78.59,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2017",
+					"week": 13,
+					"opp_guid": "Joe",
+					"pts": 55.18,
+					"opp_pts": 137.08,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2020",
+					"week": 5,
+					"opp_guid": "Eric",
+					"pts": 148.09,
+					"opp_pts": 154.21,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.47593582887700536,
+				"po_win_pct": 0.5454545454545454,
+				"close_win_pct": 0.7058823529411765
+			},
+			"h2h": [
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 8,
+					"l": 10,
+					"t": 0,
+					"pf": 2052.3199999999997,
+					"pa": 2072.72
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 9,
+					"l": 9,
+					"t": 0,
+					"pf": 2182.2,
+					"pa": 2383.31
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 5,
+					"l": 12,
+					"t": 0,
+					"pf": 1948.23,
+					"pa": 2175.46
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 6,
+					"l": 11,
+					"t": 0,
+					"pf": 1891.4,
+					"pa": 2019.4799999999998
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 12,
+					"l": 4,
+					"t": 0,
+					"pf": 1957.8100000000004,
+					"pa": 1868.88
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 4,
+					"l": 12,
+					"t": 0,
+					"pf": 1668.4299999999998,
+					"pa": 1961.9299999999996
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 5,
+					"l": 10,
+					"t": 0,
+					"pf": 1687.5100000000002,
+					"pa": 1966.3999999999999
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1642.6,
+					"pa": 1547.1800000000003
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 9,
+					"l": 5,
+					"t": 0,
+					"pf": 1683.4700000000003,
+					"pa": 1632.3000000000002
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1560.63,
+					"pa": 1660.5399999999997
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 5,
+					"l": 7,
+					"t": 0,
+					"pf": 1431.92,
+					"pa": 1361.4099999999996
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1230.0299999999997,
+					"pa": 1020.81
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 5,
+					"l": 4,
+					"t": 0,
+					"pf": 1116.55,
+					"pa": 1179.93
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 342.13,
+					"pa": 244.07
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 94.25,
+					"pa": 101.45
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 107.33,
+					"pa": 122.38
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 110.84,
+					"pa": 90.97
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 71.53,
+					"pa": 117.64
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 116.06,
+					"pa": 108.6
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 72.97,
+					"pa": 107.55
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 161.95,
+					"pa": 94.13
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"trades": 1
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 1
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"trades": 1
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 1
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Joe",
+				"nickname": "Joe",
+				"w": 4,
+				"l": 12,
+				"t": 0,
+				"pf": 1668.4299999999998,
+				"pa": 1961.9299999999996
+			},
+			"victim": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 12,
+				"l": 4,
+				"t": 0,
+				"pf": 1957.8100000000004,
+				"pa": 1868.88
+			},
+			"suggested_stats": {
+				"aggression": 57,
+				"loyalty": 71,
+				"luck": 74,
+				"cowardice": 16
+			}
+		},
+		{
+			"key": "steve fischer",
+			"nicknames": [
+				"steve fischer"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.5",
+					"team_name": "Rice Rice Baby",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1532.61,
+					"points_against": 1500.5,
+					"draft_grade": null,
+					"moves": 15,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.8",
+					"team_name": "All Day 2K",
+					"rank": 8,
+					"playoff_seed": 12,
+					"wins": 2,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1390.36,
+					"points_against": 1774.29,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 5,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.6",
+					"team_name": "Romophobic",
+					"rank": 2,
+					"playoff_seed": 2,
+					"wins": 11,
+					"losses": 2,
+					"ties": 0,
+					"points_for": 1690.38,
+					"points_against": 1432.6,
+					"draft_grade": "B",
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.4",
+					"team_name": "PurplePeopleBeaters",
+					"rank": 3,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1524.13,
+					"points_against": 1531.18,
+					"draft_grade": "B-",
+					"moves": 39,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.8",
+					"team_name": "Duke Nuk'em",
+					"rank": 8,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1472.72,
+					"points_against": 1483.8899999999999,
+					"draft_grade": "C",
+					"moves": 19,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.8",
+					"team_name": "Gurleys Gone Wild",
+					"rank": 11,
+					"playoff_seed": 9,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1333.43,
+					"points_against": 1391.5000000000002,
+					"draft_grade": "C-",
+					"moves": 39,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.10",
+					"team_name": "More Than A Thielen",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 1,
+					"losses": 12,
+					"ties": 0,
+					"points_for": 1408.78,
+					"points_against": 1877.3200000000002,
+					"draft_grade": "A-",
+					"moves": 31,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.9",
+					"team_name": "Lamar Morghulis",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1631.83,
+					"points_against": 1763.37,
+					"draft_grade": "C-",
+					"moves": 40,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.10",
+					"team_name": "Game of Jones",
+					"rank": 7,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1670.83,
+					"points_against": 1705.95,
+					"draft_grade": "C",
+					"moves": 52,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.10",
+					"team_name": "Pitt’s Creek",
+					"rank": 5,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1874.73,
+					"points_against": 1812,
+					"draft_grade": "C",
+					"moves": 39,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.10",
+					"team_name": "Henry Given Sunday",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1496.09,
+					"points_against": 1673.8399999999997,
+					"draft_grade": "D+",
+					"moves": 35,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.11",
+					"team_name": "Dotson We’ve got Dotson Here!",
+					"rank": 8,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1446.5,
+					"points_against": 1618.62,
+					"draft_grade": "D-",
+					"moves": 37,
+					"trades": 3,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.11",
+					"team_name": "Achane in the Membrane",
+					"rank": 1,
+					"playoff_seed": 1,
+					"wins": 13,
+					"losses": 1,
+					"ties": 0,
+					"points_for": 1830.63,
+					"points_against": 1371.44,
+					"draft_grade": "B",
+					"moves": 40,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.11",
+					"team_name": "Super Omarion Bros",
+					"rank": 8,
+					"playoff_seed": 12,
+					"wins": 4,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1455.48,
+					"points_against": 1709.9900000000005,
+					"draft_grade": "D",
+					"moves": 44,
+					"trades": 1,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 14,
+				"wins": 86,
+				"losses": 101,
+				"win_pct": 0.45989304812834225,
+				"championships": [
+					"2024"
+				],
+				"last_places": [
+					"2018",
+					"2019"
+				],
+				"runner_ups": [
+					"2014"
+				],
+				"playoff_record": {
+					"w": 6,
+					"l": 5
+				},
+				"ppg": 116.355614973262,
+				"pa_pg": 121.10422459893054,
+				"close_record": {
+					"w": 13,
+					"l": 13
+				},
+				"moves": 478,
+				"trades": 21,
+				"best_week": {
+					"season": "2020",
+					"week": 16,
+					"opp_guid": "Martin",
+					"pts": 187.02,
+					"opp_pts": 90.99,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 15,
+					"opp_guid": "--hidden--#t12",
+					"pts": 39.34,
+					"opp_pts": 116.5,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2020",
+					"week": 16,
+					"opp_guid": "Martin",
+					"pts": 187.02,
+					"opp_pts": 90.99,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"worst_beating": {
+					"season": "2018",
+					"week": 4,
+					"opp_guid": "josh sternlieb",
+					"pts": 99.42,
+					"opp_pts": 202.2,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2019",
+					"week": 3,
+					"opp_guid": "Michael",
+					"pts": 149.85,
+					"opp_pts": 179.56,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.45989304812834225,
+				"po_win_pct": 0.5454545454545454,
+				"close_win_pct": 0.5
+			},
+			"h2h": [
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 9,
+					"l": 11,
+					"t": 0,
+					"pf": 2294.2100000000005,
+					"pa": 2370.419999999999
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 9,
+					"l": 10,
+					"t": 0,
+					"pf": 2300.05,
+					"pa": 2299.62
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1948.3899999999999,
+					"pa": 1991.5299999999997
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1943.8200000000004,
+					"pa": 1852.98
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 2,
+					"l": 13,
+					"t": 0,
+					"pf": 1642.0400000000002,
+					"pa": 2116.69
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1868.69,
+					"pa": 1802.8599999999997
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 1739.97,
+					"pa": 1958.4700000000003
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1547.1800000000003,
+					"pa": 1642.6
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1649.3899999999999,
+					"pa": 1670.9999999999998
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 8,
+					"l": 5,
+					"t": 0,
+					"pf": 1582.1399999999999,
+					"pa": 1538.8700000000003
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 7,
+					"l": 5,
+					"t": 0,
+					"pf": 1328.97,
+					"pa": 1324.59
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 4,
+					"l": 6,
+					"t": 0,
+					"pf": 1105.69,
+					"pa": 1138.0500000000002
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 3,
+					"l": 5,
+					"t": 0,
+					"pf": 970.99,
+					"pa": 998.9499999999999
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 266.55,
+					"pa": 218.43
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 119.23,
+					"pa": 208.48000000000002
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 193.85,
+					"pa": 235.25
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 138.86,
+					"pa": 128.2
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 154.24,
+					"pa": 104.48
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 122.21,
+					"pa": 101.93
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 119.43,
+					"pa": 142.59
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 88.83,
+					"pa": 155.09
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"trades": 2
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 3
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 7
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 5
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 1
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Joe",
+				"nickname": "Joe",
+				"w": 2,
+				"l": 13,
+				"t": 0,
+				"pf": 1642.0400000000002,
+				"pa": 2116.69
+			},
+			"victim": {
+				"key": "jonathan",
+				"nickname": "jonathan",
+				"w": 8,
+				"l": 5,
+				"t": 0,
+				"pf": 1582.1399999999999,
+				"pa": 1538.8700000000003
+			},
+			"suggested_stats": {
+				"aggression": 80,
+				"loyalty": 61,
+				"luck": 45,
+				"cowardice": 30
+			}
+		},
+		{
+			"key": "Eric",
+			"nicknames": [
+				"Eric"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.12",
+					"team_name": "Demaryius TargArian",
+					"rank": 2,
+					"playoff_seed": 1,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1600.61,
+					"points_against": 1500.3999999999999,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.2",
+					"team_name": "Demaryius TargArian",
+					"rank": 9,
+					"playoff_seed": 9,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1446.51,
+					"points_against": 1503.7399999999998,
+					"draft_grade": "B",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.5",
+					"team_name": "Demaryius TargArian",
+					"rank": 4,
+					"playoff_seed": 3,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1629.56,
+					"points_against": 1591.32,
+					"draft_grade": "B",
+					"moves": 18,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.4",
+					"team_name": "A Team Has No Name",
+					"rank": 10,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1516.74,
+					"points_against": 1498.5900000000001,
+					"draft_grade": "B",
+					"moves": 14,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.4",
+					"team_name": "A Team Has No Name",
+					"rank": 3,
+					"playoff_seed": 4,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1440.79,
+					"points_against": 1451.23,
+					"draft_grade": "C+",
+					"moves": 28,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.2",
+					"team_name": "A Team Has No Name",
+					"rank": 2,
+					"playoff_seed": 1,
+					"wins": 11,
+					"losses": 2,
+					"ties": 0,
+					"points_for": 1878.31,
+					"points_against": 1602.58,
+					"draft_grade": "C+",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.2",
+					"team_name": "A Team Has No Name",
+					"rank": 7,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1719.41,
+					"points_against": 1717.1100000000001,
+					"draft_grade": "C+",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.3",
+					"team_name": "A Team Has No Name",
+					"rank": 1,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1688.3,
+					"points_against": 1695.65,
+					"draft_grade": "C+",
+					"moves": 29,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.3",
+					"team_name": "A Team Has No Name",
+					"rank": 3,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1884.42,
+					"points_against": 1788.18,
+					"draft_grade": "C+",
+					"moves": 29,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.3",
+					"team_name": "A Team Has No Name",
+					"rank": 5,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1701.9,
+					"points_against": 1347.7599999999998,
+					"draft_grade": "D+",
+					"moves": 21,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.2",
+					"team_name": "A Team Has No Name",
+					"rank": 3,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1821.01,
+					"points_against": 1622.3999999999999,
+					"draft_grade": "C",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.2",
+					"team_name": "Lisan Al-Caleb",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1473.29,
+					"points_against": 1658.15,
+					"draft_grade": "C-",
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.2",
+					"team_name": "Puka Fried Rice",
+					"rank": 5,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1796.75,
+					"points_against": 1543.7799999999997,
+					"draft_grade": "B",
+					"moves": 45,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 13,
+				"wins": 101,
+				"losses": 73,
+				"win_pct": 0.5804597701149425,
+				"championships": [
+					"2020"
+				],
+				"last_places": [],
+				"runner_ups": [
+					"2013",
+					"2018"
+				],
+				"playoff_record": {
+					"w": 14,
+					"l": 10
+				},
+				"ppg": 124.12413793103458,
+				"pa_pg": 117.93614942528737,
+				"close_record": {
+					"w": 6,
+					"l": 10
+				},
+				"moves": 328,
+				"trades": 4,
+				"best_week": {
+					"season": "2019",
+					"week": 11,
+					"opp_guid": "Bryan",
+					"pts": 190.4,
+					"opp_pts": 87.76,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2024",
+					"week": 9,
+					"opp_guid": "steve fischer",
+					"pts": 62.05,
+					"opp_pts": 123.98,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2014",
+					"week": 13,
+					"opp_guid": "jonathan",
+					"pts": 178.32,
+					"opp_pts": 71.33,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2024",
+					"week": 14,
+					"opp_guid": "josh sternlieb",
+					"pts": 77.74,
+					"opp_pts": 169.62,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2018",
+					"week": 16,
+					"opp_guid": "Michael",
+					"pts": 166.26,
+					"opp_pts": 181.48,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5804597701149425,
+				"po_win_pct": 0.5833333333333334,
+				"close_win_pct": 0.375
+			},
+			"h2h": [
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 9,
+					"l": 10,
+					"t": 0,
+					"pf": 2497.84,
+					"pa": 2492.58
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 10,
+					"l": 8,
+					"t": 0,
+					"pf": 2200.2499999999995,
+					"pa": 2030.5399999999997
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 11,
+					"l": 6,
+					"t": 0,
+					"pf": 2118.2599999999998,
+					"pa": 2039.44
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 12,
+					"l": 5,
+					"t": 0,
+					"pf": 2175.46,
+					"pa": 1948.23
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 10,
+					"l": 7,
+					"t": 0,
+					"pf": 2048.9700000000003,
+					"pa": 1912.97
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 10,
+					"l": 7,
+					"t": 0,
+					"pf": 2261.58,
+					"pa": 2161.54
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 6,
+					"l": 10,
+					"t": 0,
+					"pf": 1981.99,
+					"pa": 1960.9999999999998
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 9,
+					"l": 6,
+					"t": 0,
+					"pf": 1913.0099999999998,
+					"pa": 1693.4100000000003
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 9,
+					"l": 6,
+					"t": 0,
+					"pf": 1837.8900000000003,
+					"pa": 1766.57
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1670.9999999999998,
+					"pa": 1649.3899999999999
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 12,
+					"l": 1,
+					"t": 0,
+					"pf": 1631.07,
+					"pa": 1394.8
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1120.99,
+					"pa": 1169.63
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1124.6,
+					"pa": 1085.51
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 129.21,
+					"pa": 118.11
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 105.62,
+					"pa": 84.37
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 2
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Nick",
+				"nickname": "Nick",
+				"w": 3,
+				"l": 6,
+				"t": 0,
+				"pf": 1120.99,
+				"pa": 1169.63
+			},
+			"victim": {
+				"key": "Martin",
+				"nickname": "Martin",
+				"w": 12,
+				"l": 1,
+				"t": 0,
+				"pf": 1631.07,
+				"pa": 1394.8
+			},
+			"suggested_stats": {
+				"aggression": 48,
+				"loyalty": 59,
+				"luck": 50,
+				"cowardice": 50
+			}
+		},
+		{
+			"key": "Joe",
+			"nicknames": [
+				"Joe"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.7",
+					"team_name": "Joe",
+					"rank": 1,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1580.7,
+					"points_against": 1467.8599999999997,
+					"draft_grade": "A",
+					"moves": 34,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.10",
+					"team_name": "Joe",
+					"rank": 4,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1738.24,
+					"points_against": 1480.6499999999999,
+					"draft_grade": "B",
+					"moves": 20,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.7",
+					"team_name": "Theon Sanders",
+					"rank": 1,
+					"playoff_seed": 1,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1774.09,
+					"points_against": 1453.82,
+					"draft_grade": "B",
+					"moves": 30,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.12",
+					"team_name": "The Brady Bunch",
+					"rank": 5,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1569.33,
+					"points_against": 1542.5199999999998,
+					"draft_grade": "B",
+					"moves": 47,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.12",
+					"team_name": "Butker?HardlyKnowHer",
+					"rank": 8,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1583.59,
+					"points_against": 1571.19,
+					"draft_grade": "B+",
+					"moves": 52,
+					"trades": 7,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.5",
+					"team_name": "T.Y. Very Much",
+					"rank": 3,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1886.23,
+					"points_against": 1572.83,
+					"draft_grade": "C+",
+					"moves": 39,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.13",
+					"team_name": "Oh Saquon You See",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1548.77,
+					"points_against": 1622.87,
+					"draft_grade": "C",
+					"moves": 53,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.12",
+					"team_name": "Finding Deebo",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1579.41,
+					"points_against": 1831.3699999999997,
+					"draft_grade": "B+",
+					"moves": 54,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.12",
+					"team_name": "Najee by Nature",
+					"rank": 12,
+					"playoff_seed": 12,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1759.06,
+					"points_against": 1816.1000000000001,
+					"draft_grade": "D",
+					"moves": 57,
+					"trades": 3,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.12",
+					"team_name": "Oh No - We Suck Again!",
+					"rank": 6,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1716.6,
+					"points_against": 1616.96,
+					"draft_grade": "B-",
+					"moves": 67,
+					"trades": 3,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.12",
+					"team_name": "Saquonda Forever",
+					"rank": 2,
+					"playoff_seed": 1,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1985.32,
+					"points_against": 1621.71,
+					"draft_grade": "D+",
+					"moves": 41,
+					"trades": 4,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.12",
+					"team_name": "2 Browns 1 Kupp.",
+					"rank": 4,
+					"playoff_seed": 2,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1871.29,
+					"points_against": 1702.14,
+					"draft_grade": "D-",
+					"moves": 53,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.12",
+					"team_name": "Henry Given Sunday",
+					"rank": 4,
+					"playoff_seed": 4,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1646.86,
+					"points_against": 1480.9900000000002,
+					"draft_grade": "C-",
+					"moves": 64,
+					"trades": 1,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 13,
+				"wins": 97,
+				"losses": 77,
+				"win_pct": 0.5574712643678161,
+				"championships": [
+					"2013",
+					"2015"
+				],
+				"last_places": [],
+				"runner_ups": [
+					"2023"
+				],
+				"playoff_record": {
+					"w": 10,
+					"l": 11
+				},
+				"ppg": 127.81316091954028,
+				"pa_pg": 119.43109195402297,
+				"close_record": {
+					"w": 10,
+					"l": 10
+				},
+				"moves": 611,
+				"trades": 30,
+				"best_week": {
+					"season": "2023",
+					"week": 13,
+					"opp_guid": "Adam",
+					"pts": 206.07,
+					"opp_pts": 79.89,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2013",
+					"week": 10,
+					"opp_guid": "--hidden--#t5",
+					"pts": 72.86,
+					"opp_pts": 119.81,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2023",
+					"week": 13,
+					"opp_guid": "Adam",
+					"pts": 206.07,
+					"opp_pts": 79.89,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2020",
+					"week": 9,
+					"opp_guid": "Michael",
+					"pts": 98.52,
+					"opp_pts": 170.1,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2017",
+					"week": 11,
+					"opp_guid": "j-mart",
+					"pts": 158.14,
+					"opp_pts": 161.01,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5574712643678161,
+				"po_win_pct": 0.47619047619047616,
+				"close_win_pct": 0.5
+			},
+			"h2h": [
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 11,
+					"t": 0,
+					"pf": 2348.07,
+					"pa": 2395.9699999999993
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 6,
+					"l": 11,
+					"t": 0,
+					"pf": 2039.44,
+					"pa": 2118.2599999999998
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 10,
+					"l": 7,
+					"t": 0,
+					"pf": 2190.58,
+					"pa": 1914.4199999999998
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 12,
+					"l": 4,
+					"t": 0,
+					"pf": 1973.67,
+					"pa": 1865.3200000000004
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 12,
+					"l": 4,
+					"t": 0,
+					"pf": 1961.9299999999996,
+					"pa": 1668.4299999999998
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 9,
+					"l": 7,
+					"t": 0,
+					"pf": 2010.81,
+					"pa": 1831.5600000000002
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 13,
+					"l": 2,
+					"t": 0,
+					"pf": 2116.69,
+					"pa": 1642.0400000000002
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 1894.8,
+					"pa": 1697.03
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 9,
+					"l": 6,
+					"t": 0,
+					"pf": 2026.41,
+					"pa": 1823.5800000000002
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 4,
+					"l": 10,
+					"t": 0,
+					"pf": 1725.6999999999998,
+					"pa": 1889.7500000000002
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 7,
+					"l": 6,
+					"t": 0,
+					"pf": 1784.1499999999999,
+					"pa": 1646.1899999999998
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 5,
+					"l": 6,
+					"t": 0,
+					"pf": 1368.4000000000003,
+					"pa": 1358.1999999999998
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1102.9499999999998,
+					"pa": 1182.22
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 136.69,
+					"pa": 125.85
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 72.86,
+					"pa": 119.81
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"trades": 1
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"trades": 1
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 7
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 2
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 2
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"trades": 4
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"trades": 3
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 4
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 3
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "jonathan",
+				"nickname": "jonathan",
+				"w": 4,
+				"l": 10,
+				"t": 0,
+				"pf": 1725.6999999999998,
+				"pa": 1889.7500000000002
+			},
+			"victim": {
+				"key": "steve fischer",
+				"nickname": "steve fischer",
+				"w": 13,
+				"l": 2,
+				"t": 0,
+				"pf": 2116.69,
+				"pa": 1642.0400000000002
+			},
+			"suggested_stats": {
+				"aggression": 93,
+				"loyalty": 42,
+				"luck": 56,
+				"cowardice": 57
+			}
+		},
+		{
+			"key": "Michael",
+			"nicknames": [
+				"Michael"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.10",
+					"team_name": "The Birds of War",
+					"rank": 4,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1482.95,
+					"points_against": 1506.36,
+					"draft_grade": "B",
+					"moves": 58,
+					"trades": 6,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.4",
+					"team_name": "The Birds of War",
+					"rank": 3,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1609.69,
+					"points_against": 1500.2000000000003,
+					"draft_grade": "B",
+					"moves": 50,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.2",
+					"team_name": "The Birds of War",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1319.54,
+					"points_against": 1451.9000000000003,
+					"draft_grade": "B",
+					"moves": 48,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.10",
+					"team_name": "This Commish is Ass",
+					"rank": 3,
+					"playoff_seed": 4,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1604.28,
+					"points_against": 1561.75,
+					"draft_grade": "B",
+					"moves": 25,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.10",
+					"team_name": "Tickle My Pickles",
+					"rank": 1,
+					"playoff_seed": 1,
+					"wins": 12,
+					"losses": 1,
+					"ties": 0,
+					"points_for": 1682.29,
+					"points_against": 1343.1100000000004,
+					"draft_grade": "A",
+					"moves": 47,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.12",
+					"team_name": "Tickle My Pickles",
+					"rank": 1,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 2162.01,
+					"points_against": 1796.86,
+					"draft_grade": "C",
+					"moves": 42,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.14",
+					"team_name": "Tickle My Pickles",
+					"rank": 5,
+					"playoff_seed": 3,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1758.88,
+					"points_against": 1592.6399999999996,
+					"draft_grade": "C+",
+					"moves": 29,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.14",
+					"team_name": "Tickle My Pickles",
+					"rank": 4,
+					"playoff_seed": 1,
+					"wins": 10,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1942.71,
+					"points_against": 1674.78,
+					"draft_grade": "B",
+					"moves": 38,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.14",
+					"team_name": "Tickle My Pickles",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1640.69,
+					"points_against": 1724.92,
+					"draft_grade": "B",
+					"moves": 52,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.14",
+					"team_name": "Tickle My Pickles",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1258.31,
+					"points_against": 1552.6199999999997,
+					"draft_grade": "D",
+					"moves": 46,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.14",
+					"team_name": "Tickle My Pickles",
+					"rank": 1,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1599.47,
+					"points_against": 1643.5099999999998,
+					"draft_grade": "D+",
+					"moves": 52,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.14",
+					"team_name": "Notorious TMP",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1693.9,
+					"points_against": 1585.85,
+					"draft_grade": "D-",
+					"moves": 39,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.14",
+					"team_name": "Notorious TMP",
+					"rank": 12,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1571.49,
+					"points_against": 1612.9299999999998,
+					"draft_grade": "D",
+					"moves": 33,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 13,
+				"wins": 96,
+				"losses": 78,
+				"win_pct": 0.5517241379310345,
+				"championships": [
+					"2017",
+					"2018",
+					"2023"
+				],
+				"last_places": [
+					"2015",
+					"2021",
+					"2022"
+				],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 13,
+					"l": 9
+				},
+				"ppg": 122.56442528735639,
+				"pa_pg": 118.08867816091959,
+				"close_record": {
+					"w": 12,
+					"l": 6
+				},
+				"moves": 559,
+				"trades": 14,
+				"best_week": {
+					"season": "2018",
+					"week": 6,
+					"opp_guid": "josh sternlieb",
+					"pts": 221.73,
+					"opp_pts": 101.97,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2025",
+					"week": 16,
+					"opp_guid": "j-mart",
+					"pts": 61.78,
+					"opp_pts": 110.1,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"biggest_win": {
+					"season": "2018",
+					"week": 6,
+					"opp_guid": "josh sternlieb",
+					"pts": 221.73,
+					"opp_pts": 101.97,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2022",
+					"week": 10,
+					"opp_guid": "nick",
+					"pts": 80.4,
+					"opp_pts": 175.98,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2020",
+					"week": 15,
+					"opp_guid": "Eric",
+					"pts": 169.92,
+					"opp_pts": 177.45,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5517241379310345,
+				"po_win_pct": 0.5909090909090909,
+				"close_win_pct": 0.6666666666666666
+			},
+			"h2h": [
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 11,
+					"l": 8,
+					"t": 0,
+					"pf": 2395.9699999999993,
+					"pa": 2348.07
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 10,
+					"l": 9,
+					"t": 0,
+					"pf": 2492.58,
+					"pa": 2497.84
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 11,
+					"l": 6,
+					"t": 0,
+					"pf": 2019.4799999999998,
+					"pa": 1891.4
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1915.5299999999995,
+					"pa": 1760.79
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 9,
+					"l": 7,
+					"t": 0,
+					"pf": 1876.8200000000002,
+					"pa": 1819.0699999999997
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1743.15,
+					"pa": 1807.1899999999998
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1958.4700000000003,
+					"pa": 1739.97
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 10,
+					"l": 4,
+					"t": 0,
+					"pf": 1806.32,
+					"pa": 1566.09
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 9,
+					"l": 5,
+					"t": 0,
+					"pf": 1665.1499999999999,
+					"pa": 1634.5599999999997
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 7,
+					"l": 7,
+					"t": 0,
+					"pf": 1759.24,
+					"pa": 1610.1499999999999
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 10,
+					"l": 3,
+					"t": 0,
+					"pf": 1670.3500000000001,
+					"pa": 1463.28
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 3,
+					"l": 8,
+					"t": 0,
+					"pf": 1413.8000000000002,
+					"pa": 1609.6100000000001
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 5,
+					"l": 4,
+					"t": 0,
+					"pf": 1108.1100000000001,
+					"pa": 1152.1399999999999
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 219.68,
+					"pa": 229.68
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 240.06,
+					"pa": 274.1
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 1
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"trades": 3
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 3
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 1
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 1
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 2
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Nick",
+				"nickname": "Nick",
+				"w": 3,
+				"l": 8,
+				"t": 0,
+				"pf": 1413.8000000000002,
+				"pa": 1609.6100000000001
+			},
+			"victim": {
+				"key": "jonathan",
+				"nickname": "jonathan",
+				"w": 10,
+				"l": 3,
+				"t": 0,
+				"pf": 1670.3500000000001,
+				"pa": 1463.28
+			},
+			"suggested_stats": {
+				"aggression": 84,
+				"loyalty": 46,
+				"luck": 77,
+				"cowardice": 22
+			}
+		},
+		{
+			"key": "Bryan",
+			"nicknames": [
+				"Bryan"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.11",
+					"team_name": "Hut",
+					"rank": 10,
+					"playoff_seed": 8,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1534.62,
+					"points_against": 1412.83,
+					"draft_grade": "B",
+					"moves": 13,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.8",
+					"team_name": "Hut",
+					"rank": 5,
+					"playoff_seed": 6,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1501.26,
+					"points_against": 1515.0700000000002,
+					"draft_grade": "B",
+					"moves": 9,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.11",
+					"team_name": "Hut",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1560.34,
+					"points_against": 1485.7000000000003,
+					"draft_grade": "B",
+					"moves": 20,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.7",
+					"team_name": "Hut",
+					"rank": 2,
+					"playoff_seed": 1,
+					"wins": 10,
+					"losses": 3,
+					"ties": 0,
+					"points_for": 1627.11,
+					"points_against": 1416.25,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.7",
+					"team_name": "Little red Fournette",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1244.4,
+					"points_against": 1412.7599999999998,
+					"draft_grade": "B",
+					"moves": 13,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.11",
+					"team_name": "Oh Saquon you see",
+					"rank": 7,
+					"playoff_seed": 9,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1625.21,
+					"points_against": 1685.1800000000003,
+					"draft_grade": "B",
+					"moves": 20,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.11",
+					"team_name": "Fournetteflix&chill",
+					"rank": 3,
+					"playoff_seed": 2,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1719.22,
+					"points_against": 1603.67,
+					"draft_grade": "C+",
+					"moves": 21,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.6",
+					"team_name": "Nolan for Dollars",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1542.65,
+					"points_against": 1719.9399999999998,
+					"draft_grade": "A-",
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.6",
+					"team_name": "Nolan for Dollars",
+					"rank": 4,
+					"playoff_seed": 4,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1866.66,
+					"points_against": 1795.7,
+					"draft_grade": "A",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 7,
+					"playoff_seed": 10,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1576.43,
+					"points_against": 1662.2199999999998,
+					"draft_grade": "B",
+					"moves": 24,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1508.83,
+					"points_against": 1645.7800000000002,
+					"draft_grade": "D-",
+					"moves": 13,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1503.6,
+					"points_against": 1604.1499999999999,
+					"draft_grade": "A+",
+					"moves": 12,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.6",
+					"team_name": "Bad Grandpa",
+					"rank": 2,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1721.04,
+					"points_against": 1587.8599999999997,
+					"draft_grade": "D+",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 13,
+				"wins": 87,
+				"losses": 87,
+				"win_pct": 0.5,
+				"championships": [],
+				"last_places": [
+					"2017"
+				],
+				"runner_ups": [
+					"2016",
+					"2025"
+				],
+				"playoff_record": {
+					"w": 7,
+					"l": 7
+				},
+				"ppg": 117.9963793103448,
+				"pa_pg": 118.08683908045977,
+				"close_record": {
+					"w": 14,
+					"l": 15
+				},
+				"moves": 239,
+				"trades": 8,
+				"best_week": {
+					"season": "2025",
+					"week": 12,
+					"opp_guid": "Martin",
+					"pts": 192.33,
+					"opp_pts": 94.32,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2017",
+					"week": 9,
+					"opp_guid": "Eric",
+					"pts": 66.21,
+					"opp_pts": 98.28,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2016",
+					"week": 3,
+					"opp_guid": "jonathan",
+					"pts": 180.44,
+					"opp_pts": 81.99,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2019",
+					"week": 11,
+					"opp_guid": "Eric",
+					"pts": 87.76,
+					"opp_pts": 190.4,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2019",
+					"week": 15,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 172.39,
+					"opp_pts": 201.54,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5,
+				"po_win_pct": 0.5,
+				"close_win_pct": 0.4827586206896552
+			},
+			"h2h": [
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 11,
+					"l": 9,
+					"t": 0,
+					"pf": 2370.419999999999,
+					"pa": 2294.2100000000005
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 10,
+					"l": 6,
+					"t": 0,
+					"pf": 1875.97,
+					"pa": 1897.98
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 4,
+					"l": 12,
+					"t": 0,
+					"pf": 1865.3200000000004,
+					"pa": 1973.67
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 9,
+					"l": 7,
+					"t": 0,
+					"pf": 1851.17,
+					"pa": 1762.79
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1760.79,
+					"pa": 1915.5299999999995
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 6,
+					"l": 9,
+					"t": 0,
+					"pf": 1693.4100000000003,
+					"pa": 1913.0099999999998
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1883.25,
+					"pa": 1821.95
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1660.5399999999997,
+					"pa": 1560.63
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 9,
+					"l": 5,
+					"t": 0,
+					"pf": 1760.6799999999998,
+					"pa": 1477.3400000000001
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1605.6699999999998,
+					"pa": 1809.69
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 4,
+					"l": 9,
+					"t": 0,
+					"pf": 1432.26,
+					"pa": 1535.0199999999998
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 7,
+					"l": 2,
+					"t": 0,
+					"pf": 1205.3000000000002,
+					"pa": 1120.2
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 5,
+					"l": 3,
+					"t": 0,
+					"pf": 967.64,
+					"pa": 883.13
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 229.92000000000002,
+					"pa": 212.23000000000002
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 87.32,
+					"pa": 114.02
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 2
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 4
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Joe",
+				"nickname": "Joe",
+				"w": 4,
+				"l": 12,
+				"t": 0,
+				"pf": 1865.3200000000004,
+				"pa": 1973.67
+			},
+			"victim": {
+				"key": "Nick",
+				"nickname": "Nick",
+				"w": 7,
+				"l": 2,
+				"t": 0,
+				"pf": 1205.3000000000002,
+				"pa": 1120.2
+			},
+			"suggested_stats": {
+				"aggression": 34,
+				"loyalty": 66,
+				"luck": 56,
+				"cowardice": 53
+			}
+		},
+		{
+			"key": "Adam",
+			"nicknames": [
+				"Adam"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.9",
+					"team_name": "Im Sorry FredJackson",
+					"rank": 3,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1587.96,
+					"points_against": 1544.63,
+					"draft_grade": "B",
+					"moves": 25,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.3",
+					"team_name": "Ted Ginn And Juice",
+					"rank": 1,
+					"playoff_seed": 1,
+					"wins": 11,
+					"losses": 2,
+					"ties": 0,
+					"points_for": 1690.87,
+					"points_against": 1280.4799999999998,
+					"draft_grade": "B",
+					"moves": 22,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.6",
+					"team_name": "The Walking Dez",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1486.29,
+					"points_against": 1434.0700000000002,
+					"draft_grade": "B",
+					"moves": 34,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.11",
+					"team_name": "MillLe’Veon Falcon",
+					"rank": 1,
+					"playoff_seed": 3,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1614.91,
+					"points_against": 1541.2,
+					"draft_grade": "B",
+					"moves": 23,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.11",
+					"team_name": "Dak to the Future",
+					"rank": 10,
+					"playoff_seed": 12,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1250.9,
+					"points_against": 1461.26,
+					"draft_grade": "C+",
+					"moves": 35,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.7",
+					"team_name": "D. Walker TX Ranger",
+					"rank": 11,
+					"playoff_seed": 12,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1471.35,
+					"points_against": 1931.9799999999998,
+					"draft_grade": "C",
+					"moves": 31,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.6",
+					"team_name": "J&J... RIP",
+					"rank": 11,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1670.86,
+					"points_against": 1725.3200000000004,
+					"draft_grade": "C+",
+					"moves": 32,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.9",
+					"team_name": "King of the JuJu’s",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1545.29,
+					"points_against": 1754.1599999999999,
+					"draft_grade": "C+",
+					"moves": 42,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.9",
+					"team_name": "Hyde & Zeke",
+					"rank": 6,
+					"playoff_seed": 3,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1770.76,
+					"points_against": 1771.6100000000001,
+					"draft_grade": "B",
+					"moves": 35,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.9",
+					"team_name": "CordarRB1 Patterson",
+					"rank": 8,
+					"playoff_seed": 8,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1312.89,
+					"points_against": 1510.6300000000003,
+					"draft_grade": "B",
+					"moves": 72,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.7",
+					"team_name": "CordarRB1 Patterson",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1487.83,
+					"points_against": 1745.7800000000002,
+					"draft_grade": "A+",
+					"moves": 38,
+					"trades": 4,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.7",
+					"team_name": "CordarRB1 Patterson",
+					"rank": 11,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1563.04,
+					"points_against": 1676.24,
+					"draft_grade": "D+",
+					"moves": 30,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.7",
+					"team_name": "Metcalfornia Dreamin'",
+					"rank": 1,
+					"playoff_seed": 2,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1880.31,
+					"points_against": 1696.92,
+					"draft_grade": "A-",
+					"moves": 18,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 13,
+				"wins": 86,
+				"losses": 88,
+				"win_pct": 0.4942528735632184,
+				"championships": [
+					"2014",
+					"2016",
+					"2025"
+				],
+				"last_places": [
+					"2020",
+					"2023"
+				],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 9,
+					"l": 5
+				},
+				"ppg": 116.85781609195398,
+				"pa_pg": 121.11655172413792,
+				"close_record": {
+					"w": 12,
+					"l": 11
+				},
+				"moves": 437,
+				"trades": 21,
+				"best_week": {
+					"season": "2019",
+					"week": 1,
+					"opp_guid": "Nick",
+					"pts": 184.74,
+					"opp_pts": 124.38,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2017",
+					"week": 15,
+					"opp_guid": "Joe",
+					"pts": 54.49,
+					"opp_pts": 103.77,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"biggest_win": {
+					"season": "2014",
+					"week": 4,
+					"opp_guid": "jonathan",
+					"pts": 165.2,
+					"opp_pts": 58.03,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2023",
+					"week": 13,
+					"opp_guid": "Joe",
+					"pts": 79.89,
+					"opp_pts": 206.07,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2018",
+					"week": 4,
+					"opp_guid": "Michael",
+					"pts": 173.36,
+					"opp_pts": 183.57,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.4942528735632184,
+				"po_win_pct": 0.6428571428571429,
+				"close_win_pct": 0.5217391304347826
+			},
+			"h2h": [
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 8,
+					"l": 10,
+					"t": 0,
+					"pf": 2030.5399999999997,
+					"pa": 2200.2499999999995
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 11,
+					"l": 6,
+					"t": 0,
+					"pf": 1965.3899999999999,
+					"pa": 1935.6799999999998
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 7,
+					"l": 9,
+					"t": 0,
+					"pf": 1762.79,
+					"pa": 1851.17
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 8,
+					"l": 8,
+					"t": 0,
+					"pf": 1897.94,
+					"pa": 1993.15
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1697.03,
+					"pa": 1894.8
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 8,
+					"l": 7,
+					"t": 0,
+					"pf": 1802.8599999999997,
+					"pa": 1868.69
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 11,
+					"l": 4,
+					"t": 0,
+					"pf": 1784.3100000000002,
+					"pa": 1573.6399999999999
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 4,
+					"l": 10,
+					"t": 0,
+					"pf": 1566.09,
+					"pa": 1806.32
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 5,
+					"l": 9,
+					"t": 0,
+					"pf": 1632.3000000000002,
+					"pa": 1683.4700000000003
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1638.81,
+					"pa": 1699.4500000000003
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 7,
+					"l": 6,
+					"t": 0,
+					"pf": 1587.27,
+					"pa": 1669.87
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 2,
+					"l": 7,
+					"t": 0,
+					"pf": 1057.0099999999998,
+					"pa": 1143.84
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1186.6899999999998,
+					"pa": 1071.8000000000002
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 287.53999999999996,
+					"pa": 224.31
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 150.82,
+					"pa": 84.87
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"trades": 1
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 3
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 3
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"trades": 2
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 5
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 4
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"trades": 1
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "nick",
+				"nickname": "nick",
+				"w": 2,
+				"l": 7,
+				"t": 0,
+				"pf": 1057.0099999999998,
+				"pa": 1143.84
+			},
+			"victim": {
+				"key": "Martin",
+				"nickname": "Martin",
+				"w": 11,
+				"l": 4,
+				"t": 0,
+				"pf": 1784.3100000000002,
+				"pa": 1573.6399999999999
+			},
+			"suggested_stats": {
+				"aggression": 75,
+				"loyalty": 50,
+				"luck": 49,
+				"cowardice": 23
+			}
+		},
+		{
+			"key": "jonathan",
+			"nicknames": [
+				"jonathan"
+			],
+			"seasons": [
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.12",
+					"team_name": "Wes Coast Hip Hop",
+					"rank": 12,
+					"playoff_seed": 12,
+					"wins": 2,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1309,
+					"points_against": 1699,
+					"draft_grade": "C",
+					"moves": 13,
+					"trades": 3,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.10",
+					"team_name": "Stafford Infection",
+					"rank": 8,
+					"playoff_seed": 10,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1515.15,
+					"points_against": 1613.9600000000003,
+					"draft_grade": "C+",
+					"moves": 13,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.9",
+					"team_name": "Game of Jones",
+					"rank": 4,
+					"playoff_seed": 2,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1619.33,
+					"points_against": 1612.1100000000004,
+					"draft_grade": "B+",
+					"moves": 12,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.9",
+					"team_name": "Annual Donation",
+					"rank": 7,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1509.56,
+					"points_against": 1514.96,
+					"draft_grade": "B",
+					"moves": 9,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.4",
+					"team_name": "Annual Donation",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 1,
+					"losses": 12,
+					"ties": 0,
+					"points_for": 1523.49,
+					"points_against": 1878.56,
+					"draft_grade": "C",
+					"moves": 14,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.4",
+					"team_name": "Annual Donation",
+					"rank": 10,
+					"playoff_seed": 11,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1505.05,
+					"points_against": 1586.2799999999997,
+					"draft_grade": "B-",
+					"moves": 17,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.5",
+					"team_name": "Annual Donation",
+					"rank": 9,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1710.11,
+					"points_against": 1749.96,
+					"draft_grade": "C",
+					"moves": 22,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.5",
+					"team_name": "Annual Donation",
+					"rank": 2,
+					"playoff_seed": 2,
+					"wins": 10,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 2014.39,
+					"points_against": 1765.7900000000002,
+					"draft_grade": "B",
+					"moves": 22,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.5",
+					"team_name": "Annual Donation",
+					"rank": 1,
+					"playoff_seed": 6,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1698.82,
+					"points_against": 1553.03,
+					"draft_grade": "C",
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.5",
+					"team_name": "Annual Donation",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1472.68,
+					"points_against": 1527.9299999999998,
+					"draft_grade": "B+",
+					"moves": 29,
+					"trades": 2,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.5",
+					"team_name": "Annual Donation",
+					"rank": 10,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1732.93,
+					"points_against": 1750.4299999999998,
+					"draft_grade": "B+",
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.5",
+					"team_name": "Annual Donation",
+					"rank": 3,
+					"playoff_seed": 1,
+					"wins": 13,
+					"losses": 1,
+					"ties": 0,
+					"points_for": 1865.79,
+					"points_against": 1373.4899999999998,
+					"draft_grade": "A+",
+					"moves": 9,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 12,
+				"wins": 76,
+				"losses": 85,
+				"win_pct": 0.4720496894409938,
+				"championships": [
+					"2022"
+				],
+				"last_places": [
+					"2014"
+				],
+				"runner_ups": [
+					"2021"
+				],
+				"playoff_record": {
+					"w": 5,
+					"l": 4
+				},
+				"ppg": 120.97080745341617,
+				"pa_pg": 121.8975155279503,
+				"close_record": {
+					"w": 7,
+					"l": 12
+				},
+				"moves": 210,
+				"trades": 7,
+				"best_week": {
+					"season": "2020",
+					"week": 12,
+					"opp_guid": "Adam",
+					"pts": 193.12,
+					"opp_pts": 115.12,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2025",
+					"week": 8,
+					"opp_guid": "nick",
+					"pts": 40.2,
+					"opp_pts": 95.63,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2022",
+					"week": 10,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 168.35,
+					"opp_pts": 82.16,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2014",
+					"week": 4,
+					"opp_guid": "Adam",
+					"pts": 58.03,
+					"opp_pts": 165.2,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2021",
+					"week": 17,
+					"opp_guid": "Matthew",
+					"pts": 155.27,
+					"opp_pts": 185.77,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"reg_win_pct": 0.4720496894409938,
+				"po_win_pct": 0.5555555555555556,
+				"close_win_pct": 0.3684210526315789
+			},
+			"h2h": [
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 10,
+					"l": 6,
+					"t": 0,
+					"pf": 1960.9999999999998,
+					"pa": 1981.99
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 7,
+					"l": 8,
+					"t": 0,
+					"pf": 1801.43,
+					"pa": 1844.9600000000003
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 10,
+					"l": 5,
+					"t": 0,
+					"pf": 1966.3999999999999,
+					"pa": 1687.5100000000002
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 5,
+					"l": 9,
+					"t": 0,
+					"pf": 1477.3400000000001,
+					"pa": 1760.6799999999998
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 6,
+					"l": 8,
+					"t": 0,
+					"pf": 1699.4500000000003,
+					"pa": 1638.81
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 10,
+					"l": 4,
+					"t": 0,
+					"pf": 1889.7500000000002,
+					"pa": 1725.6999999999998
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 7,
+					"l": 7,
+					"t": 0,
+					"pf": 1707.53,
+					"pa": 1584.03
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 6,
+					"l": 7,
+					"t": 0,
+					"pf": 1648.2999999999997,
+					"pa": 1611.2300000000002
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 3,
+					"l": 10,
+					"t": 0,
+					"pf": 1463.28,
+					"pa": 1670.3500000000001
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 5,
+					"l": 8,
+					"t": 0,
+					"pf": 1538.8700000000003,
+					"pa": 1582.1399999999999
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 7,
+					"l": 6,
+					"t": 0,
+					"pf": 1675.72,
+					"pa": 1667.3799999999999
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 1,
+					"l": 7,
+					"t": 0,
+					"pf": 822.94,
+					"pa": 1105.21
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 4,
+					"l": 4,
+					"t": 0,
+					"pf": 949.71,
+					"pa": 926.13
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 2
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 3
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "nick",
+				"nickname": "nick",
+				"w": 1,
+				"l": 7,
+				"t": 0,
+				"pf": 822.94,
+				"pa": 1105.21
+			},
+			"victim": {
+				"key": "Joe",
+				"nickname": "Joe",
+				"w": 10,
+				"l": 4,
+				"t": 0,
+				"pf": 1889.7500000000002,
+				"pa": 1725.6999999999998
+			},
+			"suggested_stats": {
+				"aggression": 25,
+				"loyalty": 58,
+				"luck": 20,
+				"cowardice": 47
+			}
+		},
+		{
+			"key": "Martin",
+			"nicknames": [
+				"Martin"
+			],
+			"seasons": [
+				{
+					"season": "2014",
+					"team_key": "331.l.584741.t.11",
+					"team_name": "All bout da Benjamin",
+					"rank": 8,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1421.86,
+					"points_against": 1510.1200000000003,
+					"draft_grade": "C",
+					"moves": 27,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2015",
+					"team_key": "348.l.173206.t.3",
+					"team_name": "Frosted Mini Wheaton",
+					"rank": 10,
+					"playoff_seed": 12,
+					"wins": 2,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1387.9,
+					"points_against": 1524.7799999999997,
+					"draft_grade": "C+",
+					"moves": 14,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2016",
+					"team_key": "359.l.336079.t.5",
+					"team_name": "Ready 2 rock n Rawls",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1557.05,
+					"points_against": 1401.74,
+					"draft_grade": "B",
+					"moves": 27,
+					"trades": 0,
+					"num_teams": 12
+				},
+				{
+					"season": "2017",
+					"team_key": "371.l.558840.t.5",
+					"team_name": "DangerousLee Sexy",
+					"rank": 5,
+					"playoff_seed": 5,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1314.63,
+					"points_against": 1398.07,
+					"draft_grade": "B",
+					"moves": 32,
+					"trades": 2,
+					"num_teams": 12
+				},
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.8",
+					"team_name": "Renee’s Cousins",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1827.85,
+					"points_against": 1741.98,
+					"draft_grade": "A-",
+					"moves": 26,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.12",
+					"team_name": "#CamsFoot",
+					"rank": 6,
+					"playoff_seed": 5,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1551.1,
+					"points_against": 1555.1700000000003,
+					"draft_grade": "A",
+					"moves": 22,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.2",
+					"team_name": "#KeepCrying",
+					"rank": 8,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1734.05,
+					"points_against": 1596.4399999999998,
+					"draft_grade": "C+",
+					"moves": 26,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.2",
+					"team_name": "Dawson’s Creek",
+					"rank": 7,
+					"playoff_seed": 11,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1588.45,
+					"points_against": 1741.6299999999999,
+					"draft_grade": "D",
+					"moves": 23,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.2",
+					"team_name": "Have a Fields Day",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1546.79,
+					"points_against": 1652.87,
+					"draft_grade": "D+",
+					"moves": 25,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.10",
+					"team_name": "Hurts when I pee",
+					"rank": 9,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1716.14,
+					"points_against": 1736.9500000000003,
+					"draft_grade": "A+",
+					"moves": 11,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.10",
+					"team_name": "dRIZZle GOD",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 4,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1556.63,
+					"points_against": 1642.0700000000002,
+					"draft_grade": "B+",
+					"moves": 19,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.10",
+					"team_name": "What Can Brown Do For You",
+					"rank": 14,
+					"playoff_seed": null,
+					"wins": 3,
+					"losses": 11,
+					"ties": 0,
+					"points_for": 1392.1,
+					"points_against": 1700.14,
+					"draft_grade": "B+",
+					"moves": 16,
+					"trades": 1,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 12,
+				"wins": 69,
+				"losses": 92,
+				"win_pct": 0.42857142857142855,
+				"championships": [],
+				"last_places": [
+					"2024",
+					"2025"
+				],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 2,
+					"l": 6
+				},
+				"ppg": 115.49409937888198,
+				"pa_pg": 119.26683229813662,
+				"close_record": {
+					"w": 9,
+					"l": 13
+				},
+				"moves": 268,
+				"trades": 7,
+				"best_week": {
+					"season": "2018",
+					"week": 12,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 188.23,
+					"opp_pts": 135.03,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2016",
+					"week": 9,
+					"opp_guid": "josh sternlieb",
+					"pts": 51.87,
+					"opp_pts": 96.32,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2016",
+					"week": 4,
+					"opp_guid": "j-mart",
+					"pts": 130.96,
+					"opp_pts": 58.25,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2018",
+					"week": 11,
+					"opp_guid": "Joe",
+					"pts": 83.18,
+					"opp_pts": 188.58,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2020",
+					"week": 2,
+					"opp_guid": "Michael",
+					"pts": 166.31,
+					"opp_pts": 169.67,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.42857142857142855,
+				"po_win_pct": 0.25,
+				"close_win_pct": 0.4090909090909091
+			},
+			"h2h": [
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 7,
+					"l": 9,
+					"t": 0,
+					"pf": 1819.0699999999997,
+					"pa": 1876.8200000000002
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 4,
+					"l": 11,
+					"t": 0,
+					"pf": 1573.6399999999999,
+					"pa": 1784.3100000000002
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1809.69,
+					"pa": 1605.6699999999998
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 4,
+					"l": 10,
+					"t": 0,
+					"pf": 1637.5200000000002,
+					"pa": 1717.08
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 7,
+					"l": 7,
+					"t": 0,
+					"pf": 1584.03,
+					"pa": 1707.53
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 8,
+					"l": 6,
+					"t": 0,
+					"pf": 1614.3,
+					"pa": 1527.55
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 7,
+					"l": 6,
+					"t": 0,
+					"pf": 1501.1199999999997,
+					"pa": 1494.67
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 6,
+					"l": 7,
+					"t": 0,
+					"pf": 1646.1899999999998,
+					"pa": 1784.1499999999999
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 1,
+					"l": 12,
+					"t": 0,
+					"pf": 1394.8,
+					"pa": 1631.07
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 7,
+					"l": 5,
+					"t": 0,
+					"pf": 1361.4099999999996,
+					"pa": 1431.92
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 5,
+					"l": 7,
+					"t": 0,
+					"pf": 1324.59,
+					"pa": 1328.97
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 3,
+					"l": 7,
+					"t": 0,
+					"pf": 1184.8300000000002,
+					"pa": 1212.95
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 4,
+					"l": 5,
+					"t": 0,
+					"pf": 1062.8700000000001,
+					"pa": 1181.74
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 1
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 2
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 1
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Eric",
+				"nickname": "Eric",
+				"w": 1,
+				"l": 12,
+				"t": 0,
+				"pf": 1394.8,
+				"pa": 1631.07
+			},
+			"victim": {
+				"key": "Matthew",
+				"nickname": "Matthew",
+				"w": 7,
+				"l": 5,
+				"t": 0,
+				"pf": 1361.4099999999996,
+				"pa": 1431.92
+			},
+			"suggested_stats": {
+				"aggression": 39,
+				"loyalty": 53,
+				"luck": 47,
+				"cowardice": 78
+			}
+		},
+		{
+			"key": "Nick",
+			"nicknames": [
+				"Nick"
+			],
+			"seasons": [
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.14",
+					"team_name": "Nick's Nice Team",
+					"rank": 12,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1674.63,
+					"points_against": 1624.5400000000002,
+					"draft_grade": "D+",
+					"moves": 16,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.10",
+					"team_name": "Nick's Nice Team",
+					"rank": 4,
+					"playoff_seed": 1,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1791.01,
+					"points_against": 1730.97,
+					"draft_grade": "C-",
+					"moves": 7,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.11",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 2,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1758.79,
+					"points_against": 1592.4499999999998,
+					"draft_grade": "B-",
+					"moves": 19,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.11",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 13,
+					"playoff_seed": null,
+					"wins": 4,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1653.55,
+					"points_against": 1796.1399999999999,
+					"draft_grade": "C",
+					"moves": 11,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.11",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 9,
+					"playoff_seed": 7,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1679.83,
+					"points_against": 1674.3700000000001,
+					"draft_grade": "B+",
+					"moves": 5,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.8",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 6,
+					"playoff_seed": 4,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1562.89,
+					"points_against": 1507.6999999999998,
+					"draft_grade": "D-",
+					"moves": 9,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.8",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 2,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1854.87,
+					"points_against": 1688.3799999999999,
+					"draft_grade": "D+",
+					"moves": 14,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.8",
+					"team_name": "Fuck Jack Doyle",
+					"rank": 9,
+					"playoff_seed": 7,
+					"wins": 7,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1613.5,
+					"points_against": 1626.8,
+					"draft_grade": "C+",
+					"moves": 10,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 8,
+				"wins": 61,
+				"losses": 48,
+				"win_pct": 0.5596330275229358,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [
+					"2020",
+					"2024"
+				],
+				"playoff_record": {
+					"w": 4,
+					"l": 6
+				},
+				"ppg": 124.67036697247703,
+				"pa_pg": 121.48027522935782,
+				"close_record": {
+					"w": 13,
+					"l": 7
+				},
+				"moves": 91,
+				"trades": 2,
+				"best_week": {
+					"season": "2020",
+					"week": 15,
+					"opp_guid": "Matthew",
+					"pts": 184.75,
+					"opp_pts": 130.08,
+					"won": true,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2025",
+					"week": 6,
+					"opp_guid": "josh sternlieb",
+					"pts": 65.1,
+					"opp_pts": 87.59,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2019",
+					"week": 10,
+					"opp_guid": "Eric",
+					"pts": 175.74,
+					"opp_pts": 106.27,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2023",
+					"week": 5,
+					"opp_guid": "josh sternlieb",
+					"pts": 77.11,
+					"opp_pts": 163.92,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2021",
+					"week": 4,
+					"opp_guid": "Bryan",
+					"pts": 154.14,
+					"opp_pts": 156.46,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5596330275229358,
+				"po_win_pct": 0.4,
+				"close_win_pct": 0.65
+			},
+			"h2h": [
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 8,
+					"l": 3,
+					"t": 0,
+					"pf": 1609.6100000000001,
+					"pa": 1413.8000000000002
+				},
+				{
+					"key": "nick",
+					"nickname": "nick",
+					"w": 7,
+					"l": 4,
+					"t": 0,
+					"pf": 1433.4399999999998,
+					"pa": 1316.0600000000002
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 7,
+					"l": 3,
+					"t": 0,
+					"pf": 1212.95,
+					"pa": 1184.8300000000002
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 6,
+					"l": 4,
+					"t": 0,
+					"pf": 1138.0500000000002,
+					"pa": 1105.69
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1169.63,
+					"pa": 1120.99
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 4,
+					"l": 5,
+					"t": 0,
+					"pf": 1179.93,
+					"pa": 1116.55
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 2,
+					"l": 7,
+					"t": 0,
+					"pf": 1120.2,
+					"pa": 1205.3000000000002
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1182.22,
+					"pa": 1102.9499999999998
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1071.8000000000002,
+					"pa": 1186.6899999999998
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 5,
+					"l": 3,
+					"t": 0,
+					"pf": 940.2099999999999,
+					"pa": 921.13
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 4,
+					"l": 4,
+					"t": 0,
+					"pf": 926.13,
+					"pa": 949.71
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 4,
+					"l": 4,
+					"t": 0,
+					"pf": 1047.42,
+					"pa": 941.69
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 3,
+					"l": 5,
+					"t": 0,
+					"pf": 954.7400000000001,
+					"pa": 961.9799999999998
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"trades": 1
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Bryan",
+				"nickname": "Bryan",
+				"w": 2,
+				"l": 7,
+				"t": 0,
+				"pf": 1120.2,
+				"pa": 1205.3000000000002
+			},
+			"victim": {
+				"key": "Michael",
+				"nickname": "Michael",
+				"w": 8,
+				"l": 3,
+				"t": 0,
+				"pf": 1609.6100000000001,
+				"pa": 1413.8000000000002
+			},
+			"suggested_stats": {
+				"aggression": 16,
+				"loyalty": 58,
+				"luck": 53,
+				"cowardice": 55
+			}
+		},
+		{
+			"key": "nick",
+			"nicknames": [
+				"nick"
+			],
+			"seasons": [
+				{
+					"season": "2018",
+					"team_key": "380.l.158168.t.13",
+					"team_name": "Fuck Mark Ingram",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1706.36,
+					"points_against": 1605.5100000000002,
+					"draft_grade": "C",
+					"moves": 10,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2019",
+					"team_key": "390.l.124090.t.7",
+					"team_name": "Fuck Drew Brees",
+					"rank": 2,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1651.17,
+					"points_against": 1637.0500000000002,
+					"draft_grade": "B",
+					"moves": 14,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2020",
+					"team_key": "399.l.97882.t.7",
+					"team_name": "Fuck Drew Brees",
+					"rank": 6,
+					"playoff_seed": 6,
+					"wins": 7,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1611.03,
+					"points_against": 1519.59,
+					"draft_grade": "C+",
+					"moves": 14,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2021",
+					"team_key": "406.l.260793.t.7",
+					"team_name": "Fuck Drew Brees",
+					"rank": 11,
+					"playoff_seed": 10,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1649.81,
+					"points_against": 1747.8200000000002,
+					"draft_grade": "B",
+					"moves": 21,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2022",
+					"team_key": "414.l.590006.t.7",
+					"team_name": "The Adams Family",
+					"rank": 3,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 6,
+					"ties": 0,
+					"points_for": 1905.42,
+					"points_against": 1658.3000000000002,
+					"draft_grade": "B",
+					"moves": 17,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2023",
+					"team_key": "423.l.187882.t.13",
+					"team_name": "Can You Diggs It?",
+					"rank": 5,
+					"playoff_seed": 3,
+					"wins": 9,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1740.45,
+					"points_against": 1651.6599999999999,
+					"draft_grade": "A-",
+					"moves": 9,
+					"trades": 0,
+					"num_teams": 14
+				},
+				{
+					"season": "2024",
+					"team_key": "449.l.159120.t.13",
+					"team_name": "No More TE",
+					"rank": 12,
+					"playoff_seed": 11,
+					"wins": 5,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1680.51,
+					"points_against": 1843.4799999999996,
+					"draft_grade": "A+",
+					"moves": 5,
+					"trades": 1,
+					"num_teams": 14
+				},
+				{
+					"season": "2025",
+					"team_key": "461.l.185083.t.13",
+					"team_name": "Here Comes The Sun God",
+					"rank": 10,
+					"playoff_seed": 11,
+					"wins": 6,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1431.17,
+					"points_against": 1506.7800000000004,
+					"draft_grade": "C",
+					"moves": 7,
+					"trades": 0,
+					"num_teams": 14
+				}
+			],
+			"career": {
+				"seasons_played": 8,
+				"wins": 56,
+				"losses": 53,
+				"win_pct": 0.5137614678899083,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [
+					"2019"
+				],
+				"playoff_record": {
+					"w": 5,
+					"l": 7
+				},
+				"ppg": 122.71486238532111,
+				"pa_pg": 120.82743119266054,
+				"close_record": {
+					"w": 9,
+					"l": 8
+				},
+				"moves": 97,
+				"trades": 1,
+				"best_week": {
+					"season": "2019",
+					"week": 9,
+					"opp_guid": "jonathan",
+					"pts": 185.45,
+					"opp_pts": 82.14,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2025",
+					"week": 11,
+					"opp_guid": "Adam",
+					"pts": 53.56,
+					"opp_pts": 121.41,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2019",
+					"week": 9,
+					"opp_guid": "jonathan",
+					"pts": 185.45,
+					"opp_pts": 82.14,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2019",
+					"week": 6,
+					"opp_guid": "j-mart",
+					"pts": 76.54,
+					"opp_pts": 158.78,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2022",
+					"week": 2,
+					"opp_guid": "jonathan",
+					"pts": 152.72,
+					"opp_pts": 163.47,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.5137614678899083,
+				"po_win_pct": 0.4166666666666667,
+				"close_win_pct": 0.5294117647058824
+			},
+			"h2h": [
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 4,
+					"l": 8,
+					"t": 0,
+					"pf": 1419.5800000000002,
+					"pa": 1564.5099999999998
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 6,
+					"l": 5,
+					"t": 0,
+					"pf": 1358.1999999999998,
+					"pa": 1368.4000000000003
+				},
+				{
+					"key": "Nick",
+					"nickname": "Nick",
+					"w": 4,
+					"l": 7,
+					"t": 0,
+					"pf": 1316.0600000000002,
+					"pa": 1433.4399999999998
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1020.81,
+					"pa": 1230.0299999999997
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 7,
+					"l": 2,
+					"t": 0,
+					"pf": 1143.84,
+					"pa": 1057.0099999999998
+				},
+				{
+					"key": "Martin",
+					"nickname": "Martin",
+					"w": 5,
+					"l": 4,
+					"t": 0,
+					"pf": 1181.74,
+					"pa": 1062.8700000000001
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 6,
+					"l": 3,
+					"t": 0,
+					"pf": 1155.4399999999998,
+					"pa": 1094.71
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 4,
+					"l": 5,
+					"t": 0,
+					"pf": 1152.1399999999999,
+					"pa": 1108.1100000000001
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 4,
+					"l": 5,
+					"t": 0,
+					"pf": 975.46,
+					"pa": 1013.76
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 3,
+					"l": 6,
+					"t": 0,
+					"pf": 1085.51,
+					"pa": 1124.6
+				},
+				{
+					"key": "jonathan",
+					"nickname": "jonathan",
+					"w": 7,
+					"l": 1,
+					"t": 0,
+					"pf": 1105.21,
+					"pa": 822.94
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 5,
+					"l": 3,
+					"t": 0,
+					"pf": 998.9499999999999,
+					"pa": 970.99
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 3,
+					"l": 5,
+					"t": 0,
+					"pf": 883.13,
+					"pa": 967.64
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 4,
+				"l": 8,
+				"t": 0,
+				"pf": 1419.5800000000002,
+				"pa": 1564.5099999999998
+			},
+			"victim": {
+				"key": "jonathan",
+				"nickname": "jonathan",
+				"w": 7,
+				"l": 1,
+				"t": 0,
+				"pf": 1105.21,
+				"pa": 822.94
+			},
+			"suggested_stats": {
+				"aggression": 20,
+				"loyalty": 57,
+				"luck": 55,
+				"cowardice": 52
+			}
+		},
+		{
+			"key": "Mark",
+			"nicknames": [
+				"Mark"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.7",
+					"team_name": "zyg",
+					"rank": 9,
+					"playoff_seed": 8,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1486.99,
+					"points_against": 1616.8999999999999,
+					"draft_grade": null,
+					"moves": 10,
+					"trades": 1,
+					"num_teams": 12
+				},
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.4",
+					"team_name": "Aaron's Got a Gun",
+					"rank": 7,
+					"playoff_seed": 11,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1428.77,
+					"points_against": 1710.46,
+					"draft_grade": "B",
+					"moves": 15,
+					"trades": 6,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 2,
+				"wins": 9,
+				"losses": 17,
+				"win_pct": 0.34615384615384615,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 112.14461538461539,
+				"pa_pg": 127.97538461538463,
+				"close_record": {
+					"w": 2,
+					"l": 1
+				},
+				"moves": 25,
+				"trades": 7,
+				"best_week": {
+					"season": "2012",
+					"week": 13,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 160.23,
+					"opp_pts": 143.32,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 15,
+					"opp_guid": "Bryan#t2",
+					"pts": 79.76,
+					"opp_pts": 110.1,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 5,
+					"opp_guid": "Bryan#t11",
+					"pts": 157.12,
+					"opp_pts": 107.46,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2013",
+					"week": 11,
+					"opp_guid": "Adam",
+					"pts": 84.87,
+					"opp_pts": 150.82,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2013",
+					"week": 4,
+					"opp_guid": "Matthew",
+					"pts": 144.29,
+					"opp_pts": 181.11,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.34615384615384615,
+				"po_win_pct": null,
+				"close_win_pct": 0.6666666666666666
+			},
+			"h2h": [
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 1,
+					"l": 2,
+					"t": 0,
+					"pf": 392.78,
+					"pa": 464.22
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 214.3,
+					"pa": 216.40999999999997
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 198.11,
+					"pa": 300.7
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 184.62,
+					"pa": 253.51
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 235.25,
+					"pa": 193.85
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 244.07,
+					"pa": 342.13
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 229.68,
+					"pa": 219.68
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 212.23000000000002,
+					"pa": 229.92000000000002
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 144.18,
+					"pa": 164.35
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 157.12,
+					"pa": 107.46
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 91.54,
+					"pa": 115.83
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 101.08,
+					"pa": 94.43
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 99.46,
+					"pa": 94.94
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 118.11,
+					"pa": 129.21
+				},
+				{
+					"key": "--hidden--#t5",
+					"nickname": "--hidden--#t5",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 82.51,
+					"pa": 113.21
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 125.85,
+					"pa": 136.69
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 84.87,
+					"pa": 150.82
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"trades": 3
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"trades": 1
+				},
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 1
+				}
+			],
+			"nemesis": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 1,
+				"l": 2,
+				"t": 0,
+				"pf": 392.78,
+				"pa": 464.22
+			},
+			"victim": {
+				"key": "Kevin Mulholland",
+				"nickname": "Kevin Mulholland",
+				"w": 1,
+				"l": 2,
+				"t": 0,
+				"pf": 392.78,
+				"pa": 464.22
+			},
+			"suggested_stats": {
+				"aggression": 30,
+				"loyalty": 50,
+				"luck": 52,
+				"cowardice": 33
+			}
+		},
+		{
+			"key": "--hidden--#t10",
+			"nicknames": [
+				"--hidden--#t10"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.10",
+					"team_name": "The Big Tebowskis",
+					"rank": 4,
+					"playoff_seed": 1,
+					"wins": 9,
+					"losses": 4,
+					"ties": 0,
+					"points_for": 1642.64,
+					"points_against": 1554.01,
+					"draft_grade": null,
+					"moves": 54,
+					"trades": 0,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 9,
+				"losses": 4,
+				"win_pct": 0.6923076923076923,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 2
+				},
+				"ppg": 126.35692307692307,
+				"pa_pg": 119.53923076923077,
+				"close_record": {
+					"w": 1,
+					"l": 0
+				},
+				"moves": 54,
+				"trades": 0,
+				"best_week": {
+					"season": "2012",
+					"week": 4,
+					"opp_guid": "Mark",
+					"pts": 164.35,
+					"opp_pts": 144.18,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 13,
+					"opp_guid": "steve fischer",
+					"pts": 88.31,
+					"opp_pts": 117.3,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 12,
+					"opp_guid": "--hidden--#t4",
+					"pts": 145.07,
+					"opp_pts": 101.06,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 16,
+					"opp_guid": "j-mart",
+					"pts": 90.57,
+					"opp_pts": 174.46,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 2,
+					"opp_guid": "steve fischer",
+					"pts": 130.12,
+					"opp_pts": 149.25,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.6923076923076923,
+				"po_win_pct": 0,
+				"close_win_pct": 1
+			},
+			"h2h": [
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 262.49,
+					"pa": 231.78
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 218.43,
+					"pa": 266.55
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 250.73000000000002,
+					"pa": 247.51
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 212.75,
+					"pa": 288.81
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 101.45,
+					"pa": 94.25
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 164.35,
+					"pa": 144.18
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 150.8,
+					"pa": 141.43
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 110.76,
+					"pa": 74.09
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 106.77,
+					"pa": 141.03
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 161.04,
+					"pa": 159.72
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 115.07,
+					"pa": 74.58
+				}
+			],
+			"trade_partners": [],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 98,
+				"loyalty": 10,
+				"luck": 80,
+				"cowardice": 52
+			}
+		},
+		{
+			"key": "--hidden--#t12",
+			"nicknames": [
+				"--hidden--#t12"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.12",
+					"team_name": "Early Morning Doucet",
+					"rank": 5,
+					"playoff_seed": 4,
+					"wins": 8,
+					"losses": 5,
+					"ties": 0,
+					"points_for": 1424.08,
+					"points_against": 1362.2299999999998,
+					"draft_grade": null,
+					"moves": 24,
+					"trades": 1,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 8,
+				"losses": 5,
+				"win_pct": 0.6153846153846154,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 1,
+					"l": 1
+				},
+				"ppg": 109.5446153846154,
+				"pa_pg": 104.78692307692306,
+				"close_record": {
+					"w": 2,
+					"l": 0
+				},
+				"moves": 24,
+				"trades": 1,
+				"best_week": {
+					"season": "2012",
+					"week": 2,
+					"opp_guid": "Bryan#t2",
+					"pts": 160.15,
+					"opp_pts": 88.26,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 7,
+					"opp_guid": "--hidden--#t10",
+					"pts": 74.09,
+					"opp_pts": 110.76,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 15,
+					"opp_guid": "steve fischer",
+					"pts": 116.5,
+					"opp_pts": 39.34,
+					"won": true,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 14,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 93.41,
+					"opp_pts": 213.93,
+					"won": false,
+					"tie": false,
+					"playoffs": true,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 13,
+					"opp_guid": "Bryan#t2",
+					"pts": 123.58,
+					"opp_pts": 141.34,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.6153846153846154,
+				"po_win_pct": 0.5,
+				"close_win_pct": 1
+			},
+			"h2h": [
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 216.40999999999997,
+					"pa": 214.3
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 283.73,
+					"pa": 229.60000000000002
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 208.64999999999998,
+					"pa": 317.3
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 208.48000000000002,
+					"pa": 119.23
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 126.69,
+					"pa": 123.32
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 89.68,
+					"pa": 98.57
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 111.86,
+					"pa": 96.38
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 74.09,
+					"pa": 110.76
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 120.83,
+					"pa": 118.19
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 107.55,
+					"pa": 72.97
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 86.02,
+					"pa": 114.88
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"trades": 1
+				}
+			],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 52,
+				"loyalty": 30,
+				"luck": 96,
+				"cowardice": 40
+			}
+		},
+		{
+			"key": "--hidden--#t4",
+			"nicknames": [
+				"--hidden--#t4"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.4",
+					"team_name": "Multiple Gore-Gasms",
+					"rank": 10,
+					"playoff_seed": 7,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1498.3,
+					"points_against": 1558.27,
+					"draft_grade": null,
+					"moves": 9,
+					"trades": 1,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 6,
+				"losses": 7,
+				"win_pct": 0.46153846153846156,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 115.25384615384615,
+				"pa_pg": 119.86692307692307,
+				"close_record": {
+					"w": 1,
+					"l": 1
+				},
+				"moves": 9,
+				"trades": 1,
+				"best_week": {
+					"season": "2012",
+					"week": 4,
+					"opp_guid": "Bryan#t2",
+					"pts": 154.76,
+					"opp_pts": 98.84,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 3,
+					"opp_guid": "j-mart",
+					"pts": 76.34,
+					"opp_pts": 123.34,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 4,
+					"opp_guid": "Bryan#t2",
+					"pts": 154.76,
+					"opp_pts": 98.84,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 3,
+					"opp_guid": "j-mart",
+					"pts": 76.34,
+					"opp_pts": 123.34,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 10,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 126.1,
+					"opp_pts": 168.03,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.46153846153846156,
+				"po_win_pct": null,
+				"close_win_pct": 0.5
+			},
+			"h2h": [
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 231.78,
+					"pa": 262.49
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 233.48000000000002,
+					"pa": 221.18
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 76.34,
+					"pa": 123.34
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 154.76,
+					"pa": 98.84
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 122.43,
+					"pa": 87.74
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 96.38,
+					"pa": 111.86
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 142.59,
+					"pa": 119.43
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 108.6,
+					"pa": 116.06
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 94.94,
+					"pa": 99.46
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 126.1,
+					"pa": 168.03
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 110.9,
+					"pa": 149.84
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"trades": 1
+				}
+			],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 11,
+				"loyalty": 47,
+				"luck": 50,
+				"cowardice": 48
+			}
+		},
+		{
+			"key": "--hidden--#t5",
+			"nicknames": [
+				"--hidden--#t5"
+			],
+			"seasons": [
+				{
+					"season": "2013",
+					"team_key": "314.l.538793.t.5",
+					"team_name": "The Heisenburglers",
+					"rank": 11,
+					"playoff_seed": 9,
+					"wins": 6,
+					"losses": 7,
+					"ties": 0,
+					"points_for": 1526.63,
+					"points_against": 1463.56,
+					"draft_grade": "C+",
+					"moves": 46,
+					"trades": 2,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 6,
+				"losses": 7,
+				"win_pct": 0.46153846153846156,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 117.43307692307691,
+				"pa_pg": 112.58153846153846,
+				"close_record": {
+					"w": 0,
+					"l": 4
+				},
+				"moves": 46,
+				"trades": 2,
+				"best_week": {
+					"season": "2013",
+					"week": 11,
+					"opp_guid": "steve fischer",
+					"pts": 155.09,
+					"opp_pts": 88.83,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2013",
+					"week": 14,
+					"opp_guid": "steve fischer",
+					"pts": 73.94,
+					"opp_pts": 107.09,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"biggest_win": {
+					"season": "2013",
+					"week": 11,
+					"opp_guid": "steve fischer",
+					"pts": 155.09,
+					"opp_pts": 88.83,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2013",
+					"week": 5,
+					"opp_guid": "Matthew",
+					"pts": 94.13,
+					"opp_pts": 161.95,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2013",
+					"week": 13,
+					"opp_guid": "Michael",
+					"pts": 148.75,
+					"opp_pts": 149.61,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.46153846153846156,
+				"po_win_pct": null,
+				"close_win_pct": 0
+			},
+			"h2h": [
+				{
+					"key": "Adam",
+					"nickname": "Adam",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 224.31,
+					"pa": 287.53999999999996
+				},
+				{
+					"key": "Michael",
+					"nickname": "Michael",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 274.1,
+					"pa": 240.06
+				},
+				{
+					"key": "Bryan",
+					"nickname": "Bryan",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 114.02,
+					"pa": 87.32
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 113.83,
+					"pa": 97.59
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 94.13,
+					"pa": 161.95
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 102.34,
+					"pa": 104.16
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 113.21,
+					"pa": 82.51
+				},
+				{
+					"key": "Eric",
+					"nickname": "Eric",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 84.37,
+					"pa": 105.62
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 131.42,
+					"pa": 135.12
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 119.81,
+					"pa": 72.86
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 155.09,
+					"pa": 88.83
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"trades": 1
+				},
+				{
+					"key": "Joe",
+					"nickname": "Joe",
+					"trades": 1
+				}
+			],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 89,
+				"loyalty": 14,
+				"luck": 41,
+				"cowardice": 70
+			}
+		},
+		{
+			"key": "Bryan#t11",
+			"nicknames": [
+				"Bryan"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.11",
+					"team_name": "SuckMyVick",
+					"rank": 11,
+					"playoff_seed": 10,
+					"wins": 5,
+					"losses": 8,
+					"ties": 0,
+					"points_for": 1469.21,
+					"points_against": 1508.8399999999997,
+					"draft_grade": null,
+					"moves": 10,
+					"trades": 0,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 5,
+				"losses": 8,
+				"win_pct": 0.38461538461538464,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 113.01615384615386,
+				"pa_pg": 116.06461538461537,
+				"close_record": {
+					"w": 0,
+					"l": 2
+				},
+				"moves": 10,
+				"trades": 0,
+				"best_week": {
+					"season": "2012",
+					"week": 8,
+					"opp_guid": "--hidden--#t10",
+					"pts": 141.03,
+					"opp_pts": 106.77,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 12,
+					"opp_guid": "Michael_Horgan",
+					"pts": 90.51,
+					"opp_pts": 63.86,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 8,
+					"opp_guid": "--hidden--#t10",
+					"pts": 141.03,
+					"opp_pts": 106.77,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 5,
+					"opp_guid": "Mark",
+					"pts": 107.46,
+					"opp_pts": 157.12,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 3,
+					"opp_guid": "steve fischer",
+					"pts": 128.2,
+					"opp_pts": 138.86,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.38461538461538464,
+				"po_win_pct": null,
+				"close_win_pct": 0
+			},
+			"h2h": [
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 2,
+					"l": 0,
+					"t": 0,
+					"pf": 209.23000000000002,
+					"pa": 165.66
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 221.18,
+					"pa": 233.48000000000002
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 128.2,
+					"pa": 138.86
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 122.38,
+					"pa": 107.33
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 107.46,
+					"pa": 157.12
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 106.51,
+					"pa": 118.03
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 119.66,
+					"pa": 95.38
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 141.03,
+					"pa": 106.77
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 118.19,
+					"pa": 120.83
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 95.7,
+					"pa": 139.03
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 99.67,
+					"pa": 126.35
+				}
+			],
+			"trade_partners": [],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 7,
+				"loyalty": 45,
+				"luck": 39,
+				"cowardice": 70
+			}
+		},
+		{
+			"key": "Bryan#t2",
+			"nicknames": [
+				"Bryan"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.2",
+					"team_name": "Hut",
+					"rank": 7,
+					"playoff_seed": 11,
+					"wins": 4,
+					"losses": 9,
+					"ties": 0,
+					"points_for": 1538.81,
+					"points_against": 1753.5,
+					"draft_grade": null,
+					"moves": 6,
+					"trades": 1,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 4,
+				"losses": 9,
+				"win_pct": 0.3076923076923077,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 118.36999999999999,
+				"pa_pg": 134.8846153846154,
+				"close_record": {
+					"w": 0,
+					"l": 1
+				},
+				"moves": 6,
+				"trades": 1,
+				"best_week": {
+					"season": "2012",
+					"week": 10,
+					"opp_guid": "--hidden--#t10",
+					"pts": 159.72,
+					"opp_pts": 161.04,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 2,
+					"opp_guid": "--hidden--#t12",
+					"pts": 88.26,
+					"opp_pts": 160.15,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 16,
+					"opp_guid": "Michael_Horgan",
+					"pts": 155.18,
+					"opp_pts": 110.34,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 2,
+					"opp_guid": "--hidden--#t12",
+					"pts": 88.26,
+					"opp_pts": 160.15,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 10,
+					"opp_guid": "--hidden--#t10",
+					"pts": 159.72,
+					"opp_pts": 161.04,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.3076923076923077,
+				"po_win_pct": null,
+				"close_win_pct": 0
+			},
+			"h2h": [
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 276.26,
+					"pa": 262
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 1,
+					"l": 1,
+					"t": 0,
+					"pf": 229.60000000000002,
+					"pa": 283.73
+				},
+				{
+					"key": "Michael_Horgan",
+					"nickname": "Michael_Horgan",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 103.55,
+					"pa": 143.95
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 98.84,
+					"pa": 154.76
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 104.48,
+					"pa": 154.24
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 90.97,
+					"pa": 110.84
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 115.83,
+					"pa": 91.54
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 123.43,
+					"pa": 135.73
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 109.78,
+					"pa": 156
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 159.72,
+					"pa": 161.04
+				},
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 126.35,
+					"pa": 99.67
+				}
+			],
+			"trade_partners": [
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"trades": 1
+				}
+			],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 2,
+				"loyalty": 49,
+				"luck": 6,
+				"cowardice": 70
+			}
+		},
+		{
+			"key": "Michael_Horgan",
+			"nicknames": [
+				"Michael_Horgan"
+			],
+			"seasons": [
+				{
+					"season": "2012",
+					"team_key": "273.l.374676.t.3",
+					"team_name": "BurrestedDevelopment",
+					"rank": 8,
+					"playoff_seed": 12,
+					"wins": 3,
+					"losses": 10,
+					"ties": 0,
+					"points_for": 1318.49,
+					"points_against": 1433.16,
+					"draft_grade": null,
+					"moves": 31,
+					"trades": 0,
+					"num_teams": 12
+				}
+			],
+			"career": {
+				"seasons_played": 1,
+				"wins": 3,
+				"losses": 10,
+				"win_pct": 0.23076923076923078,
+				"championships": [],
+				"last_places": [],
+				"runner_ups": [],
+				"playoff_record": {
+					"w": 0,
+					"l": 0
+				},
+				"ppg": 101.42230769230767,
+				"pa_pg": 110.24307692307693,
+				"close_record": {
+					"w": 0,
+					"l": 2
+				},
+				"moves": 31,
+				"trades": 0,
+				"best_week": {
+					"season": "2012",
+					"week": 3,
+					"opp_guid": "Bryan#t2",
+					"pts": 143.95,
+					"opp_pts": 103.55,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_week": {
+					"season": "2012",
+					"week": 12,
+					"opp_guid": "Bryan#t11",
+					"pts": 63.86,
+					"opp_pts": 90.51,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"biggest_win": {
+					"season": "2012",
+					"week": 7,
+					"opp_guid": "Matthew",
+					"pts": 117.64,
+					"opp_pts": 71.53,
+					"won": true,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"worst_beating": {
+					"season": "2012",
+					"week": 16,
+					"opp_guid": "Bryan#t2",
+					"pts": 110.34,
+					"opp_pts": 155.18,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": true
+				},
+				"heartbreak": {
+					"season": "2012",
+					"week": 9,
+					"opp_guid": "Kevin Mulholland",
+					"pts": 134.49,
+					"opp_pts": 157.46,
+					"won": false,
+					"tie": false,
+					"playoffs": false,
+					"consolation": false
+				},
+				"reg_win_pct": 0.23076923076923078,
+				"po_win_pct": null,
+				"close_win_pct": 0
+			},
+			"h2h": [
+				{
+					"key": "Bryan#t11",
+					"nickname": "Bryan [Bryan#t11]",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 165.66,
+					"pa": 209.23000000000002
+				},
+				{
+					"key": "j-mart",
+					"nickname": "j-mart",
+					"w": 0,
+					"l": 2,
+					"t": 0,
+					"pf": 170.94,
+					"pa": 208.04000000000002
+				},
+				{
+					"key": "Bryan#t2",
+					"nickname": "Bryan [Bryan#t2]",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 143.95,
+					"pa": 103.55
+				},
+				{
+					"key": "--hidden--#t12",
+					"nickname": "--hidden--#t12",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 123.32,
+					"pa": 126.69
+				},
+				{
+					"key": "--hidden--#t4",
+					"nickname": "--hidden--#t4",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 87.74,
+					"pa": 122.43
+				},
+				{
+					"key": "steve fischer",
+					"nickname": "steve fischer",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 101.93,
+					"pa": 122.21
+				},
+				{
+					"key": "Matthew",
+					"nickname": "Matthew",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 117.64,
+					"pa": 71.53
+				},
+				{
+					"key": "Mark",
+					"nickname": "Mark",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 94.43,
+					"pa": 101.08
+				},
+				{
+					"key": "Kevin Mulholland",
+					"nickname": "Kevin Mulholland",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 134.49,
+					"pa": 157.46
+				},
+				{
+					"key": "josh sternlieb",
+					"nickname": "josh sternlieb",
+					"w": 1,
+					"l": 0,
+					"t": 0,
+					"pf": 103.81,
+					"pa": 95.87
+				},
+				{
+					"key": "--hidden--#t10",
+					"nickname": "--hidden--#t10",
+					"w": 0,
+					"l": 1,
+					"t": 0,
+					"pf": 74.58,
+					"pa": 115.07
+				}
+			],
+			"trade_partners": [],
+			"nemesis": null,
+			"victim": null,
+			"suggested_stats": {
+				"aggression": 66,
+				"loyalty": 23,
+				"luck": 43,
+				"cowardice": 70
+			}
+		}
+	]
+}

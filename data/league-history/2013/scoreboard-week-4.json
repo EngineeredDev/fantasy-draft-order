@@ -1,0 +1,683 @@
+{
+	"league_key": "314.l.538793",
+	"league_id": "538793",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2013/f1/538793",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 12,
+	"edit_key": "16",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1388393744",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "273_374676",
+	"renewed": "331_584741",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 16,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "16",
+	"start_week": "1",
+	"start_date": "2013-09-05",
+	"end_week": "16",
+	"end_date": "2013-12-23",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2013",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=1&mid2=5",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.5",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.1",
+						"team_id": "1",
+						"name": "waka Flacco flame",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_12.png"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 4,
+						"number_of_moves": 24,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "730",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "97.59"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "107.22"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.5",
+						"team_id": "5",
+						"name": "The Heisenburglers",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 7,
+						"number_of_moves": 46,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "--hidden--",
+								"guid": "--hidden--",
+								"felo_score": "682",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "113.83"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "81.45"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=2&mid2=4",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.2",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.2",
+						"team_id": "2",
+						"name": "50ShadesofRay",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 3,
+						"number_of_moves": 41,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "616",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "181.11"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "121.40"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.4",
+						"team_id": "4",
+						"name": "Aaron's Got a Gun",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 5,
+						"number_of_moves": 15,
+						"number_of_trades": "6",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Mark",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "581",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "144.29"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "96.37"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=3&mid2=12",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.12",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.3",
+						"team_id": "3",
+						"name": "Dr. Andre Nosedic",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 9,
+						"number_of_moves": 23,
+						"number_of_trades": "4",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "596",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "91.95"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "101.56"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.12",
+						"team_id": "12",
+						"name": "Demaryius TargArian",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 5,
+						"waiver_priority": 12,
+						"number_of_moves": 17,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "669",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "100.92"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "107.33"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=6&mid2=11",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.11",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.6",
+						"team_id": "6",
+						"name": "Joe Buck Yourself",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 8,
+						"number_of_moves": 24,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "774",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "111.94"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "105.22"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.11",
+						"team_id": "11",
+						"name": "Hut",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"previous_season_team_rank": 7,
+						"waiver_priority": 6,
+						"number_of_moves": 13,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "684",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "138.91"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "107.88"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=7&mid2=10",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.7",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.7",
+						"team_id": "7",
+						"name": "Joe",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"waiver_priority": 11,
+						"number_of_moves": 34,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/7/draftrecap",
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "787",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "143.88"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "116.48"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.10",
+						"team_id": "10",
+						"name": "The Birds of War",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/24672005753_c54031c8e8.jpg"
+							}
+						],
+						"waiver_priority": 1,
+						"number_of_moves": 58,
+						"number_of_trades": "6",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/10/draftrecap",
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "634",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "122.83"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "105.78"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2013-09-24",
+				"week_end": "2013-09-30",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/recap?week=4&mid1=8&mid2=9",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "314.l.538793.t.9",
+				"teams": [
+					{
+						"team_key": "314.l.538793.t.8",
+						"team_id": "8",
+						"name": "All Day 2K",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_4.png"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 2,
+						"number_of_moves": 17,
+						"number_of_trades": "5",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "583",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "119.38"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "110.52"
+						}
+					},
+					{
+						"team_key": "314.l.538793.t.9",
+						"team_id": "9",
+						"name": "Im Sorry FredJackson",
+						"url": "https://football.fantasysports.yahoo.com/2013/f1/538793/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25201678291_b204f89581.jpg"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 10,
+						"number_of_moves": 25,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2013/f1/538793/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "643",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "131.05"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "110.56"
+						}
+					}
+				]
+			}
+		],
+		"week": "4"
+	}
+}

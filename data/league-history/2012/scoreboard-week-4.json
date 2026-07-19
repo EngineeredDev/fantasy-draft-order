@@ -1,0 +1,645 @@
+{
+	"league_key": "273.l.374676",
+	"league_id": "374676",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2012/f1/374676",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 12,
+	"edit_key": "16",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1357339219",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "",
+	"renewed": "314_538793",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 16,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "16",
+	"start_week": "1",
+	"start_date": "2012-09-05",
+	"end_week": "16",
+	"end_date": "2012-12-24",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2012",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=1&mid2=5",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.1",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.1",
+						"team_id": "1",
+						"name": "waka Flacco flame",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_12.png"
+							}
+						],
+						"waiver_priority": 12,
+						"number_of_moves": 16,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "766",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "160.48"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "100.24"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.5",
+						"team_id": "5",
+						"name": "Rice Rice Baby",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 8,
+						"number_of_moves": 15,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "672",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "124.10"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "110.60"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=2&mid2=4",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.4",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.2",
+						"team_id": "2",
+						"name": "Hut",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 6,
+						"number_of_moves": 6,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "714",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "98.84"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "108.77"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.4",
+						"team_id": "4",
+						"name": "Multiple Gore-Gasms",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_4.png"
+							}
+						],
+						"waiver_priority": 5,
+						"number_of_moves": 9,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "--hidden--",
+								"guid": "--hidden--",
+								"felo_score": "566",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "154.76"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "102.53"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=3&mid2=12",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.12",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.3",
+						"team_id": "3",
+						"name": "BurrestedDevelopment",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 4,
+						"number_of_moves": 31,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Michael_Horgan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4548/38786839391_f1754f_64sq.jpg",
+								"felo_score": "587",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "123.32"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "124.80"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.12",
+						"team_id": "12",
+						"name": "Early Morning Doucet",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_9.png"
+							}
+						],
+						"waiver_priority": 10,
+						"number_of_moves": 24,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "--hidden--",
+								"guid": "--hidden--",
+								"felo_score": "554",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "126.69"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "99.13"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=6&mid2=11",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.11",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.6",
+						"team_id": "6",
+						"name": "Smoke a Bowe",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 2,
+						"number_of_moves": 19,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "590",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "107.33"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "110.07"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.11",
+						"team_id": "11",
+						"name": "SuckMyVick",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"waiver_priority": 3,
+						"number_of_moves": 10,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "681",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "122.38"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "118.31"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=7&mid2=10",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.10",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.7",
+						"team_id": "7",
+						"name": "zyg",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 1,
+						"number_of_moves": 10,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "Mark",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "593",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "144.18"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "105.52"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.10",
+						"team_id": "10",
+						"name": "The Big Tebowskis",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 11,
+						"number_of_moves": 54,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "--hidden--",
+								"guid": "--hidden--",
+								"felo_score": "721",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "164.35"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "137.81"
+						}
+					}
+				]
+			},
+			{
+				"week": "4",
+				"week_start": "2012-09-25",
+				"week_end": "2012-10-01",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2012/f1/374676/recap?week=4&mid1=8&mid2=9",
+				"matchup_recap_title": "",
+				"is_tied": 0,
+				"winner_team_key": "273.l.374676.t.8",
+				"teams": [
+					{
+						"team_key": "273.l.374676.t.8",
+						"team_id": "8",
+						"name": "Joe Buck Yourself",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"waiver_priority": 9,
+						"number_of_moves": 14,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "145.96"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "128.21"
+						}
+					},
+					{
+						"team_key": "273.l.374676.t.9",
+						"team_id": "9",
+						"name": "Taking B-Frank's $",
+						"url": "https://football.fantasysports.yahoo.com/2012/f1/374676/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_9.png"
+							}
+						],
+						"waiver_priority": 7,
+						"number_of_moves": 26,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 0,
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "723",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "130.66"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "4",
+							"total": "114.80"
+						}
+					}
+				]
+			}
+		],
+		"week": "4"
+	}
+}

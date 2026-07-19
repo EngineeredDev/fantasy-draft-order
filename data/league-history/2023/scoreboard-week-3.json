@@ -1,0 +1,876 @@
+{
+	"league_key": "423.l.187882",
+	"league_id": "187882",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2023/f1/187882",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 14,
+	"edit_key": "17",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1704958850",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "414_590006",
+	"renewed": "449_159120",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 17,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "17",
+	"start_week": "1",
+	"start_date": "2023-09-07",
+	"end_week": "17",
+	"end_date": "2024-01-01",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2023",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=1&mid2=8",
+				"matchup_recap_title": "I don’t have a Chubb Dominates My Fantasy Team in Week 3 Showdown",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.1",
+						"grade": "A+"
+					},
+					{
+						"team_key": "423.l.187882.t.8",
+						"grade": "D+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.1",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.1",
+						"team_id": "1",
+						"name": "My Chubb is back",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1_j.png"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 11,
+						"faab_balance": "0",
+						"number_of_moves": 26,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "723",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "128.32"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "92.90"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.8",
+						"team_id": "8",
+						"name": "Fuck Jack Doyle",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://secure.gravatar.com/avatar/6c64090ad13f29d6fc629a8881a5a9d9?d=https%3A%2F%2Fs.yimg.com%2Fdh%2Fap%2Ffantasy%2Fimg%2Fprofile_96.png&s=96&r=r"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 4,
+						"faab_balance": "100",
+						"number_of_moves": 9,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "Nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "598",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "110.68"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "112.55"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=2&mid2=4",
+				"matchup_recap_title": "Amendonuts Dominates A Team Has No Name in Week 3",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.2",
+						"grade": "D"
+					},
+					{
+						"team_key": "423.l.187882.t.4",
+						"grade": "A"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.4",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.2",
+						"team_id": "2",
+						"name": "A Team Has No Name",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 5,
+						"waiver_priority": 6,
+						"faab_balance": "43",
+						"number_of_moves": 25,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "884",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "91.18"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "114.23"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.4",
+						"team_id": "4",
+						"name": "Amendonuts",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 13,
+						"faab_balance": "48",
+						"number_of_moves": 30,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "813",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "118.68"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "116.87"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=3&mid2=12",
+				"matchup_recap_title": "Saquonda Forever Dominates AllgeieRB1 with a Crushing Victory",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.3",
+						"grade": "D-"
+					},
+					{
+						"team_key": "423.l.187882.t.12",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.12",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.3",
+						"team_id": "3",
+						"name": "AllgeieRB1",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/22c2156a06ed5afe28d5733bbe5473d73af22ed32a07796e62c3807d882d366e.jpg"
+							}
+						],
+						"previous_season_team_rank": 11,
+						"waiver_priority": 8,
+						"faab_balance": "0",
+						"number_of_moves": 33,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "704",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "110.71"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "120.27"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.12",
+						"team_id": "12",
+						"name": "Saquonda Forever",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/8459f44ecb47c09413a67f52b597d927e7383aa0cc16986daadd5be23c2313ed.jpg"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 14,
+						"faab_balance": "0",
+						"number_of_moves": 41,
+						"number_of_trades": "4",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "702",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "192.40"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "109.67"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=5&mid2=13",
+				"matchup_recap_title": "Can You Diggs It? Triumphs Over Annual Donation in Close Matchup",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.5",
+						"grade": "C"
+					},
+					{
+						"team_key": "423.l.187882.t.13",
+						"grade": "B"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.13",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.5",
+						"team_id": "5",
+						"name": "Annual Donation",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_2.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 12,
+						"faab_balance": "0",
+						"number_of_moves": 29,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "jonathan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "634",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "105.48"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "105.84"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.13",
+						"team_id": "13",
+						"name": "Can You Diggs It?",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/13",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/43849816475_d3e471.jpg"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 1,
+						"faab_balance": "35",
+						"number_of_moves": 9,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/13/draftrecap",
+						"managers": [
+							{
+								"manager_id": "13",
+								"nickname": "nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "599",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "107.18"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "114.97"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=6&mid2=10",
+				"matchup_recap_title": "Hurts when I pee Dominates Bad Grandpa in Fantasy Showdown",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.6",
+						"grade": "D"
+					},
+					{
+						"team_key": "423.l.187882.t.10",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.10",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.6",
+						"team_id": "6",
+						"name": "Bad Grandpa",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/b9e37f925b3bf635dcc8c844890842cb84b1a15bd40644de64e75e0be0d36aa2.jpg"
+							}
+						],
+						"previous_season_team_rank": 7,
+						"waiver_priority": 5,
+						"faab_balance": "74",
+						"number_of_moves": 13,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "653",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "97.09"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "105.36"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.10",
+						"team_id": "10",
+						"name": "Hurts when I pee",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/513e543aba46726f11641a172610ffdc207c29dc646baaf8bda9aea929d54d2e.jpg"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 3,
+						"faab_balance": "29",
+						"number_of_moves": 11,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/10/draftrecap",
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "Martin",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/c2533464-c369-449e-9952-7af6d24bfa9cPk_64sq.jpg",
+								"felo_score": "621",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "164.25"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "110.33"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=7&mid2=14",
+				"matchup_recap_title": "CordarRB1 Patterson dominates Tickle My Pickles in Week 3 matchup",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.7",
+						"grade": "A+"
+					},
+					{
+						"team_key": "423.l.187882.t.14",
+						"grade": "C"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.7",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.7",
+						"team_id": "7",
+						"name": "CordarRB1 Patterson",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/28887483656_3f0963c059.jpg"
+							}
+						],
+						"previous_season_team_rank": 8,
+						"waiver_priority": 9,
+						"faab_balance": "1",
+						"number_of_moves": 38,
+						"number_of_trades": "4",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/7/draftrecap",
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "610",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "163.50"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "124.41"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.14",
+						"team_id": "14",
+						"name": "Tickle My Pickles",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/14",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_5.png"
+							}
+						],
+						"previous_season_team_rank": 14,
+						"waiver_priority": 7,
+						"faab_balance": "13",
+						"number_of_moves": 52,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/14/draftrecap",
+						"managers": [
+							{
+								"manager_id": "14",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "790",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "142.79"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "118.16"
+						}
+					}
+				]
+			},
+			{
+				"week": "3",
+				"week_start": "2023-09-19",
+				"week_end": "2023-09-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/recap?week=3&mid1=9&mid2=11",
+				"matchup_recap_title": "Ging and JuJu dominates Dotson We’ve got Dotson Here! with a Grade A performance",
+				"matchup_grades": [
+					{
+						"team_key": "423.l.187882.t.9",
+						"grade": "A"
+					},
+					{
+						"team_key": "423.l.187882.t.11",
+						"grade": "D"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "423.l.187882.t.9",
+				"teams": [
+					{
+						"team_key": "423.l.187882.t.9",
+						"team_id": "9",
+						"name": "Ging and Jews",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25294390196_a0c0ffc8df.jpg"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 10,
+						"faab_balance": "14",
+						"number_of_moves": 18,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "702",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "116.54"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "112.04"
+						}
+					},
+					{
+						"team_key": "423.l.187882.t.11",
+						"team_id": "11",
+						"name": "Dotson We’ve got Dotson Here!",
+						"url": "https://football.fantasysports.yahoo.com/2023/f1/187882/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_4.png"
+							}
+						],
+						"previous_season_team_rank": 13,
+						"waiver_priority": 2,
+						"faab_balance": "0",
+						"number_of_moves": 37,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2023/f1/187882/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "578",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "88.39"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "3",
+							"total": "113.25"
+						}
+					}
+				]
+			}
+		],
+		"week": "3"
+	}
+}

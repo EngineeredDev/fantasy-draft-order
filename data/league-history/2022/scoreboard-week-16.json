@@ -1,0 +1,758 @@
+{
+	"league_key": "414.l.590006",
+	"league_id": "590006",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2022/f1/590006",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 14,
+	"edit_key": "17",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1673508456",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "406_260793",
+	"renewed": "423_187882",
+	"felo_tier": "gold",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 17,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "17",
+	"start_week": "1",
+	"start_date": "2022-09-08",
+	"end_week": "17",
+	"end_date": "2023-01-03",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2022",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=1&mid2=5",
+				"matchup_recap_title": "Annual Donation outperform projections, defeat Rip kickers, 151.79-145.98",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.1",
+						"grade": "A-"
+					},
+					{
+						"team_key": "414.l.590006.t.5",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.5",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.1",
+						"team_id": "1",
+						"name": "Rip kickers",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1_j.png"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 9,
+						"faab_balance": "2",
+						"number_of_moves": 23,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "702",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "145.98"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "129.23"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.5",
+						"team_id": "5",
+						"name": "Annual Donation",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_2.png"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 4,
+						"faab_balance": "0",
+						"number_of_moves": 31,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "jonathan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "729",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "151.79"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "128.51"
+						}
+					}
+				]
+			},
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=2&mid2=13",
+				"matchup_recap_title": "AllgeieRB1 defy projections, knock off Have a Fields Day in 134.19-80.55 rout",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.2",
+						"grade": "D"
+					},
+					{
+						"team_key": "414.l.590006.t.13",
+						"grade": "A-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.13",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.2",
+						"team_id": "2",
+						"name": "Have a Fields Day",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/60f7246a44cc4ed698005307043891b329acb13e63079f173ec8e1b825344010.jpg"
+							}
+						],
+						"previous_season_team_rank": 7,
+						"waiver_priority": 7,
+						"faab_balance": "36",
+						"number_of_moves": 25,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Martin",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/c2533464-c369-449e-9952-7af6d24bfa9cPk_64sq.jpg",
+								"felo_score": "698",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "80.55"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "104.60"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.13",
+						"team_id": "13",
+						"name": "AllgeieRB1",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/13",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/22c2156a06ed5afe28d5733bbe5473d73af22ed32a07796e62c3807d882d366e.jpg"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 10,
+						"faab_balance": "0",
+						"number_of_moves": 29,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/13/draftrecap",
+						"managers": [
+							{
+								"manager_id": "13",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "689",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "134.19"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "111.65"
+						}
+					}
+				]
+			},
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=3&mid2=12",
+				"matchup_recap_title": "A Team Has No Name defeat Oh No - We Suck Again! for third straight win, 87.35-77.34",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.3",
+						"grade": "C"
+					},
+					{
+						"team_key": "414.l.590006.t.12",
+						"grade": "D"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.3",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.3",
+						"team_id": "3",
+						"name": "A Team Has No Name",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 6,
+						"faab_balance": "8",
+						"number_of_moves": 21,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "855",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "87.35"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "103.16"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.12",
+						"team_id": "12",
+						"name": "Oh No - We Suck Again!",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/be3d6af33b9b88414dff9ec28e680362dfc03ffcfec22e69280692f52c7daa1f.jpg"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 11,
+						"faab_balance": "0",
+						"number_of_moves": 67,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "589",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "77.34"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "93.15"
+						}
+					}
+				]
+			},
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=4&mid2=7",
+				"matchup_recap_title": "Amendonuts outperform expectations, defeat The Adams Family in 157.45-95.62 blowout",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.4",
+						"grade": "A+"
+					},
+					{
+						"team_key": "414.l.590006.t.7",
+						"grade": "D"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.4",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.4",
+						"team_id": "4",
+						"name": "Amendonuts",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 5,
+						"faab_balance": "0",
+						"number_of_moves": 40,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "823",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "157.45"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "132.27"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.7",
+						"team_id": "7",
+						"name": "The Adams Family",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/43849816475_d3e471.jpg"
+							}
+						],
+						"previous_season_team_rank": 11,
+						"waiver_priority": 3,
+						"faab_balance": "80",
+						"number_of_moves": 17,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/7/draftrecap",
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "575",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "95.62"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "123.16"
+						}
+					}
+				]
+			},
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=6&mid2=11",
+				"matchup_recap_title": "Bad Grandpa knock off Fuck Jack Doyle in 151.07-83.56 beatdown",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.6",
+						"grade": "A"
+					},
+					{
+						"team_key": "414.l.590006.t.11",
+						"grade": "F"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.6",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.6",
+						"team_id": "6",
+						"name": "Bad Grandpa",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/b9e37f925b3bf635dcc8c844890842cb84b1a15bd40644de64e75e0be0d36aa2.jpg"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 8,
+						"faab_balance": "35",
+						"number_of_moves": 24,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "730",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "151.07"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "121.21"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.11",
+						"team_id": "11",
+						"name": "Fuck Jack Doyle",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://secure.gravatar.com/avatar/6c64090ad13f29d6fc629a8881a5a9d9?d=https%3A%2F%2Fs.yimg.com%2Fdh%2Fap%2Ffantasy%2Fimg%2Fprofile_96.png&s=96&r=r"
+							}
+						],
+						"previous_season_team_rank": 13,
+						"waiver_priority": 2,
+						"faab_balance": "100",
+						"number_of_moves": 5,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "Nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "766",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "83.56"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "101.75"
+						}
+					}
+				]
+			},
+			{
+				"week": "16",
+				"week_start": "2022-12-20",
+				"week_end": "2022-12-26",
+				"status": "postevent",
+				"is_playoffs": "1",
+				"is_consolation": "1",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/recap?week=16&mid1=8&mid2=9",
+				"matchup_recap_title": "CordarRB1 Patterson defy predictions, defeat Ging and Jewce in 109.68-85.84 rout",
+				"matchup_grades": [
+					{
+						"team_key": "414.l.590006.t.8",
+						"grade": "D"
+					},
+					{
+						"team_key": "414.l.590006.t.9",
+						"grade": "B"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "414.l.590006.t.9",
+				"teams": [
+					{
+						"team_key": "414.l.590006.t.8",
+						"team_id": "8",
+						"name": "Ging and Jewce",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25294390196_a0c0ffc8df.jpg"
+							}
+						],
+						"previous_season_team_rank": 8,
+						"waiver_priority": 14,
+						"faab_balance": "21",
+						"number_of_moves": 20,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "731",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "85.84"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "121.85"
+						}
+					},
+					{
+						"team_key": "414.l.590006.t.9",
+						"team_id": "9",
+						"name": "CordarRB1 Patterson",
+						"url": "https://football.fantasysports.yahoo.com/2022/f1/590006/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/28887483656_3f0963c059.jpg"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 12,
+						"faab_balance": "0",
+						"number_of_moves": 72,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2022/f1/590006/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "705",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "109.68"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "16",
+							"total": "90.79"
+						}
+					}
+				]
+			}
+		],
+		"week": "16"
+	}
+}

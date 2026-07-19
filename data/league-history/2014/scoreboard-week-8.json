@@ -1,0 +1,744 @@
+{
+	"league_key": "331.l.584741",
+	"league_id": "584741",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2014/f1/584741",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 12,
+	"edit_key": "16",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1420099971",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "314_538793",
+	"renewed": "348_173206",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 16,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "16",
+	"start_week": "1",
+	"start_date": "2014-09-04",
+	"end_week": "16",
+	"end_date": "2014-12-22",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2014",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=1&mid2=9",
+				"matchup_recap_title": "Pimpin' Ain't Breesy Picks Up Victory over Luck dynasty",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.1",
+						"grade": "C"
+					},
+					{
+						"team_key": "331.l.584741.t.9",
+						"grade": "B"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.9",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.1",
+						"team_id": "1",
+						"name": "Luck dynasty",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_12.png"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 6,
+						"number_of_moves": 24,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "694",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "107.57"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "121.64"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.9",
+						"team_id": "9",
+						"name": "Pimpin' Ain't Breesy",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_7.png"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 2,
+						"number_of_moves": 18,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "682",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "125.05"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "123.19"
+						}
+					}
+				]
+			},
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=2&mid2=8",
+				"matchup_recap_title": "Hut Gets Comeback Stunner Against Demaryius TargArian to Grab Seventh Place",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.2",
+						"grade": "C"
+					},
+					{
+						"team_key": "331.l.584741.t.8",
+						"grade": "A"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.8",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.2",
+						"team_id": "2",
+						"name": "Demaryius TargArian",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 5,
+						"number_of_moves": 25,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "612",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "108.72"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "110.55"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.8",
+						"team_id": "8",
+						"name": "Hut",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/dh/ap/fantasy/img/profile_96.png"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 8,
+						"number_of_moves": 9,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "662",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "124.04"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "98.14"
+						}
+					}
+				]
+			},
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=3&mid2=7",
+				"matchup_recap_title": "Ted Ginn And Juice Put the Stamp on Ging and Jewce, Streak Climbs to Three",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.3",
+						"grade": "B-"
+					},
+					{
+						"team_key": "331.l.584741.t.7",
+						"grade": "B"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.3",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.3",
+						"team_id": "3",
+						"name": "Ted Ginn And Juice",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25201678291_b204f89581.jpg"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 3,
+						"number_of_moves": 22,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "805",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "131.49"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "135.86"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.7",
+						"team_id": "7",
+						"name": "Ging and Jewce",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25294390196_a0c0ffc8df.jpg"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 7,
+						"number_of_moves": 26,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/7/draftrecap",
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "596",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "126.54"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "119.15"
+						}
+					}
+				]
+			},
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=4&mid2=6",
+				"matchup_recap_title": "The Birds of War Gets Win Against Romophobic, Tacks On Eighth Straight Win",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.4",
+						"grade": "B+"
+					},
+					{
+						"team_key": "331.l.584741.t.6",
+						"grade": "C"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.4",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.4",
+						"team_id": "4",
+						"name": "The Birds of War",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/24672005753_c54031c8e8.jpg"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 9,
+						"number_of_moves": 50,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "735",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "138.86"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "130.44"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.6",
+						"team_id": "6",
+						"name": "Romophobic",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_4.png"
+							}
+						],
+						"previous_season_team_rank": 8,
+						"waiver_priority": 12,
+						"number_of_moves": 31,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "719",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "100.20"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "117.30"
+						}
+					}
+				]
+			},
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=5&mid2=12",
+				"matchup_recap_title": "Wes Coast Hip Hop Nudges Past Amendonuts, Grabs 11th Place",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.5",
+						"grade": "B"
+					},
+					{
+						"team_key": "331.l.584741.t.12",
+						"grade": "A-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.12",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.5",
+						"team_id": "5",
+						"name": "Amendonuts",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 5,
+						"waiver_priority": 1,
+						"number_of_moves": 36,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "586",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "130.61"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "114.24"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.12",
+						"team_id": "12",
+						"name": "Wes Coast Hip Hop",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"waiver_priority": 4,
+						"number_of_moves": 13,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "jonathan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "550",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "135.94"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "103.66"
+						}
+					}
+				]
+			},
+			{
+				"week": "8",
+				"week_start": "2014-10-21",
+				"week_end": "2014-10-27",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recap?week=8&mid1=10&mid2=11",
+				"matchup_recap_title": "Joe Gets Victory Against King Of The Hillman, Moves to Fourth Place",
+				"matchup_grades": [
+					{
+						"team_key": "331.l.584741.t.10",
+						"grade": "A"
+					},
+					{
+						"team_key": "331.l.584741.t.11",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "331.l.584741.t.10",
+				"teams": [
+					{
+						"team_key": "331.l.584741.t.10",
+						"team_id": "10",
+						"name": "Joe",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 11,
+						"number_of_moves": 20,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/10/draftrecap",
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "796",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "174.23"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "134.18"
+						}
+					},
+					{
+						"team_key": "331.l.584741.t.11",
+						"team_id": "11",
+						"name": "All bout da Benjamin",
+						"url": "https://football.fantasysports.yahoo.com/2014/f1/584741/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25238427561_1a010ed2b9.jpg"
+							}
+						],
+						"waiver_priority": 10,
+						"number_of_moves": 27,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 17,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "Martin",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/c2533464-c369-449e-9952-7af6d24bfa9cPk_64sq.jpg",
+								"felo_score": "589",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "160.78"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "8",
+							"total": "111.37"
+						}
+					}
+				]
+			}
+		],
+		"week": "8"
+	}
+}

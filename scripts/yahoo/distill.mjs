@@ -22,16 +22,27 @@ const read = (season, name) => {
 };
 const N = (x) => (x == null || x === '' ? 0 : Number(x));
 
+// Yahoo now returns guid "--hidden--" for other managers (privacy change since
+// the 2025 tinker.fail capture), so identity is keyed by EXACT nickname —
+// case matters: "nick" and "Nick" are two different people who coexist
+// 2018–2025. Same-season duplicates (two Bryans in 2012) and hidden profiles
+// get a #t<team_id> suffix so different people never merge silently; renames
+// and confirmed same-person merges go here by hand.
+const ALIASES = {
+  // 'Bryan#t2': 'Bryan',            // e.g. if the surviving Bryan owned t2 in 2012
+  // '--hidden--#t4': 'steve fischer', // e.g. once Matt identifies the mystery slots
+};
+
 // ---- gather ----------------------------------------------------------------
-const mgrs = new Map(); // guid -> record
-const mgr = (guid, nickname) => {
-  if (!mgrs.has(guid)) {
-    mgrs.set(guid, {
-      guid, nicknames: new Set(), seasons: [], games: [],
+const mgrs = new Map(); // manager key -> record
+const mgr = (key, nickname) => {
+  if (!mgrs.has(key)) {
+    mgrs.set(key, {
+      key, nicknames: new Set(), seasons: [], games: [],
       h2h: new Map(), tradePartners: new Map(),
     });
   }
-  const m = mgrs.get(guid);
+  const m = mgrs.get(key);
   if (nickname) m.nicknames.add(nickname);
   return m;
 };
@@ -46,12 +57,21 @@ for (const s of seasons) {
   if (!standings || !teams) { console.warn(`skipping ${season} (missing files)`); continue; }
 
   // team_key -> owner (primary manager; co-managers recorded as nicknames)
+  const counts = new Map();
+  for (const t of teams.teams) {
+    const n = (t.managers?.[0]?.nickname ?? '').trim() || '--hidden--';
+    counts.set(n, (counts.get(n) ?? 0) + 1);
+  }
   const owner = new Map();
   for (const t of teams.teams) {
     const prim = t.managers?.[0];
     if (!prim) continue;
-    owner.set(t.team_key, { guid: prim.guid, nickname: prim.nickname, team_name: t.name });
-    for (const co of t.managers.slice(1)) mgr(prim.guid, prim.nickname).nicknames.add(`co: ${co.nickname}`);
+    const n = (prim.nickname ?? '').trim() || '--hidden--';
+    const base = n === '--hidden--' || counts.get(n) > 1 ? `${n}#t${t.team_id}` : n;
+    const key = ALIASES[base] ?? base;
+    const display = n === '--hidden--' ? key : n;
+    owner.set(t.team_key, { guid: key, nickname: display, team_name: t.name });
+    for (const co of t.managers.slice(1)) mgr(key, display).nicknames.add(`co: ${co.nickname}`);
   }
 
   const numTeams = N(standings.num_teams) || teams.teams.length;
@@ -83,7 +103,7 @@ for (const s of seasons) {
       const [a, b] = mu.teams;
       const oa = owner.get(a.team_key), ob = owner.get(b.team_key);
       if (!oa || !ob) continue;
-      const pa = N(a.team_points?.total), pb = N(b.team_points?.total);
+      const pa = N(a.points?.total ?? a.team_points?.total), pb = N(b.points?.total ?? b.team_points?.total);
       const consolation = mu.is_consolation === '1' || mu.is_consolation === 1;
       const playoffs = (mu.is_playoffs === '1' || mu.is_playoffs === 1) && !consolation;
       for (const [me, opp, myPts, opPts] of [[oa, ob, pa, pb], [ob, oa, pb, pa]]) {
@@ -129,9 +149,11 @@ for (const s of seasons) {
   });
 }
 
-function nick(guid) {
-  const m = mgrs.get(guid);
-  return m ? [...m.nicknames].filter((n) => !n.startsWith('co: '))[0] ?? guid : guid;
+function nick(key) {
+  const m = mgrs.get(key);
+  const d = m ? [...m.nicknames].filter((n) => !n.startsWith('co: '))[0] ?? key : key;
+  // ambiguous displays (the two 2012 Bryans) carry their slot key
+  return d === key || !key.includes('#') ? d : `${d} [${key}]`;
 }
 
 // ---- aggregate -------------------------------------------------------------
@@ -147,7 +169,7 @@ const all = [...mgrs.values()].map((m) => {
   const champs = m.seasons.filter((s) => s.rank === 1).map((s) => s.season);
   const lasts = m.seasons.filter((s) => s.rank === s.num_teams).map((s) => s.season);
   return {
-    guid: m.guid,
+    key: m.key,
     nicknames: [...m.nicknames],
     seasons: m.seasons,
     career: {
@@ -168,9 +190,9 @@ const all = [...mgrs.values()].map((m) => {
       heartbreak: sorted(m.games.filter((g) => !g.won && !g.tie), (a, b) => b.pts - a.pts), // highest score in a loss
       reg_win_pct: wr(reg), po_win_pct: wr(po), close_win_pct: wr(close),
     },
-    h2h: [...m.h2h.entries()].map(([guid, r]) => ({ guid, nickname: nick(guid), ...r }))
+    h2h: [...m.h2h.entries()].map(([key, r]) => ({ key, nickname: nick(key), ...r }))
       .sort((a, b) => (b.w + b.l + b.t) - (a.w + a.l + a.t)),
-    trade_partners: [...m.tradePartners.entries()].map(([guid, n]) => ({ guid, nickname: nick(guid), trades: n })),
+    trade_partners: [...m.tradePartners.entries()].map(([key, n]) => ({ key, nickname: nick(key), trades: n })),
   };
 });
 
@@ -208,9 +230,16 @@ for (const m of all) {
 
 // ---- write -----------------------------------------------------------------
 all.sort((a, b) => b.career.seasons_played - a.career.seasons_played || b.career.win_pct - a.career.win_pct);
+
+// fresh output dir; filenames dedupe case-insensitively (APFS: nick vs Nick)
+fs.rmSync(path.join(ROOT, OUT), { recursive: true, force: true });
+fs.mkdirSync(path.join(ROOT, OUT), { recursive: true });
+const usedFiles = new Set();
+
 saveJSON(`${OUT}/managers-seed.json`, {
   generated_at: new Date().toISOString(),
   seasons_covered: seasons.map((s) => s.season),
+  identity: 'keyed by normalized nickname (Yahoo returns guid "--hidden--" now); merge renames via ALIASES in scripts/yahoo/distill.mjs',
   stat_formulas: {
     aggression: 'percentile of (moves + 2×trades) per season',
     loyalty: '0.6×tenure percentile + 0.4×(inverse waiver-churn percentile)',
@@ -225,12 +254,12 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 
 for (const m of all) {
   const c = m.career;
-  const name = nick(m.guid);
+  const name = nick(m.key);
   const lines = [
     `# ${name} — league dossier`,
     ``,
     `Nicknames: ${m.nicknames.join(', ')}  `,
-    `Yahoo GUID: \`${m.guid}\``,
+    `Manager key: \`${m.key}\` (nickname-derived — Yahoo hides GUIDs now; merge renames via ALIASES in scripts/yahoo/distill.mjs)`,
     ``,
     `## Career`,
     `- Seasons: ${c.seasons_played} (${m.seasons[0]?.season}–${m.seasons[m.seasons.length - 1]?.season})`,
@@ -266,8 +295,11 @@ for (const m of all) {
     `- Aggression ${m.suggested_stats.aggression} · Loyalty ${m.suggested_stats.loyalty} · Luck ${m.suggested_stats.luck} · Cowardice ${m.suggested_stats.cowardice}`,
     ``,
   ];
-  fs.mkdirSync(path.join(ROOT, OUT), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, OUT, `${slug(name)}.md`), lines.filter((l) => l !== null).join('\n'));
+  const base = slug(m.key) || 'manager';
+  let file = base;
+  for (let i = 2; usedFiles.has(file); i++) file = `${base}-${i}`;
+  usedFiles.add(file);
+  fs.writeFileSync(path.join(ROOT, OUT, `${file}.md`), lines.filter((l) => l !== null).join('\n'));
 }
 
 const alm = [
@@ -282,7 +314,7 @@ const alm = [
   `| Manager | Seasons | W–L | Win% | 🏆 | 💀 | PPG |`,
   `|---|---|---|---|---|---|---|`,
   ...all.map((m) =>
-    `| ${nick(m.guid)} | ${m.career.seasons_played} | ${m.career.wins}–${m.career.losses} | ${(m.career.win_pct * 100).toFixed(1)}% | ${m.career.championships.length || ''} | ${m.career.last_places.length || ''} | ${m.career.ppg.toFixed(1)} |`),
+    `| ${nick(m.key)} | ${m.career.seasons_played} | ${m.career.wins}–${m.career.losses} | ${(m.career.win_pct * 100).toFixed(1)}% | ${m.career.championships.length || ''} | ${m.career.last_places.length || ''} | ${m.career.ppg.toFixed(1)} |`),
   ``,
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, OUT, 'league-almanac.md'), alm);

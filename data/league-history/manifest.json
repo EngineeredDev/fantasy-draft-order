@@ -1,0 +1,145 @@
+{
+	"fetched_at": "2026-07-19T03:49:09.677Z",
+	"seasons": [
+		{
+			"season": "2025",
+			"league_key": "461.l.185083",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				17
+			]
+		},
+		{
+			"season": "2024",
+			"league_key": "449.l.159120",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				17
+			]
+		},
+		{
+			"season": "2023",
+			"league_key": "423.l.187882",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				17
+			]
+		},
+		{
+			"season": "2022",
+			"league_key": "414.l.590006",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				17
+			]
+		},
+		{
+			"season": "2021",
+			"league_key": "406.l.260793",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				17
+			]
+		},
+		{
+			"season": "2020",
+			"league_key": "399.l.97882",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2019",
+			"league_key": "390.l.124090",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2018",
+			"league_key": "380.l.158168",
+			"name": "tr fantasy football",
+			"num_teams": 14,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2017",
+			"league_key": "371.l.558840",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2016",
+			"league_key": "359.l.336079",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2015",
+			"league_key": "348.l.173206",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2014",
+			"league_key": "331.l.584741",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2013",
+			"league_key": "314.l.538793",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		},
+		{
+			"season": "2012",
+			"league_key": "273.l.374676",
+			"name": "tr fantasy football",
+			"num_teams": 12,
+			"weeks": [
+				1,
+				16
+			]
+		}
+	]
+}

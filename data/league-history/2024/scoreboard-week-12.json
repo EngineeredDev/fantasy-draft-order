@@ -1,0 +1,876 @@
+{
+	"league_key": "449.l.159120",
+	"league_id": "159120",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2024/f1/159120",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 14,
+	"edit_key": "17",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1736409191",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "423_187882",
+	"renewed": "461_185083",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 17,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "17",
+	"start_week": "1",
+	"start_date": "2024-09-05",
+	"end_week": "17",
+	"end_date": "2024-12-30",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2024",
+	"scoreboard": {
+		"matchups": [
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=1&mid2=11",
+				"matchup_recap_title": "Achane in the Membrane Leaves Amon ra da Allen train 2London in the Dust Like Old Homework!",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.1",
+						"grade": "D"
+					},
+					{
+						"team_key": "449.l.159120.t.11",
+						"grade": "B+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.11",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.1",
+						"team_id": "1",
+						"name": "Amon ra da Allen train 2London",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/1",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1_j.png"
+							}
+						],
+						"previous_season_team_rank": 10,
+						"waiver_priority": 12,
+						"faab_balance": "0",
+						"number_of_moves": 30,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/1/draftrecap",
+						"managers": [
+							{
+								"manager_id": "1",
+								"nickname": "j-mart",
+								"guid": "--hidden--",
+								"is_commissioner": "1",
+								"image_url": "https://s.yimg.com/ag/images/4571/38017689814_7496d5_64sq.jpg",
+								"felo_score": "677",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "66.36"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "97.18"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.11",
+						"team_id": "11",
+						"name": "Achane in the Membrane",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/11",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/ep/cx/blendr/v2/image-astrobot-png_1721951619861.png"
+							}
+						],
+						"previous_season_team_rank": 8,
+						"waiver_priority": 14,
+						"faab_balance": "0",
+						"number_of_moves": 40,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/11/draftrecap",
+						"managers": [
+							{
+								"manager_id": "11",
+								"nickname": "steve fischer",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4585/24884022838_4ec408_64sq.jpg",
+								"felo_score": "852",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "102.03"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "121.60"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=2&mid2=5",
+				"matchup_recap_title": "Annual Donation Shocks Lisan Al-Caleb with a Sizzling Win!",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.2",
+						"grade": "D+"
+					},
+					{
+						"team_key": "449.l.159120.t.5",
+						"grade": "A+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.5",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.2",
+						"team_id": "2",
+						"name": "Lisan Al-Caleb",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/2",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_11.png"
+							}
+						],
+						"previous_season_team_rank": 3,
+						"waiver_priority": 5,
+						"faab_balance": "8",
+						"number_of_moves": 31,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "C-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/2/draftrecap",
+						"managers": [
+							{
+								"manager_id": "2",
+								"nickname": "Eric",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "844",
+								"felo_tier": "platinum"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "90.08"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "87.92"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.5",
+						"team_id": "5",
+						"name": "Annual Donation",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/5",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_2.png"
+							}
+						],
+						"previous_season_team_rank": 12,
+						"waiver_priority": 3,
+						"faab_balance": "0",
+						"number_of_moves": 19,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/5/draftrecap",
+						"managers": [
+							{
+								"manager_id": "5",
+								"nickname": "jonathan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "598",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "131.05"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "101.79"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=3&mid2=7",
+				"matchup_recap_title": "CordarRB1 Patterson Steals Victory from Rock Laubester: A Grade-A Surprise!",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.3",
+						"grade": "C+"
+					},
+					{
+						"team_key": "449.l.159120.t.7",
+						"grade": "A"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.7",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.3",
+						"team_id": "3",
+						"name": "Azor Ahaisiah",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/3",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/22c2156a06ed5afe28d5733bbe5473d73af22ed32a07796e62c3807d882d366e.jpg"
+							}
+						],
+						"previous_season_team_rank": 4,
+						"waiver_priority": 8,
+						"faab_balance": "0",
+						"number_of_moves": 36,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/3/draftrecap",
+						"managers": [
+							{
+								"manager_id": "3",
+								"nickname": "Kevin Mulholland",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/4543/38435507815_ae62d4_64sq.jpg",
+								"felo_score": "692",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "122.49"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "98.91"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.7",
+						"team_id": "7",
+						"name": "CordarRB1 Patterson",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/7",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/28887483656_3f0963c059.jpg"
+							}
+						],
+						"previous_season_team_rank": 14,
+						"waiver_priority": 13,
+						"faab_balance": "30",
+						"number_of_moves": 30,
+						"number_of_trades": "2",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/7/draftrecap",
+						"managers": [
+							{
+								"manager_id": "7",
+								"nickname": "Adam",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "597",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "130.47"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "107.05"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=4&mid2=13",
+				"matchup_recap_title": "Amendonuts Takes the Cake, No More TE Left with Crumbs!",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.4",
+						"grade": "A+"
+					},
+					{
+						"team_key": "449.l.159120.t.13",
+						"grade": "D+"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.4",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.4",
+						"team_id": "4",
+						"name": "Amendonuts",
+						"is_owned_by_current_login": 1,
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/4",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://s.yimg.com/cv/apiv2/default/nfl/nfl_1.png"
+							}
+						],
+						"previous_season_team_rank": 7,
+						"waiver_priority": 4,
+						"faab_balance": "0",
+						"number_of_moves": 29,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/4/draftrecap",
+						"managers": [
+							{
+								"manager_id": "4",
+								"nickname": "Matthew",
+								"guid": "--hidden--",
+								"is_current_login": "1",
+								"image_url": "https://s.yimg.com/ag/images/4525/23851235867_ede14d_64sq.jpg",
+								"felo_score": "774",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "117.30"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "93.14"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.13",
+						"team_id": "13",
+						"name": "No More TE",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/13",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/43849816475_d3e471.jpg"
+							}
+						],
+						"previous_season_team_rank": 5,
+						"waiver_priority": 1,
+						"faab_balance": "50",
+						"number_of_moves": 5,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/13/draftrecap",
+						"managers": [
+							{
+								"manager_id": "13",
+								"nickname": "nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "562",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "98.41"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "106.32"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=6&mid2=12",
+				"matchup_recap_title": "2 Browns 1 Kupp. Schools Bad Grandpa: C- vs A, Guess Who's Getting Extra Credit?",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.6",
+						"grade": "C"
+					},
+					{
+						"team_key": "449.l.159120.t.12",
+						"grade": "A-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.12",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.6",
+						"team_id": "6",
+						"name": "Bad Grandpa",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/6",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/b9e37f925b3bf635dcc8c844890842cb84b1a15bd40644de64e75e0be0d36aa2.jpg"
+							}
+						],
+						"previous_season_team_rank": 13,
+						"waiver_priority": 9,
+						"faab_balance": "50",
+						"number_of_moves": 12,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "A+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/6/draftrecap",
+						"managers": [
+							{
+								"manager_id": "6",
+								"nickname": "Bryan",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "536",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "131.94"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "115.68"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.12",
+						"team_id": "12",
+						"name": "2 Browns 1 Kupp.",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/12",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/5c6ff91fc4601d80c74612ed8ef1c292cbad4f288d00f03c2acce957d5a219cc.jpg"
+							}
+						],
+						"previous_season_team_rank": 2,
+						"waiver_priority": 7,
+						"faab_balance": "0",
+						"number_of_moves": 53,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/12/draftrecap",
+						"managers": [
+							{
+								"manager_id": "12",
+								"nickname": "Joe",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "792",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "144.18"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "127.48"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=8&mid2=9",
+				"matchup_recap_title": "A Fantasy Team Schools Ging and Jews: A Lesson in Fantasy Football",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.8",
+						"grade": "A+"
+					},
+					{
+						"team_key": "449.l.159120.t.9",
+						"grade": "D-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.8",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.8",
+						"team_id": "8",
+						"name": "Fuck Jack Doyle",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/8",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://secure.gravatar.com/avatar/6c64090ad13f29d6fc629a8881a5a9d9?d=https%3A%2F%2Fs.yimg.com%2Fdh%2Fap%2Ffantasy%2Fimg%2Fprofile_96.png&s=96&r=r"
+							}
+						],
+						"previous_season_team_rank": 6,
+						"waiver_priority": 11,
+						"faab_balance": "90",
+						"number_of_moves": 14,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/8/draftrecap",
+						"managers": [
+							{
+								"manager_id": "8",
+								"nickname": "Nick",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "773",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "148.87"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "105.97"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.9",
+						"team_id": "9",
+						"name": "Ging and Jews",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/9",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/25294390196_a0c0ffc8df.jpg"
+							}
+						],
+						"previous_season_team_rank": 11,
+						"waiver_priority": 6,
+						"faab_balance": "5",
+						"number_of_moves": 35,
+						"number_of_trades": "3",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/9/draftrecap",
+						"managers": [
+							{
+								"manager_id": "9",
+								"nickname": "josh sternlieb",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "587",
+								"felo_tier": "bronze"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "85.79"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "103.63"
+						}
+					}
+				]
+			},
+			{
+				"week": "12",
+				"week_start": "2024-11-19",
+				"week_end": "2024-11-25",
+				"status": "postevent",
+				"is_playoffs": "0",
+				"is_consolation": "0",
+				"is_matchup_of_the_week": "0",
+				"is_matchup_recap_available": 1,
+				"matchup_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/recap?week=12&mid1=10&mid2=14",
+				"matchup_recap_title": "Notorious TMP Beats dRIZZle GOD: D- for Disaster, A++ for Awesome!",
+				"matchup_grades": [
+					{
+						"team_key": "449.l.159120.t.10",
+						"grade": "D+"
+					},
+					{
+						"team_key": "449.l.159120.t.14",
+						"grade": "A-"
+					}
+				],
+				"is_tied": 0,
+				"winner_team_key": "449.l.159120.t.14",
+				"teams": [
+					{
+						"team_key": "449.l.159120.t.10",
+						"team_id": "10",
+						"name": "dRIZZle GOD",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/10",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/462d66fa9df0d9cec99e523b2bae52847cedf61abcd5eb4719be43e23e37dd28.jpg"
+							}
+						],
+						"previous_season_team_rank": 9,
+						"waiver_priority": 2,
+						"faab_balance": "25",
+						"number_of_moves": 19,
+						"number_of_trades": "1",
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "B+",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/10/draftrecap",
+						"managers": [
+							{
+								"manager_id": "10",
+								"nickname": "Martin",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/c2533464-c369-449e-9952-7af6d24bfa9cPk_64sq.jpg",
+								"felo_score": "640",
+								"felo_tier": "silver"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "82.36"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "96.99"
+						}
+					},
+					{
+						"team_key": "449.l.159120.t.14",
+						"team_id": "14",
+						"name": "Notorious TMP",
+						"url": "https://football.fantasysports.yahoo.com/2024/f1/159120/14",
+						"team_logos": [
+							{
+								"size": "large",
+								"url": "https://yahoofantasysports-res.cloudinary.com/image/upload/t_s192sq/fantasy-logos/3645cdcc673e2957679685002b8f96486e886210f3e39e8e91023d885a2a2688.png"
+							}
+						],
+						"previous_season_team_rank": 1,
+						"waiver_priority": 10,
+						"faab_balance": "0",
+						"number_of_moves": 39,
+						"number_of_trades": 0,
+						"roster_adds": {
+							"coverage_type": "week",
+							"coverage_value": 18,
+							"value": "0"
+						},
+						"clinched_playoffs": 1,
+						"league_scoring_type": "head",
+						"has_draft_grade": 1,
+						"draft_grade": "D-",
+						"draft_recap_url": "https://football.fantasysports.yahoo.com/2024/f1/159120/14/draftrecap",
+						"managers": [
+							{
+								"manager_id": "14",
+								"nickname": "Michael",
+								"guid": "--hidden--",
+								"image_url": "https://s.yimg.com/ag/images/default_user_profile_pic_64sq.jpg",
+								"felo_score": "755",
+								"felo_tier": "gold"
+							}
+						],
+						"points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "101.76"
+						},
+						"projected_points": {
+							"coverage_type": "week",
+							"week": "12",
+							"total": "102.67"
+						}
+					}
+				]
+			}
+		],
+		"week": "12"
+	}
+}

@@ -1,0 +1,1190 @@
+{
+	"league_key": "331.l.584741",
+	"league_id": "584741",
+	"name": "tr fantasy football",
+	"url": "https://football.fantasysports.yahoo.com/2014/f1/584741",
+	"recordbook_url": "https://football.fantasysports.yahoo.com/2014/f1/584741/recordbook?layout=webview&device=smartphone",
+	"logo_url": false,
+	"draft_status": "postdraft",
+	"num_teams": 12,
+	"edit_key": "16",
+	"weekly_deadline": "",
+	"roster_type": "week",
+	"league_update_timestamp": "1420099971",
+	"scoring_type": "head",
+	"scoring_label": "H2H",
+	"league_type": "private",
+	"renew": "314_538793",
+	"renewed": "348_173206",
+	"felo_tier": "silver",
+	"is_highscore": false,
+	"is_guillotine": "0",
+	"matchup_week": 16,
+	"iris_group_chat_id": "",
+	"allow_add_to_dl_extra_pos": 0,
+	"is_pro_league": "0",
+	"is_cash_league": "0",
+	"current_week": "16",
+	"start_week": "1",
+	"start_date": "2014-09-04",
+	"end_week": "16",
+	"end_date": "2014-12-22",
+	"is_finished": 1,
+	"is_plus_league": "0",
+	"game_code": "nfl",
+	"season": "2014",
+	"draft_results": [
+		{
+			"pick": 1,
+			"round": 1,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.9317"
+		},
+		{
+			"pick": 2,
+			"round": 1,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.8850"
+		},
+		{
+			"pick": 3,
+			"round": 1,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.8261"
+		},
+		{
+			"pick": 4,
+			"round": 1,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.9527"
+		},
+		{
+			"pick": 5,
+			"round": 1,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.8821"
+		},
+		{
+			"pick": 6,
+			"round": 1,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.26684"
+		},
+		{
+			"pick": 7,
+			"round": 1,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.26681"
+		},
+		{
+			"pick": 8,
+			"round": 1,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.8256"
+		},
+		{
+			"pick": 9,
+			"round": 1,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.23997"
+		},
+		{
+			"pick": 10,
+			"round": 1,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.24070"
+		},
+		{
+			"pick": 11,
+			"round": 1,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.23999"
+		},
+		{
+			"pick": 12,
+			"round": 1,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24791"
+		},
+		{
+			"pick": 13,
+			"round": 2,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.4256"
+		},
+		{
+			"pick": 14,
+			"round": 2,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.24793"
+		},
+		{
+			"pick": 15,
+			"round": 2,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.24858"
+		},
+		{
+			"pick": 16,
+			"round": 2,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.8266"
+		},
+		{
+			"pick": 17,
+			"round": 2,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.26660"
+		},
+		{
+			"pick": 18,
+			"round": 2,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.26783"
+		},
+		{
+			"pick": 19,
+			"round": 2,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.7868"
+		},
+		{
+			"pick": 20,
+			"round": 2,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.7200"
+		},
+		{
+			"pick": 21,
+			"round": 2,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.7027"
+		},
+		{
+			"pick": 22,
+			"round": 2,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.5479"
+		},
+		{
+			"pick": 23,
+			"round": 2,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.8813"
+		},
+		{
+			"pick": 24,
+			"round": 2,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.25755"
+		},
+		{
+			"pick": 25,
+			"round": 3,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.24171"
+		},
+		{
+			"pick": 26,
+			"round": 3,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.24851"
+		},
+		{
+			"pick": 27,
+			"round": 3,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.26810"
+		},
+		{
+			"pick": 28,
+			"round": 3,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.7203"
+		},
+		{
+			"pick": 29,
+			"round": 3,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.7237"
+		},
+		{
+			"pick": 30,
+			"round": 3,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.25741"
+		},
+		{
+			"pick": 31,
+			"round": 3,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.9274"
+		},
+		{
+			"pick": 32,
+			"round": 3,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.26671"
+		},
+		{
+			"pick": 33,
+			"round": 3,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.6339"
+		},
+		{
+			"pick": 34,
+			"round": 3,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.24916"
+		},
+		{
+			"pick": 35,
+			"round": 3,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.25883"
+		},
+		{
+			"pick": 36,
+			"round": 3,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.7751"
+		},
+		{
+			"pick": 37,
+			"round": 4,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.9037"
+		},
+		{
+			"pick": 38,
+			"round": 4,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.9514"
+		},
+		{
+			"pick": 39,
+			"round": 4,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.8982"
+		},
+		{
+			"pick": 40,
+			"round": 4,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.24017"
+		},
+		{
+			"pick": 41,
+			"round": 4,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.26699"
+		},
+		{
+			"pick": 42,
+			"round": 4,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.24845"
+		},
+		{
+			"pick": 43,
+			"round": 4,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.24553"
+		},
+		{
+			"pick": 44,
+			"round": 4,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.6762"
+		},
+		{
+			"pick": 45,
+			"round": 4,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.8832"
+		},
+		{
+			"pick": 46,
+			"round": 4,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.24843"
+		},
+		{
+			"pick": 47,
+			"round": 4,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.24262"
+		},
+		{
+			"pick": 48,
+			"round": 4,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.23987"
+		},
+		{
+			"pick": 49,
+			"round": 5,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.9496"
+		},
+		{
+			"pick": 50,
+			"round": 5,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.25723"
+		},
+		{
+			"pick": 51,
+			"round": 5,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.26652"
+		},
+		{
+			"pick": 52,
+			"round": 5,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.7755"
+		},
+		{
+			"pick": 53,
+			"round": 5,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.9283"
+		},
+		{
+			"pick": 54,
+			"round": 5,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.24889"
+		},
+		{
+			"pick": 55,
+			"round": 5,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.8826"
+		},
+		{
+			"pick": 56,
+			"round": 5,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.8801"
+		},
+		{
+			"pick": 57,
+			"round": 5,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.25730"
+		},
+		{
+			"pick": 58,
+			"round": 5,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.24057"
+		},
+		{
+			"pick": 59,
+			"round": 5,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.7241"
+		},
+		{
+			"pick": 60,
+			"round": 5,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.6405"
+		},
+		{
+			"pick": 61,
+			"round": 6,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24815"
+		},
+		{
+			"pick": 62,
+			"round": 6,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.23984"
+		},
+		{
+			"pick": 63,
+			"round": 6,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.27532"
+		},
+		{
+			"pick": 64,
+			"round": 6,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.5477"
+		},
+		{
+			"pick": 65,
+			"round": 6,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.9286"
+		},
+		{
+			"pick": 66,
+			"round": 6,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.8561"
+		},
+		{
+			"pick": 67,
+			"round": 6,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.25711"
+		},
+		{
+			"pick": 68,
+			"round": 6,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.25802"
+		},
+		{
+			"pick": 69,
+			"round": 6,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.25798"
+		},
+		{
+			"pick": 70,
+			"round": 6,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.8001"
+		},
+		{
+			"pick": 71,
+			"round": 6,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.24033"
+		},
+		{
+			"pick": 72,
+			"round": 6,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.27582"
+		},
+		{
+			"pick": 73,
+			"round": 7,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.8285"
+		},
+		{
+			"pick": 74,
+			"round": 7,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.9265"
+		},
+		{
+			"pick": 75,
+			"round": 7,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.24026"
+		},
+		{
+			"pick": 76,
+			"round": 7,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.6390"
+		},
+		{
+			"pick": 77,
+			"round": 7,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.25713"
+		},
+		{
+			"pick": 78,
+			"round": 7,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.7306"
+		},
+		{
+			"pick": 79,
+			"round": 7,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.7760"
+		},
+		{
+			"pick": 80,
+			"round": 7,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.24062"
+		},
+		{
+			"pick": 81,
+			"round": 7,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.6783"
+		},
+		{
+			"pick": 82,
+			"round": 7,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.9560"
+		},
+		{
+			"pick": 83,
+			"round": 7,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.9348"
+		},
+		{
+			"pick": 84,
+			"round": 7,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24035"
+		},
+		{
+			"pick": 85,
+			"round": 8,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.8277"
+		},
+		{
+			"pick": 86,
+			"round": 8,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.27548"
+		},
+		{
+			"pick": 87,
+			"round": 8,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.7809"
+		},
+		{
+			"pick": 88,
+			"round": 8,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.26697"
+		},
+		{
+			"pick": 89,
+			"round": 8,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.8063"
+		},
+		{
+			"pick": 90,
+			"round": 8,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.26708"
+		},
+		{
+			"pick": 91,
+			"round": 8,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.9293"
+		},
+		{
+			"pick": 92,
+			"round": 8,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.24860"
+		},
+		{
+			"pick": 93,
+			"round": 8,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.8781"
+		},
+		{
+			"pick": 94,
+			"round": 8,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.25773"
+		},
+		{
+			"pick": 95,
+			"round": 8,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.24135"
+		},
+		{
+			"pick": 96,
+			"round": 8,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.27378"
+		},
+		{
+			"pick": 97,
+			"round": 9,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.27535"
+		},
+		{
+			"pick": 98,
+			"round": 9,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.25807"
+		},
+		{
+			"pick": 99,
+			"round": 9,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.26657"
+		},
+		{
+			"pick": 100,
+			"round": 9,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.25105"
+		},
+		{
+			"pick": 101,
+			"round": 9,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.7776"
+		},
+		{
+			"pick": 102,
+			"round": 9,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.26631"
+		},
+		{
+			"pick": 103,
+			"round": 9,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.27585"
+		},
+		{
+			"pick": 104,
+			"round": 9,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.24788"
+		},
+		{
+			"pick": 105,
+			"round": 9,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.8780"
+		},
+		{
+			"pick": 106,
+			"round": 9,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.25712"
+		},
+		{
+			"pick": 107,
+			"round": 9,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.24823"
+		},
+		{
+			"pick": 108,
+			"round": 9,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.9329"
+		},
+		{
+			"pick": 109,
+			"round": 10,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24963"
+		},
+		{
+			"pick": 110,
+			"round": 10,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.24830"
+		},
+		{
+			"pick": 111,
+			"round": 10,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.5228"
+		},
+		{
+			"pick": 112,
+			"round": 10,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.25794"
+		},
+		{
+			"pick": 113,
+			"round": 10,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.24089"
+		},
+		{
+			"pick": 114,
+			"round": 10,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.27556"
+		},
+		{
+			"pick": 115,
+			"round": 10,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.5521"
+		},
+		{
+			"pick": 116,
+			"round": 10,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.26702"
+		},
+		{
+			"pick": 117,
+			"round": 10,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.6763"
+		},
+		{
+			"pick": 118,
+			"round": 10,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.26658"
+		},
+		{
+			"pick": 119,
+			"round": 10,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.24901"
+		},
+		{
+			"pick": 120,
+			"round": 10,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.9276"
+		},
+		{
+			"pick": 121,
+			"round": 11,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.6624"
+		},
+		{
+			"pick": 122,
+			"round": 11,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.8838"
+		},
+		{
+			"pick": 123,
+			"round": 11,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.9372"
+		},
+		{
+			"pick": 124,
+			"round": 11,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.24318"
+		},
+		{
+			"pick": 125,
+			"round": 11,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.100026"
+		},
+		{
+			"pick": 126,
+			"round": 11,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.24400"
+		},
+		{
+			"pick": 127,
+			"round": 11,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.26650"
+		},
+		{
+			"pick": 128,
+			"round": 11,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.24774"
+		},
+		{
+			"pick": 129,
+			"round": 11,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.25820"
+		},
+		{
+			"pick": 130,
+			"round": 11,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.26083"
+		},
+		{
+			"pick": 131,
+			"round": 11,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.24822"
+		},
+		{
+			"pick": 132,
+			"round": 11,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.7801"
+		},
+		{
+			"pick": 133,
+			"round": 12,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24169"
+		},
+		{
+			"pick": 134,
+			"round": 12,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.24961"
+		},
+		{
+			"pick": 135,
+			"round": 12,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.27641"
+		},
+		{
+			"pick": 136,
+			"round": 12,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.26561"
+		},
+		{
+			"pick": 137,
+			"round": 12,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.26685"
+		},
+		{
+			"pick": 138,
+			"round": 12,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.27631"
+		},
+		{
+			"pick": 139,
+			"round": 12,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.27603"
+		},
+		{
+			"pick": 140,
+			"round": 12,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.6663"
+		},
+		{
+			"pick": 141,
+			"round": 12,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.24053"
+		},
+		{
+			"pick": 142,
+			"round": 12,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.27583"
+		},
+		{
+			"pick": 143,
+			"round": 12,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.26767"
+		},
+		{
+			"pick": 144,
+			"round": 12,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.8332"
+		},
+		{
+			"pick": 145,
+			"round": 13,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.26719"
+		},
+		{
+			"pick": 146,
+			"round": 13,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.27622"
+		},
+		{
+			"pick": 147,
+			"round": 13,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.7149"
+		},
+		{
+			"pick": 148,
+			"round": 13,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.9353"
+		},
+		{
+			"pick": 149,
+			"round": 13,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.25785"
+		},
+		{
+			"pick": 150,
+			"round": 13,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.8819"
+		},
+		{
+			"pick": 151,
+			"round": 13,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.26686"
+		},
+		{
+			"pick": 152,
+			"round": 13,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.6770"
+		},
+		{
+			"pick": 153,
+			"round": 13,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.24011"
+		},
+		{
+			"pick": 154,
+			"round": 13,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.26488"
+		},
+		{
+			"pick": 155,
+			"round": 13,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.27645"
+		},
+		{
+			"pick": 156,
+			"round": 13,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.25793"
+		},
+		{
+			"pick": 157,
+			"round": 14,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.24844"
+		},
+		{
+			"pick": 158,
+			"round": 14,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.100025"
+		},
+		{
+			"pick": 159,
+			"round": 14,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.8504"
+		},
+		{
+			"pick": 160,
+			"round": 14,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.25777"
+		},
+		{
+			"pick": 161,
+			"round": 14,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.27567"
+		},
+		{
+			"pick": 162,
+			"round": 14,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.100007"
+		},
+		{
+			"pick": 163,
+			"round": 14,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.100022"
+		},
+		{
+			"pick": 164,
+			"round": 14,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.8790"
+		},
+		{
+			"pick": 165,
+			"round": 14,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.100029"
+		},
+		{
+			"pick": 166,
+			"round": 14,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.100014"
+		},
+		{
+			"pick": 167,
+			"round": 14,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.100004"
+		},
+		{
+			"pick": 168,
+			"round": 14,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.100017"
+		},
+		{
+			"pick": 169,
+			"round": 15,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.27538"
+		},
+		{
+			"pick": 170,
+			"round": 15,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.26534"
+		},
+		{
+			"pick": 171,
+			"round": 15,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.8565"
+		},
+		{
+			"pick": 172,
+			"round": 15,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.7867"
+		},
+		{
+			"pick": 173,
+			"round": 15,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.24063"
+		},
+		{
+			"pick": 174,
+			"round": 15,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.27570"
+		},
+		{
+			"pick": 175,
+			"round": 15,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.7177"
+		},
+		{
+			"pick": 176,
+			"round": 15,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.100012"
+		},
+		{
+			"pick": 177,
+			"round": 15,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.100002"
+		},
+		{
+			"pick": 178,
+			"round": 15,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.24870"
+		},
+		{
+			"pick": 179,
+			"round": 15,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.9066"
+		},
+		{
+			"pick": 180,
+			"round": 15,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.100008"
+		},
+		{
+			"pick": 181,
+			"round": 16,
+			"team_key": "331.l.584741.t.5",
+			"player_key": "331.p.25427"
+		},
+		{
+			"pick": 182,
+			"round": 16,
+			"team_key": "331.l.584741.t.8",
+			"player_key": "331.p.27540"
+		},
+		{
+			"pick": 183,
+			"round": 16,
+			"team_key": "331.l.584741.t.7",
+			"player_key": "331.p.100020"
+		},
+		{
+			"pick": 184,
+			"round": 16,
+			"team_key": "331.l.584741.t.4",
+			"player_key": "331.p.7520"
+		},
+		{
+			"pick": 185,
+			"round": 16,
+			"team_key": "331.l.584741.t.2",
+			"player_key": "331.p.4269"
+		},
+		{
+			"pick": 186,
+			"round": 16,
+			"team_key": "331.l.584741.t.11",
+			"player_key": "331.p.8447"
+		},
+		{
+			"pick": 187,
+			"round": 16,
+			"team_key": "331.l.584741.t.1",
+			"player_key": "331.p.5854"
+		},
+		{
+			"pick": 188,
+			"round": 16,
+			"team_key": "331.l.584741.t.10",
+			"player_key": "331.p.25885"
+		},
+		{
+			"pick": 189,
+			"round": 16,
+			"team_key": "331.l.584741.t.12",
+			"player_key": "331.p.9294"
+		},
+		{
+			"pick": 190,
+			"round": 16,
+			"team_key": "331.l.584741.t.9",
+			"player_key": "331.p.27634"
+		},
+		{
+			"pick": 191,
+			"round": 16,
+			"team_key": "331.l.584741.t.3",
+			"player_key": "331.p.26538"
+		},
+		{
+			"pick": 192,
+			"round": 16,
+			"team_key": "331.l.584741.t.6",
+			"player_key": "331.p.7505"
+		}
+	]
+}
