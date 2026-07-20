@@ -290,11 +290,25 @@ we rethink before investing further.
         + queue flush + hot bypass all exercised. `agent.heat += 6` on every
         beat pulls today's auto-cam to the same story (camera v2 will consume
         `attention.current` directly).
-  - [ ] Map expansion ~1.5–2× with one new district (pacing retune: zombie
-        population, spawns, loot, establish-wide zoom from map dims)
-  - [ ] Auto-cam v2 on the final geography: cut vs pan (no slow cross-map
-        drags), dynamic zoom per beat, frame victim+attackers together,
-        guaranteed shots on downs/breaches via `attention.current`
+  - [x] Map expansion: 4480×1620 (~1.56× area) — the Shore Medical District
+        east of the old town. HOSPITAL (medkit motherlode, ambulance +
+        injured stretchers at the doors, walkers can spawn inside — haunted
+        on purpose) and POLICE STATION (bats+medkit armory, road-side entry
+        is a smashed breach since the art faces south), second avenue,
+        helicopter on a baked landing pad, police cars, district dressing.
+        Pacing rescaled: ZOMBIE_CAP 70→110, 16 starting walkers, spawn
+        cadence ×1.56, siren floor 1800ms — 110 walkers renders at 110fps.
+        Camera floor/establish derive from map dims (`WIDE_ZOOM`); establish
+        centers on the survivors' centroid. BONUS FIX: [R] RESTART had been
+        crashing since the canvas-texture work (stale `town-ground` key) —
+        all canvas textures now clear stale keys; restart is show-safe.
+  - [x] Auto-cam v2: hot beats own the camera (8s lock, zoom 1.45–1.6);
+        situational zoom otherwise (fight 1.25, flee 1.0, travel 0.85);
+        hard cut when the new shot is >60% of visible width away (no more
+        slow cross-map drags); `aimPoint` frames victim + foe/pack together;
+        manual wheel/keys pin zoom until [A] returns it to auto. Verified
+        live: 48/48 beat samples on the beat agent, 6 clean cuts in 90s
+        incl. a 2735px cross-map cut, zoom breathing 0.33–1.45.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

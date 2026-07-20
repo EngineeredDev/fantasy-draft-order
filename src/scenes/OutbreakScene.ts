@@ -87,6 +87,7 @@ export class OutbreakScene extends Phaser.Scene {
   autoCam = true;
   manualIdx = 0;
   targetZoom = 1;
+  manualZoom = false;   // wheel/keys pin the zoom until [A] hands it back to auto
   labelScale = 1;   // counter-zoom for name tags: never let them shrink illegible
   establishActive = false;
   establishUntil = 0;
@@ -191,7 +192,7 @@ export class OutbreakScene extends Phaser.Scene {
     kb.on('keydown-TWO', () => this.setSpeed(2));
     kb.on('keydown-THREE', () => this.setSpeed(4));
     kb.on('keydown-R', () => this.scene.restart());
-    kb.on('keydown-A', () => { this.autoCam = true; });
+    kb.on('keydown-A', () => { this.autoCam = true; this.manualZoom = false; });
     kb.on('keydown-SPACE', () => this.ceremony.skip());
     kb.on('keydown-B', () => {
       const el = document.getElementById('bigboard')!;
@@ -499,6 +500,7 @@ export class OutbreakScene extends Phaser.Scene {
 
   // WIDE_ZOOM fits the map height; 2.2 is a tight closeup
   private zoomBy(f: number) {
+    this.manualZoom = true;
     this.targetZoom = Phaser.Math.Clamp(this.targetZoom * f, WIDE_ZOOM, 2.2);
   }
 
@@ -597,8 +599,17 @@ export class OutbreakScene extends Phaser.Scene {
 
     if (this.autoCam && !this.ceremony.active && this.simNow >= this.camPickAt) {
       this.camPickAt = this.simNow + 400;
+      // a live beat owns the camera: the booth is yelling about it, show it
+      const beat = this.attention.current;
+      const beatAgent = beat && this.realNow - beat.realAt < 8000 &&
+        beat.agent.state !== 'dead' ? beat.agent : null;
       const alive = this.livingSurvivors();
-      if (alive.length) {
+      if (beatAgent) {
+        if (this.camTarget !== beatAgent) {
+          this.camTarget = beatAgent;
+          this.camHoldUntil = this.simNow + 4000;
+        }
+      } else if (alive.length) {
         let best = alive[0], bs = -1;
         for (const a of alive) {
           const s = this.interest(a);
@@ -616,15 +627,55 @@ export class OutbreakScene extends Phaser.Scene {
         }
       }
     }
+    // situational zoom: tight on the story, mid on a fight, loose in transit
+    if (this.autoCam && !this.manualZoom && this.camTarget) {
+      this.targetZoom += (this.shotZoom(this.camTarget) - this.targetZoom) * Math.min(1, dt * 2.2);
+    }
     const cam = this.cameras.main;
     if (Math.abs(cam.zoom - this.targetZoom) > 0.001) {
       cam.setZoom(cam.zoom + (this.targetZoom - cam.zoom) * Math.min(1, dt * 5));
     }
     const t = this.camTarget;
     if (!t) return;
+    const aim = this.aimPoint(t);
+    // cut vs pan: a slow drag across half the town reads as amateur hour.
+    // If the new shot is far from the current one, hard cut like a real truck.
+    const visW = VIEW_W / cam.zoom;
+    const dist = Math.hypot(aim.x - cam.worldView.centerX, aim.y - cam.worldView.centerY);
+    if (dist > visW * 0.6) {
+      cam.scrollX = aim.x - VIEW_W / 2;
+      cam.scrollY = aim.y - VIEW_H / 2;
+      return;
+    }
     const k = Math.min(1, dt * 3);
-    cam.scrollX += ((t.x - VIEW_W / 2) - cam.scrollX) * k;
-    cam.scrollY += ((t.y - VIEW_H / 2) - cam.scrollY) * k;
+    cam.scrollX += ((aim.x - VIEW_W / 2) - cam.scrollX) * k;
+    cam.scrollY += ((aim.y - VIEW_H / 2) - cam.scrollY) * k;
+  }
+
+  // how close the shot should be, given what the target is going through
+  private shotZoom(t: Agent): number {
+    const beat = this.attention.current;
+    if (beat?.agent === t && this.realNow - beat.realAt < 8000) {
+      return beat.kind === 'down' ? 1.6 : 1.45;
+    }
+    if (t.state === 'fight' || this.zombiesNear(t.x, t.y, 200).length >= 2) return 1.25;
+    if (t.state === 'flee') return 1.0;
+    return 0.85;
+  }
+
+  // frame the fight, not just the fighter: bias toward the foe or the pack
+  private aimPoint(t: Agent): { x: number; y: number } {
+    const foe = t.target && t.target.state !== 'dead' ? t.target : null;
+    if (foe && Math.hypot(foe.x - t.x, foe.y - t.y) < 420) {
+      return { x: t.x * 0.6 + foe.x * 0.4, y: t.y * 0.6 + foe.y * 0.4 };
+    }
+    const zn = this.zombiesNear(t.x, t.y, 260);
+    if (zn.length) {
+      let cx = 0, cy = 0;
+      for (const z of zn) { cx += z.x; cy += z.y; }
+      return { x: t.x * 0.65 + (cx / zn.length) * 0.35, y: t.y * 0.65 + (cy / zn.length) * 0.35 };
+    }
+    return { x: t.x, y: t.y };
   }
 
   // ---------- HUD: minimap + tracker rail ----------
