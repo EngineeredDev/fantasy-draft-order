@@ -22,7 +22,8 @@ const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
 const CUT_GAP_MS = 20000;         // min real ms between mid-sentence cutaways
 
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
-const mmss = (sec: number) => `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`;
+// unambiguous duration for LLM prompts — "1:12" once got read as one HOUR twelve
+const mmss = (sec: number) => sec >= 60 ? `${sec / 60 | 0}m${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
 
 // The emergency-broadcast PA is scripted, not generated — the bit is that the
 // Township's automated system stays bureaucratically calm about the apocalypse.

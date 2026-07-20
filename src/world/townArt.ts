@@ -7,7 +7,7 @@
 //   - props + vehicles: y-sorted images from the singles library
 import Phaser from 'phaser';
 import {
-  MAP_W, MAP_H, ROAD_H, ROAD_V, WALK, POIS, VEHICLES, PROPS, DRESSING, type Poi,
+  MAP_W, MAP_H, ROAD_H, ROAD_V, ROAD_V2, WALK, POIS, VEHICLES, PROPS, DRESSING, type Poi,
 } from './town';
 
 const BASE = 'assets/limezu/Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/';
@@ -19,6 +19,7 @@ const FM = '5_Floor_Modular_Building_Singles_16x16/ME_Singles_Floor_Modular_Buil
 const SM = '9_Shopping_Center_and_Markets_Singles_16x16/ME_Singles_Shopping_Center_and_Markets_16x16_';
 const VH = '10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_';
 const HH = '12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_';
+const PS = '15_Police_Station_Singles_16x16/ME_Singles_Police_Station_16x16_';
 const GY = '19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_';
 
 const FILES: Record<string, string> = {
@@ -35,6 +36,8 @@ const FILES: Record<string, string> = {
   'lz-chapel': GY + 'Grace_Chapel.png',
   'lz-gas': VH + 'Gas_Station_1.png',
   'lz-hotel-sign': HH + 'Hotel_Signboard_1.png',
+  'lz-hospital': HH + 'Hospital_1.png',
+  'lz-police': PS + 'Police_Station_1.png',
   // vehicles
   'car-left-1': VH + 'Car_Left_1.png',
   'car-left-3': VH + 'Car_Left_3.png',
@@ -43,6 +46,10 @@ const FILES: Record<string, string> = {
   'car-down-4': VH + 'Car_Down_4.png',
   'wreck-1': CP + 'Car_Wreck_1.png',
   'wreck-5': CP + 'Car_Wreck_5.png',
+  'ambulance-left': VH + 'Ambulance_Left_2.png',
+  'ambulance-up': VH + 'Ambulance_Up_1.png',
+  'police-car-1': PS + 'Police_Car_1.png',
+  'police-car-2': PS + 'Police_Car_2.png',
   // props
   'lamp': CP + 'Street_Lamp_1.png',
   'tree-1': CP + 'Tree_1.png',
@@ -65,6 +72,14 @@ const FILES: Record<string, string> = {
   'dirt-pile': GY + 'Big_Pile_Of_Dirt.png',
   'bones': GY + 'Bones.png',
   'grass-tufts': GY + 'Grass_Tufts.png',
+  // medical district
+  'stretcher-injured-1': HH + 'Stretcher_Injured_1.png',
+  'stretcher-injured-2': HH + 'Stretcher_Injured_2.png',
+  'stretcher-plain': HH + 'Stretcher_1.png',
+  'hospital-sign': HH + 'Hospital_Sign_1.png',
+  'badge-sign': PS + 'Badge_Sign_1.png',
+  'helicopter': PS + 'Helicopter_1.png',
+  'landing-pad': PS + 'Landing_Pad_1.png',
 };
 
 // Cute SCKR "Post-Apocalyptic Zombie City" pages (painterly, decals only)
@@ -174,6 +189,8 @@ export class TownArt {
   // ---------- ground ----------
 
   private bakeGround(scene: Phaser.Scene) {
+    // canvas textures outlive scene.restart() — stale keys crash addCanvas
+    if (scene.textures.exists('town-ground')) scene.textures.remove('town-ground');
     const W = MAP_W / 2, H = MAP_H / 2;   // native px
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -193,42 +210,45 @@ export class TownArt {
 
     // mottle the lawn so the repeat doesn't read on the wide shot
     ctx.fillStyle = 'rgba(8, 16, 8, 0.10)';
-    for (let i = 0; i < 130; i++) {
+    for (let i = 0; i < 200; i++) {
       const r = 20 + Math.random() * 55;
       ctx.beginPath();
       ctx.ellipse(Math.random() * W, Math.random() * H, r, r * (0.4 + Math.random() * 0.4), 0, 0, 7);
       ctx.fill();
     }
     const tufts = src(scene, 'grass-tufts');
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 170; i++) {
       ctx.drawImage(tufts, Math.random() * (W - 16) | 0, Math.random() * (H - 16) | 0);
     }
 
-    // roads (native halves of the world bands)
+    // roads (native halves of the world bands): one main street, two avenues
     const hy0 = ROAD_H.y0 / 2, hy1 = ROAD_H.y1 / 2;
-    const vx0 = ROAD_V.x0 / 2, vx1 = ROAD_V.x1 / 2;
     const wk = WALK / 2;
+    const vroads = [ROAD_V, ROAD_V2].map(rv => ({ x0: rv.x0 / 2, x1: rv.x1 / 2 }));
     // sidewalks first (roads overdraw their inner edge)
     tileRegion(ctx, t2, REG.sidewalk, 0, hy0 - wk, W, hy1 + wk);
-    tileRegion(ctx, t2, REG.sidewalk, vx0 - wk, 0, vx1 + wk, H);
+    for (const v of vroads) tileRegion(ctx, t2, REG.sidewalk, v.x0 - wk, 0, v.x1 + wk, H);
     tileRegion(ctx, t2, REG.asphalt, 0, hy0, W, hy1);
-    tileRegion(ctx, t2, REG.asphalt, vx0, 0, vx1, H);
+    for (const v of vroads) tileRegion(ctx, t2, REG.asphalt, v.x0, 0, v.x1, H);
 
     // curbs
     ctx.fillStyle = '#43463e';
     ctx.fillRect(0, hy0 - 1, W, 1); ctx.fillRect(0, hy1, W, 1);
-    ctx.fillRect(vx0 - 1, 0, 1, H); ctx.fillRect(vx1, 0, 1, H);
+    for (const v of vroads) { ctx.fillRect(v.x0 - 1, 0, 1, H); ctx.fillRect(v.x1, 0, 1, H); }
 
-    // centre dashes, stopping at the intersection
+    // centre dashes, stopping at the intersections
     ctx.fillStyle = '#c9cabe';
-    const cy = (hy0 + hy1) / 2 - 1, cx = (vx0 + vx1) / 2 - 1;
+    const cy = (hy0 + hy1) / 2 - 1;
     for (let x = 8; x < W - 8; x += 24) {
-      if (x > vx0 - wk - 16 && x < vx1 + wk) continue;
+      if (vroads.some(v => x > v.x0 - wk - 16 && x < v.x1 + wk)) continue;
       ctx.fillRect(x, cy, 10, 2);
     }
-    for (let y = 8; y < H - 8; y += 24) {
-      if (y > hy0 - wk - 16 && y < hy1 + wk) continue;
-      ctx.fillRect(cx, y, 2, 10);
+    for (const v of vroads) {
+      const cx = (v.x0 + v.x1) / 2 - 1;
+      for (let y = 8; y < H - 8; y += 24) {
+        if (y > hy0 - wk - 16 && y < hy1 + wk) continue;
+        ctx.fillRect(cx, y, 2, 10);
+      }
     }
 
     // motel parking apron + stalls
@@ -245,6 +265,18 @@ export class TownArt {
     ctx.fillStyle = 'rgba(20, 20, 16, 0.45)';
     ctx.beginPath(); ctx.ellipse(gx0 + 60, gy1 + 12, 14, 5, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(gx1 - 40, gy1 + 6, 10, 4, 0, 0, 7); ctx.fill();
+
+    // hospital ambulance apron: paved walk from the front doors to the street
+    const ho = POIS.find(p => p.name === 'HOSPITAL')!;
+    const hx0 = (ho.x - ho.w / 2) / 2, hx1 = (ho.x + ho.w / 2) / 2, hb = (ho.y + ho.h / 2) / 2;
+    tileRegion(ctx, t2, REG.sidewalk, hx0, hb, hx1, hy0 - wk);
+    // police forecourt: apron from the sidewalk to the station entrance
+    const pd = POIS.find(p => p.name === 'POLICE STATION')!;
+    const px0 = (pd.x - pd.w / 2) / 2, px1 = (pd.x + pd.w / 2) / 2, pt = (pd.y - pd.h / 2) / 2;
+    tileRegion(ctx, t2, REG.sidewalk, px0, hy1 + wk, px1, pt);
+    // medevac landing pad, baked flat into the ground (helicopter prop sits on it)
+    const pad = src(scene, 'landing-pad');
+    ctx.drawImage(pad, 4080 / 2 - 48, 400 / 2 - 52, 96, 96);
 
     // dried stains and puddles (SCKR, drawn at half size = native-ish scale)
     for (const s of SK_GROUND) {
@@ -281,6 +313,7 @@ export class TownArt {
 
   private buildPois(scene: Phaser.Scene) {
     for (const p of POIS) {
+      if (scene.textures.exists(`bld-${p.name}`)) scene.textures.remove(`bld-${p.name}`);
       const cv = document.createElement('canvas');
       cv.width = p.w / 2; cv.height = p.h / 2;
       const ctx = cv.getContext('2d')!;
@@ -322,6 +355,12 @@ export class TownArt {
         break;
       case 'CHURCH':
         at('lz-chapel', 0, 0);
+        break;
+      case 'HOSPITAL':
+        at('lz-hospital', 0, 0);
+        break;
+      case 'POLICE STATION':
+        at('lz-police', 0, 0);
         break;
     }
   }

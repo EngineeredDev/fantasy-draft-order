@@ -1,14 +1,18 @@
-// The town: a 3x3-screen map with lootable POIs, drawn from the LimeZu
-// Modern Exteriors 16x16 pack at 2x world scale (1 native px = 2 world px).
-// Physics (walls, doors) still derives from these configs; townArt.ts renders.
+// The town: originally a 3x3-screen map, extended east in 2026-07 with the
+// medical district (hospital + police station + crashed medevac) — lootable
+// POIs drawn from the LimeZu Modern Exteriors 16x16 pack at 2x world scale
+// (1 native px = 2 world px). Physics (walls, doors) still derives from these
+// configs; townArt.ts renders.
 import type Phaser from 'phaser';
 
-export const MAP_W = 2880;
+export const MAP_W = 4480;
 export const MAP_H = 1620;
 
-// road cross: world-space bands (asphalt), with 32px sidewalks each side
+// roads: world-space bands (asphalt), with 32px sidewalks each side.
+// ROAD_H spans the full width; two vertical avenues cross it.
 export const ROAD_H = { y0: 768, y1: 896 };
 export const ROAD_V = { x0: 1408, x1: 1536 };
+export const ROAD_V2 = { x0: 3560, x1: 3688 };   // medical district avenue
 export const WALK = 32;
 
 export type LootType = 'medkit' | 'snack' | 'bat' | 'machete';
@@ -40,6 +44,11 @@ export const POIS: Poi[] = [
   { name: 'MOTEL',    x: 480,  y: 1250, w: 448, h: 288, doors: [{ side: 's', t: 0.34 }, { side: 's', t: 0.84 }, { side: 'n', t: 0.5, breach: true }], loot: ['snack', 'medkit', 'bat'] },
   { name: 'GAS STOP', x: 2050, y: 1300, w: 384, h: 352, doors: [{ side: 's', t: 0.29 }, { side: 's', t: 0.76, w: 140 }],        loot: ['snack', 'snack', 'bat'] },
   { name: 'CHURCH',   x: 1180, y: 1150, w: 160, h: 288, doors: [{ side: 's', t: 0.5 }, { side: 'n', t: 0.5, breach: true }],    loot: ['medkit', 'medkit', 'snack'] },
+  // ---- the medical district (eastern expansion) ----
+  // door t values matched to the art: hospital main entrance + EMERGENCY bay;
+  // police art faces south, so the road-side (north) entry is a smashed breach
+  { name: 'HOSPITAL', x: 3060, y: 384, w: 864, h: 672, doors: [{ side: 's', t: 0.2 }, { side: 's', t: 0.69, w: 90 }, { side: 'e', t: 0.5, breach: true }], loot: ['medkit', 'medkit', 'medkit', 'medkit', 'snack'] },
+  { name: 'POLICE STATION', x: 4096, y: 1232, w: 672, h: 576, doors: [{ side: 'n', t: 0.5, breach: true }, { side: 's', t: 0.47 }, { side: 'w', t: 0.35, breach: true }], loot: ['bat', 'bat', 'medkit'] },
 ];
 
 export const OUTDOOR_LOOT: { x: number; y: number; type: LootType }[] = [
@@ -51,6 +60,11 @@ export const OUTDOOR_LOOT: { x: number; y: number; type: LootType }[] = [
   { x: 2650, y: 1450, type: 'medkit' },
   { x: 860,  y: 1500, type: 'snack' },
   { x: 1300, y: 180,  type: 'bat' },
+  // medical district streets
+  { x: 2950, y: 990,  type: 'snack' },
+  { x: 4290, y: 660,  type: 'bat' },
+  { x: 3300, y: 1450, type: 'snack' },
+  { x: 4400, y: 120,  type: 'medkit' },
 ];
 
 // abandoned vehicles: cover / obstacles. Art keys resolve in townArt.ts.
@@ -63,6 +77,11 @@ export const VEHICLES: Vehicle[] = [
   { key: 'car-up-3',    x: 1504, y: 560, hx: 26, hy: 52 },
   { key: 'car-down-4',  x: 1440, y: 1150, hx: 26, hy: 52 },
   { key: 'wreck-5',     x: 2300, y: 795, hx: 52, hy: 24 },
+  // medical district: the evacuation that didn't finish
+  { key: 'ambulance-left',  x: 3010, y: 748, hx: 56, hy: 26 },   // beached at the hospital doors
+  { key: 'ambulance-up',    x: 3624, y: 1090, hx: 28, hy: 56 },  // abandoned mid-avenue
+  { key: 'police-car-1',    x: 3900, y: 832, hx: 48, hy: 22 },
+  { key: 'police-car-2',    x: 4210, y: 866, hx: 48, hy: 22 },
 ];
 
 // set dressing; coll = optional physics box at the visual base
@@ -79,16 +98,28 @@ export const PROPS: Prop[] = [
   { key: 'lamp', x: 2620, y: 875, coll: { hx: 6, hy: 6, dy: 56 } },
   { key: 'lamp', x: 1355, y: 350, coll: { hx: 6, hy: 6, dy: 56 } },
   { key: 'lamp', x: 1590, y: 1180, coll: { hx: 6, hy: 6, dy: 56 } },
+  // medical district lamps
+  { key: 'lamp', x: 2900, y: 875, coll: { hx: 6, hy: 6, dy: 56 } },
+  { key: 'lamp', x: 3350, y: 700, coll: { hx: 6, hy: 6, dy: 56 } },
+  { key: 'lamp', x: 3950, y: 700, coll: { hx: 6, hy: 6, dy: 56 } },
+  { key: 'lamp', x: 4330, y: 875, coll: { hx: 6, hy: 6, dy: 56 } },
+  { key: 'lamp', x: 3505, y: 350, coll: { hx: 6, hy: 6, dy: 56 } },
+  { key: 'lamp', x: 3740, y: 1180, coll: { hx: 6, hy: 6, dy: 56 } },
   // trees: NW field cluster + scattered
   { key: 'tree-1', x: 260,  y: 240, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-2', x: 420,  y: 330, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-1', x: 640,  y: 190, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-2', x: 850,  y: 400, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-1', x: 1130, y: 300, coll: { hx: 12, hy: 8, dy: 40 } },
-  { key: 'tree-2', x: 2700, y: 350, coll: { hx: 12, hy: 8, dy: 40 } },
+  { key: 'tree-2', x: 2560, y: 180, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-1', x: 2500, y: 1520, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-2', x: 180,  y: 1000, coll: { hx: 12, hy: 8, dy: 40 } },
   { key: 'tree-1', x: 900,  y: 1080, coll: { hx: 12, hy: 8, dy: 40 } },
+  // medical district greens
+  { key: 'tree-1', x: 4380, y: 300, coll: { hx: 12, hy: 8, dy: 40 } },
+  { key: 'tree-2', x: 3900, y: 130, coll: { hx: 12, hy: 8, dy: 40 } },
+  { key: 'tree-1', x: 2900, y: 1440, coll: { hx: 12, hy: 8, dy: 40 } },
+  { key: 'tree-2', x: 3380, y: 1180, coll: { hx: 12, hy: 8, dy: 40 } },
   // landmarks
   { key: 'water-tower', x: 300, y: 460, coll: { hx: 30, hy: 12, dy: 100 } },
   { key: 'billboard',   x: 2550, y: 480, coll: { hx: 60, hy: 8, dy: 88 } },
@@ -113,6 +144,21 @@ export const PROPS: Prop[] = [
   { key: 'tomb-black-3', x: 1300, y: 1140 }, { key: 'tomb-long',    x: 1300, y: 1225 },
   { key: 'dirt-pile',    x: 1075, y: 1300 }, { key: 'bones',        x: 1330, y: 1300 },
   { key: 'grass-tufts',  x: 1090, y: 1010 }, { key: 'grass-tufts',  x: 1255, y: 1330 },
+  // medical district: triage that failed. Stretchers outside the hospital
+  // doors, the medevac chopper dead on its pad, signage still on message.
+  { key: 'stretcher-injured-1', x: 2800, y: 744 },
+  { key: 'stretcher-injured-2', x: 3270, y: 750 },
+  { key: 'stretcher-plain',     x: 2940, y: 950 },
+  { key: 'hospital-sign', x: 3420, y: 736, coll: { hx: 14, hy: 8, dy: -6 } },
+  { key: 'badge-sign',    x: 3960, y: 952, coll: { hx: 12, hy: 8, dy: -6 } },
+  { key: 'helicopter',    x: 4080, y: 400, coll: { hx: 64, hy: 22, dy: 26 } },
+  { key: 'dumpster', x: 4420, y: 1560, coll: { hx: 28, hy: 12, dy: 16 } },
+  { key: 'cone', x: 3110, y: 830 },
+  { key: 'cone', x: 2870, y: 892 },
+  { key: 'cone', x: 3660, y: 1240 },
+  { key: 'danger-sign', x: 3530, y: 944 },
+  { key: 'trash-pile', x: 3820, y: 745 },
+  { key: 'trash-small', x: 4270, y: 905 },
 ];
 
 // Cute SCKR set dressing (painterly, ~2-3x our pixel density — placed at
@@ -131,9 +177,12 @@ export const DRESSING: Prop[] = [
   // roadblocks at the sealed town edges
   { key: 'sk-barricade-metal', x: 130, y: 850 },
   { key: 'sk-barbed-wire', x: 210, y: 862 },
-  { key: 'sk-barricade-stripes', x: 2790, y: 848 },
+  { key: 'sk-barricade-stripes', x: 4390, y: 848 },
+  { key: 'sk-barbed-wire', x: 4310, y: 860 },
   { key: 'sk-barricade-orange', x: 1472, y: 118 },
   { key: 'sk-barricade-orange', x: 1440, y: 1572 },
+  { key: 'sk-barricade-orange', x: 3624, y: 1572 },
+  { key: 'sk-barricade-orange', x: 3624, y: 130 },
   // refugee camp that didn't make it (NE field)
   { key: 'sk-tent-1', x: 2350, y: 350, coll: { hx: 44, hy: 18, dy: -20 } },
   { key: 'sk-tent-2', x: 2480, y: 430, coll: { hx: 42, hy: 18, dy: -20 } },
@@ -148,6 +197,12 @@ export const DRESSING: Prop[] = [
   { key: 'sk-rubble-1', x: 360, y: 1130, coll: { hx: 48, hy: 20, dy: -22 } },
   { key: 'sk-pallet', x: 1900, y: 1470 },
   { key: 'sk-crates', x: 2030, y: 470 },
+  // medical district decay
+  { key: 'sk-rubble-2', x: 3320, y: 1300, coll: { hx: 46, hy: 20, dy: -22 } },
+  { key: 'sk-rubble-1', x: 4390, y: 560, coll: { hx: 48, hy: 20, dy: -22 } },
+  { key: 'sk-tires', x: 2760, y: 1250, coll: { hx: 60, hy: 22, dy: -24 } },
+  { key: 'sk-crates', x: 4180, y: 640 },
+  { key: 'sk-evac-signs', x: 2680, y: 940 },
 ];
 
 const DOOR_W = 56;

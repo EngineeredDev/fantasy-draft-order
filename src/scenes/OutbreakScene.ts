@@ -26,7 +26,10 @@ const VIEW_W = 960, VIEW_H = 540;
 const WALL = 16;                       // map border thickness
 const FIXED_DT = 1 / 60;
 const STALL_MS = 25000;                // no damage for this long => the horde catches a scent
-const ZOMBIE_CAP = 70;
+const ZOMBIE_CAP = 110;                // scaled with the medical-district expansion (~1.56x area)
+// widest useful shot: fit the map height; the map is wider than 16:9 now, so
+// the war-map establish pans to the survivors' centroid instead of a fixed center
+const WIDE_ZOOM = VIEW_H / MAP_H;
 
 const FINISH_VERBS = ['finished off', 'put down', 'curb-stomped', 'showed no mercy to'];
 const DOWN_VERBS = ['decked', 'flattened', 'clobbered', 'sucker-punched', 'dropped'];
@@ -134,7 +137,7 @@ export class OutbreakScene extends Phaser.Scene {
     const spawns = this.scatterPoints(MANAGERS.length, 230, []);
     this.agents = MANAGERS.map((def, i) => new Agent(this, def, i, spawns[i].x, spawns[i].y));
     this.zombies = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 16; i++) {
       const p = this.scatterPoints(1, 0, this.agents.map(a => ({ x: a.x, y: a.y })), 450)[0];
       this.zombies.push(new Zombie(this, p.x, p.y));
     }
@@ -366,9 +369,10 @@ export class OutbreakScene extends Phaser.Scene {
   private spawnZombies() {
     if (this.ended || this.simNow < this.nextZombieAt) return;
     const living = this.zombies.filter(z => z.state !== 'dead').length;
+    // cadence scaled ~1/1.56 with the map expansion to hold encounter density
     const rampT = Math.min(1, this.simNow / 480000);
-    let interval = (10000 - rampT * 8000) / (1 + this.turned() * 0.04);
-    if (this.sirenOn) interval = Math.min(interval, 2600);
+    let interval = (6400 - rampT * 5100) / (1 + this.turned() * 0.04);
+    if (this.sirenOn) interval = Math.min(interval, 1800);
     this.nextZombieAt = this.simNow + interval;
     if (living >= ZOMBIE_CAP) return;
 
@@ -493,9 +497,9 @@ export class OutbreakScene extends Phaser.Scene {
 
   // ---------- camera director ----------
 
-  // 0.34 shows the whole town; 2.2 is a tight closeup
+  // WIDE_ZOOM fits the map height; 2.2 is a tight closeup
   private zoomBy(f: number) {
-    this.targetZoom = Phaser.Math.Clamp(this.targetZoom * f, 0.34, 2.2);
+    this.targetZoom = Phaser.Math.Clamp(this.targetZoom * f, WIDE_ZOOM, 2.2);
   }
 
   private cycleCam(dir: number) {
@@ -575,10 +579,18 @@ export class OutbreakScene extends Phaser.Scene {
         this.establishActive = false;
         this.targetZoom = this.preEstablishZoom;
       } else {
-        cam0.setZoom(cam0.zoom + (0.34 - cam0.zoom) * Math.min(1, dt * 3.5));
+        cam0.setZoom(cam0.zoom + (WIDE_ZOOM - cam0.zoom) * Math.min(1, dt * 3.5));
+        // the map is wider than the widest shot — center the war map on the
+        // survivors' centroid (camera bounds clamp the edges)
+        const alive = this.livingSurvivors();
+        let cx = MAP_W / 2, cy = MAP_H / 2;
+        if (alive.length) {
+          cx = alive.reduce((s, a) => s + a.x, 0) / alive.length;
+          cy = alive.reduce((s, a) => s + a.y, 0) / alive.length;
+        }
         const k = Math.min(1, dt * 3);
-        cam0.scrollX += ((MAP_W / 2 - VIEW_W / 2) - cam0.scrollX) * k;
-        cam0.scrollY += ((MAP_H / 2 - VIEW_H / 2) - cam0.scrollY) * k;
+        cam0.scrollX += ((cx - VIEW_W / 2) - cam0.scrollX) * k;
+        cam0.scrollY += ((cy - VIEW_H / 2) - cam0.scrollY) * k;
         return;
       }
     }

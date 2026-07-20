@@ -25,6 +25,8 @@ export class NightLight {
     this.cv = document.createElement('canvas');
     this.cv.width = VIEW_W; this.cv.height = VIEW_H;
     this.ctx = this.cv.getContext('2d')!;
+    // canvas textures outlive scene.restart() — clear the stale key first
+    if (scene.textures.exists('night-overlay')) scene.textures.remove('night-overlay');
     this.tex = scene.textures.addCanvas('night-overlay', this.cv)!;
     this.img = scene.add.image(VIEW_W / 2, VIEW_H / 2, 'night-overlay')
       .setScrollFactor(0).setDepth(2000);
