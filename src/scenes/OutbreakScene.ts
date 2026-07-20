@@ -82,6 +82,7 @@ export class OutbreakScene extends Phaser.Scene {
   autoCam = true;
   manualIdx = 0;
   targetZoom = 1;
+  labelScale = 1;   // counter-zoom for name tags: never let them shrink illegible
   establishActive = false;
   establishUntil = 0;
   preEstablishZoom = 1;
@@ -343,6 +344,11 @@ export class OutbreakScene extends Phaser.Scene {
       this.zombies ? this.zombies.filter(z => z.state !== 'dead').length : 0,
       this.sirenOn && !this.ended);
     this.updateCamera(realDt);
+    // labels hold ~constant screen size once the camera zooms below 1× — a wide
+    // shot where you can't tell who anyone is defeats the point of a wide shot
+    this.labelScale = Math.max(1, 0.9 / this.cameras.main.zoom);
+    for (const a of this.agents) if (a.state === 'dead') a.layoutLabels(this.labelScale);
+    for (const z of this.zombies) if (z.state === 'dead') z.layoutLabel(this.labelScale);
     this.drawMinimap();
     this.updateRail();
   }

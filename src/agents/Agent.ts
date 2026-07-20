@@ -260,14 +260,26 @@ export class Agent {
       const f = moving ? [0, 1, 2, 1][(now / 160 | 0) % 4] : 1;
       this.sprite.setFrame(`c${this.local}-${this.facing}-${f}`);
     }
-    this.nameText.setPosition(this.x, this.y - 52);
-    this.hpBg.setPosition(this.x, this.y - 47);
-    this.hpBar.setPosition(this.x - 11 + (11 * this.hp / 100), this.y - 47);
-    this.hpBar.width = Math.max(0, 22 * this.hp / 100);
+    this.layoutLabels(this.scene.labelScale);
     this.hpBar.fillColor = this.hp > 60 ? 0x8fe23f : this.hp > 30 ? 0xe8b23c : 0xe2422c;
-    this.stBar.setPosition(this.x - 11 + (11 * this.stamina / 100), this.y - 44);
-    this.stBar.width = Math.max(0, 22 * this.stamina / 100);
     this.stBar.setVisible(this.stamina < 99);
+  }
+
+  // name + bars, counter-scaled against the camera so a wide shot stays legible;
+  // ls=1 reproduces the classic layout (name -52, hp -47, st -44, 22px bars)
+  layoutLabels(ls: number) {
+    const yb = this.y - 38;
+    this.nameText.setScale(ls).setPosition(this.x, yb - 14 * ls);
+    if (this.state === 'dead') return;
+    const w = 22 * ls;
+    this.hpBg.setPosition(this.x, yb - 9 * ls);
+    this.hpBg.width = w; this.hpBg.height = 3 * ls;
+    this.hpBar.width = Math.max(0, w * this.hp / 100);
+    this.hpBar.height = 3 * ls;
+    this.hpBar.setPosition(this.x - w / 2 + this.hpBar.width / 2, yb - 9 * ls);
+    this.stBar.width = Math.max(0, w * this.stamina / 100);
+    this.stBar.height = 2 * ls;
+    this.stBar.setPosition(this.x - w / 2 + this.stBar.width / 2, yb - 6 * ls);
   }
 
   // ---------- thinking ----------

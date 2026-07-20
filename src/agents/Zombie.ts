@@ -91,6 +91,11 @@ export class Zombie {
     }
   }
 
+  // named-walker tag counter-scaled against the zoom, same scheme as Agent labels
+  layoutLabel(ls: number) {
+    this.nameText?.setScale(ls).setPosition(this.x, this.y - 38 - 12 * ls);
+  }
+
   update(dt: number, now: number) {
     if (this.state === 'dead' || !this.bodyId) return;
 
@@ -100,7 +105,7 @@ export class Zombie {
     this.sprite.x = this.x; this.sprite.y = this.y;
     this.sprite.setDepth(this.y);
     this.sprite.setFrame(`c${this.local}-${this.facing}-${[0, 1, 2, 1][(now / 240 | 0) % 4]}`);
-    this.nameText?.setPosition(this.x, this.y - 50);
+    this.layoutLabel(this.scene.labelScale);
 
     if (now >= this.nextThink) {
       this.think(now);
