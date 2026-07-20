@@ -50,6 +50,8 @@ export class Booth {
 
   private capEl = document.getElementById('captions')!;
   private statusEl = document.getElementById('booth')!;
+  private armEl = document.getElementById('audio-arm')!;
+  private armAnnounced = false;
 
   constructor(scene: OutbreakScene) {
     this.scene = scene;
@@ -57,10 +59,16 @@ export class Booth {
     if ('speechSynthesis' in window) {
       speechSynthesis.onvoiceschanged = () => this.pickVoices();
     }
-    // autoplay policy: the AudioContext unlocks on the first gesture, same as SoundKit
+    // Arm immediately — in autoplay-friendly environments (OBS browser
+    // source, kiosk flags) the context starts running with zero gestures. In
+    // a normal tab it sits suspended until the first click/keypress, and the
+    // banner stays up so a silent-degrade to speechSynthesis can't go
+    // unnoticed again (that's exactly what happened on 2026-07-20).
+    this.ensureAc();
     const kick = () => { this.ensureAc(); };
     window.addEventListener('pointerdown', kick);
     window.addEventListener('keydown', kick);
+    window.addEventListener('touchstart', kick);
     this.connect();
   }
 
@@ -80,10 +88,23 @@ export class Booth {
         this.voGain = this.ac.createGain();
         this.voGain.gain.value = 0.9;
         this.voGain.connect(this.ac.destination);
+        this.ac.onstatechange = () => this.armUi();
       } catch { return null; }
     }
     if (this.ac.state === 'suspended') void this.ac.resume();
+    this.armUi();
     return this.ac;
+  }
+
+  // "click to arm" banner: up while the context is autoplay-locked, gone the
+  // moment it runs (SoundKit + Jukebox unlock on the same gesture)
+  private armUi() {
+    const locked = !!this.ac && this.ac.state !== 'running';
+    this.armEl.style.display = locked ? 'block' : 'none';
+    if (!locked && this.ac && !this.armAnnounced) {
+      this.armAnnounced = true;
+      this.scene.feed('🔊 audio armed — ElevenLabs voices live', 'good');
+    }
   }
 
   private connect() {
