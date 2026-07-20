@@ -19,6 +19,7 @@ interface EulogyReq {
 
 const BANTER_GAP_MS = 14000;      // min real ms between play-by-play calls
 const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
+const CUT_GAP_MS = 20000;         // min real ms between mid-sentence cutaways
 
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
 const mmss = (sec: number) => `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`;
@@ -66,6 +67,20 @@ const paKindOf = (ev: Ev): string | null => {
   return null;
 };
 
+// Cutaway stingers: the reflex before the analysis. When live action trumps
+// whatever the booth was rambling about, one of these fires INSTANTLY (cached
+// audio, zero render wait) while the LLM writes the actual call. Scripted so
+// they pre-voice once and serve from the disk cache forever — warmed by
+// scripts/audio/pregen-broadcast.mjs alongside the PA bulletins.
+export const STINGERS: Line[] = [
+  { s: 'brick', t: '[shouts] Whoa whoa whoa — hold that thought —' },
+  { s: 'brick', t: '— wait a minute, folks. Wait a minute —' },
+  { s: 'brick', t: '[gasps] — hold on. HOLD ON —' },
+  { s: 'brick', t: '— folks, we have got TROUBLE —' },
+  { s: 'howie', t: '— Brick. Brick! Forget all that, LOOK —' },
+  { s: 'howie', t: '[shouts] — stop the tape, stop the tape —' },
+];
+
 // canned fallbacks so the show never goes silent (mock mode / LLM failure)
 const CANNED_EULOGY: Record<string, Line[][]> = {
   horde: [
@@ -108,6 +123,8 @@ export class Director {
   private lastMention = new Map<string, number>();
   private busy = 0;                                // in-flight LLM calls
   private eulogies = 0;                            // in-flight ceremonies — banter holds
+  private lastCutAt = 0;
+  private cutSeq = 0;                              // bumps on every cutaway — stale banter checks it
   private log: (msg: string) => void;
 
   constructor(send: (msg: unknown) => void, log: (msg: string) => void) {
@@ -131,6 +148,12 @@ export class Director {
   }
 
   event(ev: Ev) {
+    // hot beat from the sim's attention tracker: breaking action cuts the booth
+    // off mid-sentence instead of waiting its turn in the banter buffer
+    if (ev.kind === 'hot') {
+      void this.cutaway(ev);
+      return;
+    }
     if (ev.kind === 'death') {
       const m = this.managers.find(x => ev.text.includes(x.name) && !this.dead.has(x.name));
       if (m) this.dead.set(m.name, 15 - this.dead.size - 1);
@@ -207,6 +230,7 @@ export class Director {
   }
 
   private async banter(events: Ev[]) {
+    const seq = this.cutSeq;
     const last = events[events.length - 1];
     const user = `LIVE PLAY-BY-PLAY. Sim clock ${mmss(last.simSec)}, ${last.alive} alive, ${last.horde} walkers.\n`
       + `${this.stateBlock()}\n\nEVENTS SINCE LAST SEGMENT (oldest first):\n`
@@ -215,11 +239,48 @@ export class Director {
     try {
       const lines = await this.gen(user, 300);
       await voiceLines(lines, this.log);
+      // a cutaway fired while this was rendering — it's about old news now
+      if (seq !== this.cutSeq) { this.log('banter superseded by cutaway — dropped'); return; }
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
     } catch (err) {
       this.log(`banter failed (${err}), using canned line`);
+      if (seq !== this.cutSeq) return;
       const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.log);
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
+    }
+  }
+
+  // breaking action: kill the queue client-side, fire an instant cached
+  // stinger (the reflex), then the LLM's live call (the analysis). Real booths
+  // stop mid-word for this — so do we.
+  private async cutaway(ev: Ev) {
+    const now = Date.now();
+    if (now - this.lastCutAt < CUT_GAP_MS || this.eulogies > 0) {
+      // too soon to cut again — let the regular banter pick it up
+      this.buffer.push(ev);
+      if (this.buffer.length > 14) this.buffer.shift();
+      return;
+    }
+    this.lastCutAt = now;
+    this.lastBanterAt = now;   // ambient chatter yields after a cut
+    this.cutSeq++;
+    this.send({ t: 'cut' });
+    const st = pick(STINGERS);
+    const sa = await speak(st.s, st.t, this.log, true) ?? undefined;
+    this.send({ t: 'line', s: st.s, text: st.t, a: sa, hot: true });
+    const user = `CUTAWAY. You just cut yourselves off mid-sentence because THIS is happening right now, live:\n`
+      + `${ev.text}\nSim clock ${mmss(ev.simSec)}, ${ev.alive} alive, ${ev.horde} walkers.\n${this.stateBlock()}\n\n`
+      + `Call the live action, urgent, present tense — it is unfolding as you speak. `
+      + `1-2 lines: brick first, howie optional.`;
+    try {
+      const lines = await this.gen(user, 300);
+      await voiceLines(lines, this.log, true);
+      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
+    } catch (err) {
+      this.log(`cutaway call failed (${err}) — speaking the raw event`);
+      const fallback: Line[] = [{ s: 'brick', t: ev.text }];
+      const lines = await voiceLines(fallback, this.log, true);
+      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
     }
   }
 

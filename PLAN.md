@@ -269,6 +269,32 @@ we rethink before investing further.
         decoded, speechSynthesis idle (real audio path). Budget: ~14.3k/40k
         credits spent this cycle (voices+SFX+score+pregen+testing); quota
         resets Aug 19 — a fresh 40k covers show night (~25k) comfortably.
+- [x] **Broadcast presentation v2 (2026-07-20, Matt: cutaways like real booths + camera/map/label upgrades)**
+  Order locked with Matt: labels → cutaways → map expansion → auto-cam v2.
+  - [x] Label legibility: name tags + HP/stamina bars counter-scale against the
+        camera (`max(1, 0.9/zoom)`) so a full wide shot stays readable — incl.
+        dead survivors' ☠ tags and named walkers (Agent/Zombie `layoutLabels`).
+  - [x] Booth cutaways — the short-circuit: `Attention.ts` (browser) watches the
+        damage flow and fires hot beats (mauled ≥22 dmg in 3s w/ walkers, PvP
+        brawl, knockdown) with rate limits (20s global, 40s per-agent, downs
+        bust the gap at 6s); suppressed during ceremonies/pregame/postgame.
+        Director cuts mid-sentence: `{t:'cut'}` (client flushes untagged queue,
+        hard-stops current audio), instant cached stinger (6 pre-voiced
+        interrupts, `STINGERS` in director.ts, warmed by pregen script), then
+        the LLM's urgent present-tense live call as `hot` lines that bypass the
+        banter cap. In-flight banter that finishes rendering after a cut is
+        dropped (`cutSeq`). Director-side 20s cut cooldown; rate-limited beats
+        fall back to the buffered banter path. Knockdown events route through
+        `Attention.noteDown` first — hot when possible, buffered otherwise.
+        Verified live E2E: stinger at +0s, live call at +10.7s, mid-line cut
+        + queue flush + hot bypass all exercised. `agent.heat += 6` on every
+        beat pulls today's auto-cam to the same story (camera v2 will consume
+        `attention.current` directly).
+  - [ ] Map expansion ~1.5–2× with one new district (pacing retune: zombie
+        population, spawns, loot, establish-wide zoom from map dims)
+  - [ ] Auto-cam v2 on the final geography: cut vs pan (no slow cross-map
+        drags), dynamic zoom per beat, frame victim+attackers together,
+        guaranteed shots on downs/breaches via `attention.current`
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

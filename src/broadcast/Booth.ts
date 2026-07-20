@@ -138,9 +138,15 @@ export class Booth {
 
   private onMessage(msg: any) {
     if (msg.t === 'status' && !msg.live) this.setStatus('MOCK', '#e8b23c');
-    else if (msg.t === 'line') {
-      // untagged banter — drop it rather than let a backlog build up
-      if (this.queue.filter(u => !u.tag).length >= 2) return;
+    else if (msg.t === 'cut') {
+      // the director cut away — stale banter dies, mid-word if necessary.
+      // Card-tagged lines (eulogies, event reactions) are never collateral.
+      this.queue = this.queue.filter(u => u.tag);
+      if (this.speaking && !this.speaking.tag) this.cutCurrent();
+    } else if (msg.t === 'line') {
+      // untagged banter — drop it rather than let a backlog build up.
+      // Hot lines (cutaway stinger + live call) always get through.
+      if (!msg.hot && this.queue.filter(u => !u.tag).length >= 2) return;
       this.queue.push({ s: msg.s, text: msg.text, a: msg.a });
       this.pump();
     } else if (msg.t === 'lines') {

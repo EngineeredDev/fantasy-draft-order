@@ -488,10 +488,14 @@ export class Agent {
     this.hp -= dmg;
     if (this.hp <= 0) {
       this.knockdown(from, now);
-    } else if (this.state !== 'fight' && this.state !== 'flee') {
-      // provoked: fight back or bolt, personality decides
-      if (rnd(100) < 100 - this.def.cwd) { this.state = 'fight'; this.target = from; }
-      else this.startFlee(now);
+    } else {
+      // still standing — sustained hurt is what the broadcast cuts away for
+      this.scene.attention.noteHit(this, from, dmg, now);
+      if (this.state !== 'fight' && this.state !== 'flee') {
+        // provoked: fight back or bolt, personality decides
+        if (rnd(100) < 100 - this.def.cwd) { this.state = 'fight'; this.target = from; }
+        else this.startFlee(now);
+      }
     }
   }
 

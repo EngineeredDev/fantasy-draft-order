@@ -20,6 +20,7 @@ import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { WorldEvents } from '../broadcast/WorldEvents';
 import { Booth, type HypeTape } from '../broadcast/Booth';
+import { Attention } from '../broadcast/Attention';
 
 const VIEW_W = 960, VIEW_H = 540;
 const WALL = 16;                       // map border thickness
@@ -56,6 +57,7 @@ export class OutbreakScene extends Phaser.Scene {
   bigBoard!: BigBoard;
   worldEvents!: WorldEvents;
   booth!: Booth;
+  attention!: Attention;
   townArt!: TownArt;
   night!: NightLight;
   sfx!: SoundKit;
@@ -173,6 +175,7 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('blackout')!.classList.remove('on');
     this.pregameWait = new URLSearchParams(location.search).has('pregame');
     this.booth = new Booth(this);
+    this.attention = new Attention(this);
     this.ceremony = new Ceremony(this);
     this.bigBoard = new BigBoard();
     this.bigBoard.build(MANAGERS.length);
@@ -749,16 +752,20 @@ export class OutbreakScene extends Phaser.Scene {
   onKnockdown(who: Agent, by: Foe) {
     this.sfx.thud(this.sfxGain(who.x, who.y));
     this.cameras.main.shake(140, 0.0028);
+    let text: string;
     if (by.kind === 'survivor') {
       this.feed(`<b>${by.name}</b> ${pick(DOWN_VERBS)} <b>${who.name}</b> — down, crawling`);
-      this.booth.ev('knockdown', `PVP! ${by.name} knocked down ${who.name} — ${who.name} is crawling, may recover, be finished off, or bleed out.`);
+      text = `PVP! ${by.name} knocked down ${who.name} — ${who.name} is crawling, may recover, be finished off, or bleed out.`;
     } else if (by.named) {
       this.feed(`<b>☠ ${by.named.name}</b> dragged down <b>${who.name}</b>`, 'kill');
-      this.booth.ev('knockdown', `Zombie ☠ ${by.named.name} dragged down former league mate ${who.name} — revenge is close.`);
+      text = `Zombie ☠ ${by.named.name} dragged down former league mate ${who.name} — revenge is close.`;
     } else {
       this.feed(`<b>${who.name}</b> is down — the horde closes in`, 'kill');
-      this.booth.ev('knockdown', `${who.name} is down and crawling — the horde is closing in.`);
+      text = `${who.name} is down and crawling — the horde is closing in.`;
     }
+    // a knockdown is breaking news — cut the booth to it; if the cutaway is
+    // rate-limited it goes down the normal buffered path instead
+    if (!this.attention.noteDown(who, text)) this.booth.ev('knockdown', text);
   }
 
   onRecover(who: Agent) {

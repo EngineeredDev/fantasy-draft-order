@@ -9,7 +9,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { speak, ttsSpent } from '../../sidecar/tts.ts';
-import { PA, hypePrompt } from '../../sidecar/director.ts';
+import { PA, STINGERS, hypePrompt } from '../../sidecar/director.ts';
 import { SYSTEM } from '../../sidecar/personas.ts';
 import { complete, extractJson } from '../../sidecar/llm.ts';
 import { MANAGERS } from '../../src/data/managers.ts';
@@ -23,6 +23,13 @@ for (const [kind, variants] of Object.entries(PA)) {
     if (ok) console.log(`  pa/${kind}: "${t.slice(0, 50)}..."`);
     else { console.error(`  pa/${kind} FAILED — is ELEVENLABS_API_KEY set?`); process.exit(1); }
   }
+}
+
+console.log('warming cutaway stingers...');
+for (const st of STINGERS) {
+  const ok = await speak(st.s, st.t, log, true);
+  if (ok) console.log(`  ${st.s}: "${st.t.slice(0, 50)}"`);
+  else { console.error(`  stinger FAILED — is ELEVENLABS_API_KEY set?`); process.exit(1); }
 }
 
 console.log('writing hype-tape scripts (LLM)...');
