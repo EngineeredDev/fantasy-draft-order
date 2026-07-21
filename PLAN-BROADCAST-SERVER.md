@@ -1,8 +1,23 @@
 # Broadcast Server v2 — authoritative sim + delayed renderer
 
-Post-show architecture plan (decided 2026-07-21 with Matt; **do not build before the
-late-August show** unless explicitly kicked off). This file is self-contained so a
-future session/workflow can implement it without re-deriving the design.
+> **STATUS (2026-07-21): BUILT.** Matt kicked this off early, same day the plan
+> landed. Stages A, B and C are implemented and verified (see PLAN.md and the
+> stage commits). The pre-split all-in-browser build survives at the git tag
+> `stage-a-fallback` as the fallback show. Architecture notes below are the
+> original design; the implementation matches it with these file mappings:
+> sim core `src/sim/` (game.ts, agentSys, zombieSys, worldEventsSys, events,
+> protocol, boothText) · server `sidecar/server.ts` + `showRunner.ts` +
+> `attention.ts` + reworked `director.ts` · client `src/net/` (client.ts,
+> replica.ts) + scheduler `src/broadcast/Booth.ts` + passive `Ceremony.ts`.
+> Knobs: viewer `?delay=SECONDS` (default 15) · `?role=producer` (0 delay,
+> [P]/[1-3]/[R]/[SPACE] commands) · server env `PREGAME=1`, `TURBO=1`,
+> `TTS_OFF=1`. Checks: `npm run check` (incl. sim purity gate),
+> `npm run sim:smoke` (headless match), `scripts/broadcast-smoke.mjs`
+> (protocol E2E; `FULL=1` for a whole match).
+
+Post-show architecture plan (decided 2026-07-21 with Matt; kicked off same day). This
+file is self-contained so a future session/workflow can implement it without
+re-deriving the design.
 
 ## The idea (why)
 

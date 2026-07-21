@@ -166,7 +166,13 @@ export class Booth {
 
   private wasCutLive = false;   // did the last cut actually stop speech?
 
+  // sync accounting: when each line actually aired vs when it was scheduled
+  // (drift = slide from overlap, never negative). Read by verification runs.
+  airLog: { id: number; s: string; airAt: number; airedAt: number; slideMs: number }[] = [];
+
   private play(L: LineMsg) {
+    this.airLog.push({ id: L.id, s: L.s, airAt: L.airAt, airedAt: this.rc, slideMs: this.rc - L.airAt });
+    if (this.airLog.length > 300) this.airLog.shift();
     this.speaking = L;
     this.speechActive = true;
     const clean = stripTags(L.text);

@@ -11,9 +11,9 @@ import type {
 import { ClientWorld } from './replica';
 
 const BOOTH_URL = 'ws://localhost:7777';
-// Stage B default: live edge. Stage C flips the obs default to the real
-// broadcast delay.
-const DEFAULT_OBS_DELAY_S = 0;
+// the real broadcast delay: viewers trail the live edge by 15s (URL ?delay=
+// overrides); the producer view rides at 0
+const DEFAULT_OBS_DELAY_S = 15;
 
 export interface NetView {
   applyShowEvent(e: ShowEvent, catchUp: boolean): void;
@@ -45,13 +45,37 @@ export class NetClient {
   private events: { stream: number; e: ShowEvent }[] = [];
   private lastSnapLocal = 0;
   private paused = false;
+  private effectiveDelayMs = 0;    // widens automatically if the buffer starves
+  private starvedMs = 0;
 
   constructor() {
     const q = new URLSearchParams(location.search);
     this.role = q.get('role') === 'producer' ? 'producer' : 'obs';
     const delayS = q.has('delay') ? Number(q.get('delay')) : (this.role === 'producer' ? 0 : DEFAULT_OBS_DELAY_S);
     this.delayMs = Math.max(0, Math.min(45, isNaN(delayS) ? 0 : delayS)) * 1000;
+    this.effectiveDelayMs = this.delayMs;
     this.connect();
+  }
+
+  // seconds of buffered future beyond the render clock — the producer view
+  // shows this as broadcast-buffer health
+  get bufferAheadMs(): number {
+    const newest = this.snaps.length ? this.snaps[this.snaps.length - 1].stream : this.renderClock;
+    return Math.max(0, newest - this.renderClock);
+  }
+
+  // hindsight camera: the next big beat inside the buffered future — the
+  // renderer knows what's about to happen and cuts to it before it lands
+  peekBeat(aheadMs: number): { id: number; kind: string } | null {
+    const until = this.renderClock + aheadMs;
+    for (const { stream, e } of this.events) {
+      if (stream <= this.renderClock) continue;
+      if (stream > until) break;   // sorted on drain; close enough pre-sort
+      if (e.t === 'killcam' || e.t === 'death') return { id: e.id, kind: 'death' };
+      if (e.t === 'knockdown') return { id: e.id, kind: 'down' };
+      if (e.t === 'hot') return { id: e.id, kind: e.kind };
+    }
+    return null;
   }
 
   attach(view: NetView, booth: BoothSink) {
@@ -151,7 +175,7 @@ export class NetClient {
 
     // live-edge estimate advances between snapshots unless the server paused
     const liveEst = this.liveStream + (this.paused ? 0 : performance.now() - this.lastSnapLocal);
-    const target = liveEst - this.delayMs;
+    const target = liveEst - this.effectiveDelayMs;
     this.renderClock += dtMs;
     const err = target - this.renderClock;
     if (Math.abs(err) > 2000) this.renderClock = target;          // hard resync
@@ -159,6 +183,17 @@ export class NetClient {
     // never past the newest real snapshot — the renderer does not extrapolate
     const newest = this.snaps.length ? this.snaps[this.snaps.length - 1].stream : this.renderClock;
     this.renderClock = Math.min(this.renderClock, newest);
+    // buffer starving (ws hiccup): widen the delay rather than stutter at the
+    // edge — a slightly later broadcast beats a broken one
+    if (this.delayMs > 0 && !this.paused) {
+      if (target > newest + 120) this.starvedMs += dtMs;
+      else this.starvedMs = 0;
+      if (this.starvedMs > 800 && this.effectiveDelayMs < this.delayMs + 5000) {
+        this.effectiveDelayMs += 500;
+        this.starvedMs = 0;
+        console.warn(`[net] buffer starved — widening delay to ${this.effectiveDelayMs}ms`);
+      }
+    }
 
     this.drainEvents(false);
 

@@ -371,7 +371,7 @@ we rethink before investing further.
         a net-client renderer (`src/net/`), Booth is a timeline audio
         scheduler. Roles: `?role=producer` (0 delay + pause/speed/restart/
         skip), `?delay=N` viewers. `PREGAME=1` / `TURBO=1` env knobs.
-  - [ ] Stage C — real broadcast delay: obs default 15s with jitter margin +
+  - [x] Stage C — real broadcast delay: obs default 15s with jitter margin +
         auto-widen, hindsight camera peeks ahead in the buffer, producer
         buffer-health readout. Booth lines air within ±250ms of their subject
         on a delayed client. Phase 5's companion feed = same stream at

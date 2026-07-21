@@ -411,6 +411,12 @@ export class OutbreakScene extends Phaser.Scene {
     const t = w.simNow / 1000 | 0;
     document.getElementById('clock')!.textContent =
       `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+    // broadcast-buffer health: seconds of future in hand. Green = healthy,
+    // red = starving (the client auto-widens its delay before it stutters)
+    const bufEl = document.getElementById('buf')!;
+    const bufS = net.bufferAheadMs / 1000;
+    bufEl.textContent = net.delayMs > 0 ? bufS.toFixed(1) + 's' : 'live';
+    bufEl.style.color = net.delayMs === 0 ? '' : bufS < 1 ? 'var(--blood)' : 'var(--toxic)';
 
     // post-card breather establishes wide unless another card follows
     if (this.pendingEstablishAt && this.realNow >= this.pendingEstablishAt) {
@@ -505,13 +511,26 @@ export class OutbreakScene extends Phaser.Scene {
 
     if (this.autoCam && !this.ceremony.active && w.simNow >= this.camPickAt) {
       this.camPickAt = w.simNow + 400;
+      // HINDSIGHT: the buffer contains the future. If a kill, knockdown or
+      // hot beat lands within the next ~1.3s of the viewer timeline, cut to
+      // its subject now — the camera is already there when the blow falls.
+      const coming = net.peekBeat(1300);
+      if (coming) {
+        const subject = w.agents[coming.id];
+        if (subject && subject.state !== 'dead' && this.camTarget !== subject) {
+          this.camTarget = subject;
+          this.camHoldUntil = w.simNow + 4000;
+        }
+      }
       // a live beat owns the camera: the booth is yelling about it, show it.
       // 12s covers the stinger plus the live call actually playing out
       const beat = this.hotBeat;
-      const beatAgent = beat && this.realNow - beat.realAt < 12000 &&
+      const beatAgent = !coming && beat && this.realNow - beat.realAt < 12000 &&
         beat.agent.state !== 'dead' ? beat.agent : null;
       const alive = w.livingSurvivors();
-      if (beatAgent) {
+      if (coming) {
+        // pre-cut holds until the beat itself arrives and takes over
+      } else if (beatAgent) {
         if (this.camTarget !== beatAgent) {
           this.camTarget = beatAgent;
           this.camHoldUntil = w.simNow + 4000;
