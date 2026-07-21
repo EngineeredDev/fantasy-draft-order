@@ -65,14 +65,17 @@ export class NetClient {
   }
 
   // hindsight camera: the next big beat inside the buffered future — the
-  // renderer knows what's about to happen and cuts to it before it lands
+  // renderer knows what's about to happen and cuts to it before it lands.
+  // Only beats the BOOTH covers qualify: deaths (killcam + obit follow) and
+  // hot beats (stinger + live call). A rate-limited knockdown the booth stays
+  // quiet about gets no hard cut — a dramatic shot with unrelated commentary
+  // over it reads worse than catching it on the drift.
   peekBeat(aheadMs: number): { id: number; kind: string } | null {
     const until = this.renderClock + aheadMs;
     for (const { stream, e } of this.events) {
       if (stream <= this.renderClock) continue;
       if (stream > until) break;   // sorted on drain; close enough pre-sort
       if (e.t === 'killcam' || e.t === 'death') return { id: e.id, kind: 'death' };
-      if (e.t === 'knockdown') return { id: e.id, kind: 'down' };
       if (e.t === 'hot') return { id: e.id, kind: e.kind };
     }
     return null;

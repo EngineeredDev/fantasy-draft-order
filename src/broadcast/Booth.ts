@@ -31,6 +31,7 @@ export class Booth {
   private speaking: LineMsg | null = null;
   private openTag: string | null = null;
   private closedTags = new Set<string>();
+  private killcamHoldUntil = 0;          // killcam owns the air until its card opens
   private rc = 0;
 
   private watchdog = 0;
@@ -90,14 +91,30 @@ export class Booth {
     this.lines = [];
     this.closedTags.clear();
     this.openTag = null;
+    this.killcamHoldUntil = 0;
     this.cutCurrent();
     this.capEl.style.display = 'none';
   }
 
+  // who the booth is talking about right now — the camera director frames
+  // them, so the commentary and the shot agree
+  get onAirWho(): number[] | null {
+    return this.speaking?.who?.length ? this.speaking.who : null;
+  }
+
   // ---- card coordination (driven by stream events via the scene) ----
+
+  // the killcam owns the air: the playing line dies mid-word AND nothing
+  // ambient starts over the slow-mo. The obit card that follows takes over
+  // ownership; the timeout is a belt in case a skip kills the card unopened.
+  killcamStarted() {
+    this.killcamHoldUntil = this.rc + 6000;
+    this.hardCutUntagged();
+  }
 
   cardOpened(tag: string) {
     this.openTag = tag;
+    this.killcamHoldUntil = 0;
     // the takeover owns the air — banter dies mid-word, like a real broadcast
     this.hardCutUntagged();
   }
@@ -153,8 +170,8 @@ export class Booth {
       if (!live) return false;
     }
     if (L.s === 'pa') return this.rc - L.airAt < STALE_MS.pa;
-    // cards own the air for everything else
-    if (this.openTag) return false;
+    // cards (and the killcam leading into one) own the air for everything else
+    if (this.openTag || this.rc < this.killcamHoldUntil) return false;
     return this.rc - L.airAt < (L.hot ? STALE_MS.hot : STALE_MS.banter);
   }
 

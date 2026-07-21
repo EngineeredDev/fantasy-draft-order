@@ -43,8 +43,12 @@ class Host {
   paused = false;
   private lastW = performance.now();
   private clients = new Set<Client>();
-  private msgLog: { stream: number; msg: ServerMsg }[] = [];
-  private keyframes: { stream: number; state: FullState }[] = [];
+  // seq disambiguates messages logged in the same millisecond as a keyframe
+  // capture — the match-open lines land at stream 0, the same stamp as the
+  // initial keyframe, and a timestamp-only replay filter would drop them
+  private msgSeq = 0;
+  private msgLog: { stream: number; seq: number; msg: ServerMsg }[] = [];
+  private keyframes: { stream: number; seq: number; state: FullState }[] = [];
   private locks: BoardLock[] = [];
   private winner: { id: number; allDead: boolean } | null = null;
   private lineId = 1;
@@ -64,6 +68,7 @@ class Host {
   buildMatch(pregame: boolean) {
     this.game = new Game();
     this.streamMs = 0;
+    this.msgSeq = 0;
     this.msgLog = [];
     this.keyframes = [];
     this.locks = [];
@@ -72,6 +77,7 @@ class Host {
 
     this.director = new Director({
       sendLine: L => this.sendLine(L),
+      dropLines: ids => this.dropLines(ids),
       streamNow: this.streamNow,
       state: () => ({
         tableau: this.game.tableau(),
@@ -123,6 +129,9 @@ class Host {
       });
     }
     this.director.event(this.evMeta('start', START_TEXT));
+    // top of the show: scene-setting color right behind the PA, not 30s of
+    // dead air. Pregame runs fire it when the last hype card closes instead.
+    if (!pregame) void this.director.coldOpen();
     log(`match built${pregame ? ' (pregame)' : ''}${TURBO ? ' [turbo]' : ''}`);
   }
 
@@ -171,6 +180,9 @@ class Host {
       }
       case 'death': {
         this.runner.onDeath(e);
+        // banter scheduled to start after the blow is retracted — the killcam
+        // and the obit card own the air from this stream moment on
+        this.director.onDeathBeat(this.streamMs);
         this.director.event(this.evMeta('death', boothTextFor(e)!.text));
         break;
       }
@@ -198,12 +210,19 @@ class Host {
 
   private emitShow(e: ShowEvent) {
     if (e.t === 'board-lock') this.locks.push({ pick: e.pick, id: e.id, icon: e.icon });
+    // the outbreak proper begins as the last hype card closes — cold open
+    if (e.t === 'pregame' && !e.on) void this.director.coldOpen();
     this.broadcast({ t: 'evt', stream: this.streamMs, e });
   }
 
-  private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>) {
+  private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>): number {
     const msg: LineMsg = { t: 'line', id: this.lineId++, stream: this.streamMs, ...L };
     this.broadcast(msg);
+    return msg.id;
+  }
+
+  private dropLines(ids: number[]) {
+    if (ids.length) this.broadcast({ t: 'line-drop', ids });
   }
 
   // ---------- snapshots & keyframes ----------
@@ -249,18 +268,20 @@ class Host {
   }
 
   private keyframe() {
-    this.keyframes.push({ stream: this.streamMs, state: this.captureState() });
+    this.keyframes.push({ stream: this.streamMs, seq: this.msgSeq, state: this.captureState() });
     const cutoff = this.streamMs - RETAIN_MS;
     while (this.keyframes.length > 2 && this.keyframes[0].stream < cutoff) this.keyframes.shift();
-    const floor = this.keyframes[0].stream;
-    while (this.msgLog.length && this.msgLog[0].stream < floor) this.msgLog.shift();
+    const floor = this.keyframes[0].seq;
+    while (this.msgLog.length && this.msgLog[0].seq <= floor) this.msgLog.shift();
   }
 
   // ---------- clients ----------
 
   private broadcast(msg: ServerMsg) {
-    if (msg.t === 'snap' || msg.t === 'evt' || msg.t === 'line') {
-      this.msgLog.push({ stream: this.streamMs, msg });
+    // line-drop is logged too — a rejoining client replays the retraction
+    // right after the lines it revokes
+    if (msg.t === 'snap' || msg.t === 'evt' || msg.t === 'line' || msg.t === 'line-drop') {
+      this.msgLog.push({ stream: this.streamMs, seq: ++this.msgSeq, msg });
     }
     const raw = JSON.stringify(msg);
     for (const c of this.clients) {
@@ -274,7 +295,7 @@ class Host {
     const target = this.streamMs - c.delayMs;
     let kf = this.keyframes[0];
     for (const k of this.keyframes) if (k.stream <= target) kf = k;
-    const replay = this.msgLog.filter(m => m.stream > kf.stream).map(m => m.msg);
+    const replay = this.msgLog.filter(m => m.seq > kf.seq).map(m => m.msg);
     c.ws.send(JSON.stringify({
       t: 'welcome', stream: this.streamMs,
       you: { role: c.role, delayMs: c.delayMs },

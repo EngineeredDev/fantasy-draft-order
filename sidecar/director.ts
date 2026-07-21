@@ -123,10 +123,20 @@ const CANNED_BANTER: Line[][] = [
   [{ s: 'howie', t: 'I’ve seen livelier drafts, Brick, and I once watched a man pick from an airport shuttle.' }],
   [{ s: 'brick', t: 'Every manager still breathing is one bad corner away from pick fourteen.' }],
 ];
+const CANNED_OPEN: Line[][] = [
+  [{ s: 'brick', t: 'And there it is, folks — the quarantine is DOWN, fourteen managers are loose in Toms River, and every walker in Ocean County heard the announcement.' },
+   { s: 'howie', t: 'Draft order on the line, Brick. Last one standing picks first — and I have already seen three of them try to hide in the same shed.' }],
+  [{ s: 'brick', t: 'The siren fades, the streetlights hum, and fourteen fantasy managers just realized the waiver wire cannot save them now.' },
+   { s: 'howie', t: 'Thirteen of these people are about to be somebody’s cautionary tale, Brick. My money says the first one falls before the coffee’s cold.' }],
+];
 
 export interface DirectorDeps {
-  // hands a finished line to the host for broadcast; the host stamps id/stream
-  sendLine: (line: Omit<LineMsg, 't' | 'id' | 'stream'>) => void;
+  // hands a finished line to the host for broadcast; the host stamps
+  // id/stream and returns the id so the line can be retracted later
+  sendLine: (line: Omit<LineMsg, 't' | 'id' | 'stream'>) => number;
+  // revoke not-yet-aired lines on every client (the delay buffer means the
+  // near future is still editable)
+  dropLines: (ids: number[]) => void;
   streamNow: () => number;
   state: () => NowState;          // fresh tableau straight off the game
   cardOpen: () => boolean;        // a takeover card owns the air
@@ -146,6 +156,10 @@ export class Director {
   private lastCutAt = -1e9;
   private cutSeq = 0;                              // bumps on every cutaway — stale banter checks it
   private lastAirEnd = 0;                          // when the last scheduled line stops talking
+  // banter already on the wire but not yet aired on the delayed view — a big
+  // beat can still retract it (unrelated chatter right after a kill reads as
+  // the booth not watching its own broadcast)
+  private retractable: { id: number; airAt: number; durMs: number }[] = [];
 
   constructor(deps: DirectorDeps) {
     this.deps = deps;
@@ -156,9 +170,37 @@ export class Director {
     this.dead.clear();
     this.risen.clear();
     this.buffer = [];
+    this.retractable = [];
     this.lastBanterAt = this.deps.streamNow();     // let the sim breathe first
     this.lastMention.clear();
     for (const m of managers) this.lastMention.set(m.name, this.deps.streamNow());
+  }
+
+  // the cold open — scene-setting color right behind the start PA, so the top
+  // of the show isn't 30 seconds of dead air waiting out the banter gap. The
+  // host fires this when the outbreak actually begins (immediately, or after
+  // the last pregame hype card).
+  async coldOpen() {
+    const authored = this.deps.streamNow();
+    this.lastBanterAt = authored;                  // the opener counts as banter
+    const now = this.deps.state();
+    const user = `COLD OPEN. The outbreak JUST began — the start-of-match PA is finishing as you come on air. `
+      + `Sim clock ${mmss(now.simSec)}, ${now.alive} managers scattering, ${now.horde} walkers already inside.\n`
+      + `RIGHT NOW ON SCREEN (most interesting first):\n${now.tableau}\n${this.stateBlock()}\n`
+      + `\nSet the scene like a broadcast cold open: the stakes (14 managers, last one standing takes `
+      + `draft pick №1, everyone else picks in the order they die), the town, the night ahead. `
+      + `Present tense, big energy, then hand it to the action. Exactly 2 lines: brick then howie.`;
+    try {
+      const lines = await this.gen(user, 300);
+      await voiceLines(lines, this.deps.log, false, true);   // fast lane — the top of the show can't wait
+      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()),
+        { who: this.whoFor(lines), retractable: true });
+    } catch (err) {
+      this.deps.log(`cold open failed (${err}), using canned`);
+      const lines = await voiceLines(pick(CANNED_OPEN).map(L => ({ ...L })), this.deps.log, false, true);
+      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()),
+        { retractable: true });
+    }
   }
 
   // a line block was scheduled somewhere (by us or the ShowRunner) — the air
@@ -172,21 +214,58 @@ export class Director {
   // schedule a block of finished lines onto the timeline, chained back to
   // back from startAt; returns when the block ends
   private schedule(lines: Line[], startAt: number,
-                   opts: { tag?: string; hot?: boolean; stinger?: boolean; cut?: boolean } = {}): number {
+                   opts: { tag?: string; hot?: boolean; stinger?: boolean; cut?: boolean;
+                     who?: number[]; retractable?: boolean } = {}): number {
     let at = startAt;
     for (let i = 0; i < lines.length; i++) {
       const L = lines[i];
       const durMs = lineDur(L);
-      this.deps.sendLine({
+      const id = this.deps.sendLine({
         airAt: at, s: L.s, text: L.t, a: L.a, durMs,
         tag: opts.tag, hot: opts.hot,
         stinger: opts.stinger && i === 0 ? true : undefined,
         cut: opts.cut && i === 0 ? true : undefined,
+        who: opts.who?.length ? opts.who : undefined,
       });
+      if (opts.retractable) this.retractable.push({ id, airAt: at, durMs });
       at += durMs + 300;
     }
     this.noteAir(at);
     return at;
+  }
+
+  // a beat at atStream owns the near future: revoke banter that would START
+  // at or after it. A line already talking at that moment stays — the stinger
+  // or the killcam cuts it mid-word, which is the bit.
+  private retract(atStream: number, why: string) {
+    const doomed = this.retractable.filter(r => r.airAt >= atStream - 250);
+    if (doomed.length) {
+      this.deps.dropLines(doomed.map(r => r.id));
+      this.deps.log(`retracted ${doomed.length} scheduled line(s) — ${why}`);
+    }
+    const now = this.deps.streamNow();
+    this.retractable = this.retractable.filter(r =>
+      r.airAt < atStream - 250 && r.airAt + r.durMs > now - 30000);
+  }
+
+  // the death beat: killcam + obit card cover the air from here on — nothing
+  // ambient should start talking after the blow lands
+  onDeathBeat(atStream: number) {
+    this.retract(atStream, 'a death owns the air');
+  }
+
+  // which living managers a block of lines is about (manager index == agent
+  // id), in order of first mention — the renderer's camera frames them
+  private whoFor(lines: Line[]): number[] {
+    const text = lines.map(L => L.t.toUpperCase()).join(' ');
+    const found: { id: number; at: number }[] = [];
+    for (let i = 0; i < this.managers.length; i++) {
+      const name = this.managers[i].name;
+      if (this.dead.has(name)) continue;
+      const at = text.search(new RegExp(`\\b${name}\\b`));
+      if (at >= 0) found.push({ id: i, at });
+    }
+    return found.sort((a, b) => a.at - b.at).slice(0, 2).map(f => f.id);
   }
 
   // ---- event intake (from the host's bus glue) ----
@@ -301,19 +380,28 @@ export class Director {
       if (this.deps.cardOpen()) { this.deps.log('banter dropped — a card owns the air'); return; }
       // air it over the moment it was written about (the delay buffer absorbs
       // the render time); never earlier than the current air tail
-      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()));
+      const startAt = Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow());
+      // if the air tail pushed it well past its subject, the tableau it
+      // describes is gone — drop it and let a fresh read come sooner
+      if (startAt - authored > 6000) {
+        this.deps.log('banter went stale waiting for air — dropped');
+        this.lastBanterAt = this.deps.streamNow() - BANTER_GAP_MS + 8000;
+        return;
+      }
+      this.schedule(lines, startAt, { who: this.whoFor(lines), retractable: true });
     } catch (err) {
       this.deps.log(`banter failed (${err}), using canned line`);
       if (seq !== this.cutSeq || this.eulogies > 0 || this.deps.cardOpen()) return;
       const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.deps.log, false, true);
-      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()));
+      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()),
+        { retractable: true });
     }
   }
 
   // breaking action: schedule an instant cached stinger AT the beat (cut:true
   // = the renderer stops any banter mid-word, or skips the stinger entirely if
   // nothing was playing), then the LLM's live call right behind it.
-  async cutaway(beat: { text: string; streamAt: number }, ev: Ev) {
+  async cutaway(beat: { text: string; streamAt: number; agent: { id: number } }, ev: Ev) {
     const now = this.deps.streamNow();
     if (now - this.lastCutAt < CUT_GAP_MS || this.eulogies > 0) {
       // too soon to cut again — let the regular banter pick it up
@@ -324,10 +412,13 @@ export class Director {
     this.lastCutAt = now;
     this.lastBanterAt = now;   // ambient chatter yields after a cut
     this.cutSeq++;
+    // banter queued to start after the beat is off-topic by definition now
+    this.retract(beat.streamAt, 'a cutaway owns the air');
+    const who = [beat.agent.id];
     const st = pick(STINGERS);
     const sa = await speak(st.s, st.t, this.deps.log, true) ?? undefined;
     const stLine: Line = { ...st, a: sa };
-    const callAt = this.schedule([stLine], beat.streamAt, { hot: true, stinger: true, cut: true });
+    const callAt = this.schedule([stLine], beat.streamAt, { hot: true, stinger: true, cut: true, who });
     // the hot lane: one line, fast model, Flash TTS, short leash
     const user = `CUTAWAY. You just cut yourselves off mid-sentence because THIS is happening right now, live:\n`
       + `${ev.text}\nSim clock ${mmss(ev.simSec)}, ${ev.alive} alive, ${ev.horde} walkers.\n${this.stateBlock()}\n\n`
@@ -339,12 +430,12 @@ export class Director {
       await voiceLines(lines, this.deps.log, true, true);
       // the beat led straight to a kill — the obit card owns the air now
       if (this.eulogies > 0) { this.deps.log('cutaway call dropped — a death intervened'); return; }
-      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true });
+      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true, who });
     } catch (err) {
       this.deps.log(`cutaway call failed (${err}) — speaking the raw event`);
       if (this.eulogies > 0) return;
       const lines = await voiceLines([{ s: 'brick' as Speaker, t: ev.text }], this.deps.log, true, true);
-      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true });
+      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true, who });
     }
   }
 

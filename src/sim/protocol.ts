@@ -128,6 +128,7 @@ export interface LineMsg {
   hot?: boolean;            // cutaway lane (stinger + live call)
   stinger?: boolean;        // skip if it wouldn't interrupt actual speech
   cut?: boolean;            // hard-stop any playing untagged line at air time
+  who?: number[];           // subject agent ids — the camera frames them on air
 }
 
 export type ServerMsg =

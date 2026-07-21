@@ -376,6 +376,29 @@ we rethink before investing further.
         buffer-health readout. Booth lines air within ±250ms of their subject
         on a delayed client. Phase 5's companion feed = same stream at
         stream-matching delay (`role=companion`).
+  - [x] First-viewing tuning pass (Matt's 4 notes, 2026-07-21):
+        1) Dead-air open — root causes: welcome replay used a timestamp
+        boundary, so the stream-0 start PA was NEVER delivered to anyone who
+        connected after match build (fixed with a msg seq counter on the
+        replay log), plus nothing between the PA and the first 30s-gap
+        banter. Now: `director.coldOpen()` airs a scene-setter right behind
+        the PA (fires at match build, or when the last pregame hype card
+        closes), and the buffer-building freeze shows an "on air in Ns"
+        countdown in the BUF readout. 2) Card-open→eulogy gap — ShowRunner
+        scheduled card lines at `streamNow()+150` when audio RESOLVED (seconds
+        after open); now anchored to card-open time (+400ms lead-in, floor
+        `now-12s` to stay inside a 15s viewer's runway) — verified 400ms on
+        every card. 3) Commentary/camera mismatch — lines carry `who` (subject
+        agent ids: banter/cold-open via name scan, hot lane via beat agent);
+        camera line-follows `booth.onAirWho` below beats/pre-cuts; big beats
+        RETRACT pending banter over the wire (`line-drop` finally used — the
+        delay makes the near future editable; talking lines survive for the
+        stinger cut, 250ms fuzz); killcam now owns the air until its card
+        opens (untagged lines blocked, not just cut); peekBeat no longer hard
+        pre-cuts uncovered knockdowns (covered ones arrive as `hot`).
+        4) ElevenLabs read "NIZ" as N-I-Z — TTS-only respell table in
+        `sidecar/tts.ts` (`NIZ`→"Nizz", applied to render text + cache key,
+        never captions; phoneme tags unsupported on v3/Flash-2.5).
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

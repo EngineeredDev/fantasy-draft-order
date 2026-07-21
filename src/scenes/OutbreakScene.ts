@@ -348,7 +348,7 @@ export class OutbreakScene extends Phaser.Scene {
         break;
       // ---- presentation beats from the show runner ----
       case 'killcam': {
-        this.booth.hardCutUntagged();   // the death owns the air, mid-word
+        this.booth.killcamStarted();    // the death owns the air, mid-word
         this.camTarget = w.agents[e.id];
         this.camHoldUntil = w.simNow + 5200;
         this.camPickAt = w.simNow + 5200;
@@ -412,11 +412,18 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('clock')!.textContent =
       `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
     // broadcast-buffer health: seconds of future in hand. Green = healthy,
-    // red = starving (the client auto-widens its delay before it stutters)
+    // red = starving (the client auto-widens its delay before it stutters).
+    // A negative render clock means the delay buffer is still filling after
+    // a fresh match start — show the on-air countdown instead of dead air.
     const bufEl = document.getElementById('buf')!;
     const bufS = net.bufferAheadMs / 1000;
-    bufEl.textContent = net.delayMs > 0 ? bufS.toFixed(1) + 's' : 'live';
-    bufEl.style.color = net.delayMs === 0 ? '' : bufS < 1 ? 'var(--blood)' : 'var(--toxic)';
+    if (net.delayMs > 0 && net.renderClock < 0) {
+      bufEl.textContent = `on air in ${Math.ceil(-net.renderClock / 1000)}s`;
+      bufEl.style.color = 'var(--amber, #e8b23c)';
+    } else {
+      bufEl.textContent = net.delayMs > 0 ? bufS.toFixed(1) + 's' : 'live';
+      bufEl.style.color = net.delayMs === 0 ? '' : bufS < 1 ? 'var(--blood)' : 'var(--toxic)';
+    }
 
     // post-card breather establishes wide unless another card follows
     if (this.pendingEstablishAt && this.realNow >= this.pendingEstablishAt) {
@@ -528,6 +535,13 @@ export class OutbreakScene extends Phaser.Scene {
       const beatAgent = !coming && beat && this.realNow - beat.realAt < 12000 &&
         beat.agent.state !== 'dead' ? beat.agent : null;
       const alive = w.livingSurvivors();
+      // the booth is talking about someone specific — show them. Beats and
+      // pre-cuts still outrank a mention; this is what makes the commentary
+      // and the shot agree during ambient stretches.
+      const onAir = this.booth.onAirWho;
+      const onAirAgent = !coming && !beatAgent && onAir
+        ? onAir.map(i => w.agents[i]).find(a => a && a.state !== 'dead') ?? null
+        : null;
       if (coming) {
         // pre-cut holds until the beat itself arrives and takes over
       } else if (beatAgent) {
@@ -535,6 +549,11 @@ export class OutbreakScene extends Phaser.Scene {
           this.camTarget = beatAgent;
           this.camHoldUntil = w.simNow + 4000;
         }
+      } else if (onAirAgent) {
+        if (this.camTarget !== onAirAgent) this.camTarget = onAirAgent;
+        // keep extending through the line (and the gap to the next one) so
+        // the interest score can't yank the shot away mid-sentence
+        this.camHoldUntil = Math.max(this.camHoldUntil, w.simNow + 2600);
       } else if (alive.length) {
         let best = alive[0], bs = -1;
         for (const a of alive) {

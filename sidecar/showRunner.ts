@@ -265,12 +265,18 @@ export class ShowRunner {
     }
     this.deps.emitShow({ t: 'card-open', simMs: this.deps.game.simNow, card: item.payload });
 
-    // chain the audio blocks onto the card as each one resolves
+    // chain the audio blocks onto the card as each one resolves. Lines anchor
+    // to the card's OPEN time, not to when their audio finished rendering —
+    // the broadcast delay means a viewer at D seconds hasn't reached the card
+    // yet, so audio that took 5s to render still airs 400ms after the card
+    // opens on their screen. (Scheduling into the live edge's past is fine;
+    // the floor below only matters if a render outruns most of the delay
+    // budget — it keeps the line inside a 15s viewer's remaining runway.)
     let chain = Promise.resolve();
     for (const block of item.blocks) {
       chain = chain.then(() => block).then(lines => {
         if (this.current !== item || !this.opened) return;   // card already gone
-        let at = Math.max(this.lineEnd, this.deps.streamNow() + 150);
+        let at = Math.max(this.lineEnd, this.deps.streamNow() - 12000);
         for (const L of lines) {
           const durMs = lineDur(L);
           this.deps.sendLine({ airAt: at, s: L.s, text: L.t, a: L.a, durMs, tag: item.payload.tag });

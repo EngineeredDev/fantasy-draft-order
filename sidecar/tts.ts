@@ -33,6 +33,16 @@ export const TTS_LIVE = KEY.length > 0 && process.env.TTS_OFF !== '1';
 const FAST_MODEL = process.env.ELEVENLABS_FAST_MODEL ?? 'eleven_flash_v2_5';
 const stripV3Tags = (t: string) => t.replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2,}/g, ' ').trim();
 
+// ElevenLabs reads unfamiliar short names as initialisms — "NIZ" comes out
+// N-I-Z. TTS-only respellings, applied to the rendered text (and therefore
+// the cache key) but never to captions or the feed. Phoneme tags would be
+// cleaner but aren't supported on v3 or Flash v2.5, so respelling it is.
+// Extend as rehearsals surface more offenders.
+const PRONOUNCE: [RegExp, string][] = [
+  [/\bNIZ\b/gi, 'Nizz'],   // rhymes with "biz", not the letters
+];
+const respell = (t: string) => PRONOUNCE.reduce((s, [re, to]) => s.replace(re, to), t);
+
 // Starter-plan concurrency is low — pool requests instead of firing them all.
 // Priority renders (ceremony/eulogy/card lines, which a frozen screen is
 // waiting on) jump the queue ahead of ambient banter.
@@ -56,7 +66,7 @@ export async function speak(
   if (!TTS_LIVE) return null;
   const v = VOICES[s];
   const model = fast ? FAST_MODEL : v.model;
-  const sendText = fast ? stripV3Tags(text) : text;
+  const sendText = respell(fast ? stripV3Tags(text) : text);
   const hash = createHash('sha1').update(`${v.id}|${model}|${sendText}`).digest('hex');
   const file = join(CACHE, `${s}-${hash.slice(0, 16)}.mp3`);
   if (existsSync(file)) return readFileSync(file).toString('base64');
