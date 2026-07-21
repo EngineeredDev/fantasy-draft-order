@@ -374,6 +374,17 @@ export class Agent {
     this.fleeUntil = now + 2000 + rnd(2000);
   }
 
+  // nobody lingers over a fresh body — everyone knows what it turns into
+  backAwayFrom(x: number, y: number, now: number) {
+    if (this.state === 'dead' || this.state === 'down') return;
+    this.state = 'flee';
+    this.target = null;
+    this.dest = null;
+    this.destLoot = null;
+    this.wanderAngle = Math.atan2(this.y - y, this.x - x);
+    this.fleeUntil = now + 2600 + rnd(1400);
+  }
+
   // ---------- scavenging ----------
 
   private pickDestination() {
@@ -540,7 +551,7 @@ export class Agent {
     this.hpBar.setVisible(false);
     this.stBar.setVisible(false);
     this.scene.spawnBlood(this.x, this.y, 20, true);
-    if (by && by.kind === 'survivor') by.kills++;
+    if (by && by.kind === 'survivor') { by.kills++; by.backAwayFrom(this.x, this.y, now); }
     if (by && by.kind === 'zombie') by.revengeKills++;
     this.scene.onDeath(this, by, cause);
   }
