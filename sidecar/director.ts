@@ -11,6 +11,7 @@ const TAPES_FILE = join(here, '..', 'data', 'hype-tapes.json');
 export interface Line { s: Speaker; t: string; a?: string }
 export interface ManagerInfo { name: string; agg: number; lck: number; cwd: number }
 interface Ev { kind: string; text: string; simSec: number; alive: number; horde: number; tag?: string }
+interface NowSnap { now: string; simSec: number; alive: number; horde: number }
 interface EulogyReq {
   tag: string; name: string; cause: string; byLabel: string | null;
   pickNo: number; elimNo: number; simSec: number;
@@ -126,11 +127,23 @@ export class Director {
   private eulogies = 0;                            // in-flight ceremonies — banter holds
   private lastCutAt = 0;
   private cutSeq = 0;                              // bumps on every cutaway — stale banter checks it
+  private boothQuiet = true;                       // browser heartbeats while its speech queue is empty
+  private lastNow: NowSnap | null = null;          // freshest "right now" tableau (≤4s old while quiet)
   private log: (msg: string) => void;
 
   constructor(send: (msg: unknown) => void, log: (msg: string) => void) {
-    this.send = send;
+    // anything we put on air un-quiets the booth until its heartbeat says otherwise
+    this.send = (msg: unknown) => {
+      const t = (msg as { t?: string }).t;
+      if (t === 'line' || t === 'lines') this.boothQuiet = false;
+      send(msg);
+    };
     this.log = log;
+  }
+
+  quiet(snap: NowSnap) {
+    this.boothQuiet = true;
+    this.lastNow = snap;
   }
 
   hello(managers: ManagerInfo[], pregame: boolean) {
@@ -174,15 +187,21 @@ export class Director {
     if (ev.kind === 'siren' || ev.kind === 'winner') this.lastBanterAt = 0;
   }
 
-  // periodic pump: turn buffered events into a short booth exchange.
+  // periodic pump — the present-tense pipeline. Banter is written only when
+  // the air is actually open (the booth heartbeats 'quiet' with a fresh
+  // tableau), so the script describes NOW and the fast render lane has it on
+  // air ~2s later. Buffered events ride along in past tense. A quiet stretch
+  // with nothing buffered still gets a color segment, at half the cadence.
   // The booth does not banter over a memorial — while a eulogy is in flight,
   // hold, so its render never queues behind ambient chatter.
   tick() {
-    if (!this.buffer.length || this.busy > 0 || this.eulogies > 0) return;
-    if (Date.now() - this.lastBanterAt < BANTER_GAP_MS) return;
+    if (this.busy > 0 || this.eulogies > 0 || !this.boothQuiet) return;
+    if (!this.buffer.length && !this.lastNow) return;
+    const gap = this.buffer.length ? BANTER_GAP_MS : BANTER_GAP_MS * 2;
+    if (Date.now() - this.lastBanterAt < gap) return;
     const events = this.buffer.splice(0);
     this.lastBanterAt = Date.now();
-    void this.banter(events);
+    void this.banter(events, this.lastNow);
   }
 
   // ---- generation ----
@@ -231,25 +250,31 @@ export class Director {
     else this.send({ t: 'line', s: 'pa', text: t, a });
   }
 
-  private async banter(events: Ev[]) {
+  private async banter(events: Ev[], nowSnap: NowSnap | null) {
     const seq = this.cutSeq;
-    const last = events[events.length - 1];
-    const user = `LIVE PLAY-BY-PLAY. Sim clock ${mmss(last.simSec)}, ${last.alive} alive, ${last.horde} walkers.\n`
-      + `${this.stateBlock()}\n\nEVENTS SINCE LAST SEGMENT (oldest first):\n`
-      + events.map(e => `- [${mmss(e.simSec)}] ${e.text}`).join('\n')
-      + `\n\nReact to the most interesting of these. Anything old or already superseded `
-      + `(that manager has since died or risen, the fight clearly ended) gets past tense `
-      + `or gets skipped — never call stale action like it's happening now. 1-2 lines total.`;
+    const clock = nowSnap ?? events[events.length - 1];
+    const user = `LIVE PLAY-BY-PLAY. The air is open. Sim clock ${mmss(clock.simSec)}, `
+      + `${clock.alive} alive, ${clock.horde} walkers.\n`
+      + (nowSnap ? `RIGHT NOW ON SCREEN (most interesting first):\n${nowSnap.now}\n` : '')
+      + `${this.stateBlock()}\n`
+      + (events.length
+        ? `\nSINCE LAST SEGMENT (already happened — past tense if mentioned):\n`
+          + events.map(e => `- [${mmss(e.simSec)}] ${e.text}`).join('\n') + '\n'
+        : '\n(quiet stretch — no new incidents)\n')
+      + `\nYou are live NOW. Lead with what is on screen this second, present tense. `
+      + `Recent happenings get past tense, and only if they earn it. A quiet stretch `
+      + `gets one line of color or lore, not manufactured panic. 1-2 lines total.`;
     try {
       const lines = await this.gen(user, 300);
-      await voiceLines(lines, this.log);
-      // a cutaway fired while this was rendering — it's about old news now
+      await voiceLines(lines, this.log, false, true);   // fast lane — on air while it's still "now"
+      // a cutaway or a death beat this render to the air — it's old news
       if (seq !== this.cutSeq) { this.log('banter superseded by cutaway — dropped'); return; }
+      if (this.eulogies > 0) { this.log('banter dropped — a death intervened'); return; }
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
     } catch (err) {
       this.log(`banter failed (${err}), using canned line`);
-      if (seq !== this.cutSeq) return;
-      const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.log);
+      if (seq !== this.cutSeq || this.eulogies > 0) return;
+      const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.log, false, true);
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
     }
   }

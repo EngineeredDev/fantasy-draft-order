@@ -425,6 +425,29 @@ export class OutbreakScene extends Phaser.Scene {
     return this.agents.filter(a => a.state !== 'dead');
   }
 
+  // one line per survivor about RIGHT NOW, most interesting first — the
+  // director writes present-tense banter against this snapshot, not against
+  // the event backlog (it rides the Booth's quiet heartbeat)
+  tableau(): string {
+    const rows = this.livingSurvivors().map(a => {
+      const where = poiAt(a.x, a.y)?.name ?? 'the open';
+      const zn = this.zombiesNear(a.x, a.y, 200).length;
+      let doing: string, rank = 0;
+      if (a.state === 'down') { doing = 'DOWN and crawling'; rank = 3; }
+      else if (a.state === 'fight' && a.target?.kind === 'survivor') { doing = `FIGHTING ${a.target.name}`; rank = 3; }
+      else if (a.state === 'fight') { doing = `fighting ${Math.max(zn, 1)} walker${zn === 1 ? '' : 's'}`; rank = 2; }
+      else if (a.state === 'flee') { doing = zn ? `running from ${zn} walker${zn === 1 ? '' : 's'}` : 'running'; rank = 2; }
+      else if (a.state === 'hide') doing = 'holed up';
+      else if (a.state === 'loot') doing = 'scavenging';
+      else doing = 'on the move';
+      if (a.hp <= 40) rank++;
+      return { rank, s: `${a.name}: ${doing} at ${where}${a.hp <= 50 ? ` (hp ${a.hp | 0})` : ''}` };
+    }).sort((x, y) => y.rank - x.rank);
+    const top = rows.slice(0, 6).map(r => r.s);
+    if (rows.length > 6) top.push(`(+${rows.length - 6} others keeping quiet)`);
+    return top.join('\n');
+  }
+
   nearestSurvivorTo(x: number, y: number, range: number): Agent | null {
     let best: Agent | null = null, bd = range;
     for (const a of this.agents) {

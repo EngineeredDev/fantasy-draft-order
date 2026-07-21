@@ -3,7 +3,9 @@
 // director falls back to canned lines so rehearsals work fully offline.
 
 const KEY = process.env.OPENROUTER_API_KEY ?? '';
-export const MODEL = process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5';
+// sonnet-4.6 won both the cutaway bake-off and the eulogy shootout
+// (2026-07-21): 4.5-tier league-lore comedy, consistently faster, same price
+export const MODEL = process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.6';
 // cutaway live calls ride a faster model — every second of render is a second
 // of "live" commentary describing the past. Sonnet 4.6 won the 2026-07-21
 // bake-off: ~1.3s median for one line (vs 4.5's ~2.2s) with Anthropic-tier

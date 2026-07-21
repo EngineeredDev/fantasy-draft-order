@@ -338,6 +338,25 @@ we rethink before investing further.
         +3.0s cut-into-speech (was 8–12s). E2E: cut-into-silence (stinger
         skipped), cut-into-speech (mid-word stop + stinger), mid-card beat
         (all dropped, memorial untouched), rate-limited beats → banter path.
+  - [x] Present-tense banter (Matt: "narrate the present like real
+        broadcasters"): Booth heartbeats `{t:'quiet'}` every 4s while its
+        speech queue is empty (suppressed during cards/pregame), carrying
+        `scene.tableau()` — a per-survivor "RIGHT NOW" snapshot (state, POI,
+        walkers near, low HP), most interesting first. Director only writes
+        banter when the air is open (`boothQuiet` + gap; any line sent
+        un-quiets), so the script is authored ≤4s-fresh and airs ~2s later on
+        the fast lane (banter TTS now Flash; v3 stays on eulogies/PA/hype).
+        Prompt leads with the tableau (present tense), buffered events ride
+        along in past tense, quiet stretches get one color line at 2× gap
+        (60s). Cards own the air completely now: untagged banter is dropped
+        while a card is up (PA exempt) — post-card the heartbeat triggers a
+        fresh, current segment instead of stale leftovers. Banter renders
+        also drop if a death/cutaway beat them to air. BOOTH_MODEL default
+        flipped to sonnet-4.6 (won cutaway bake-off + eulogy shootout; same
+        price as 4.5, consistently faster; mini/others one env var away).
+        Verified live: cold open narrated the opening tableau, live HP
+        callout ("J-MART at thirty-seven HP — EXPOSED") true at air time,
+        eulogy uninterrupted, machete grab correctly past-tense.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

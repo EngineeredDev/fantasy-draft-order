@@ -53,9 +53,24 @@ export class Booth {
   private statusEl = document.getElementById('booth')!;
   private armEl = document.getElementById('audio-arm')!;
   private armAnnounced = false;
+  private quietPulse = 0;
 
   constructor(scene: OutbreakScene) {
     this.scene = scene;
+    // present-tense pipeline: while the booth is silent, heartbeat the
+    // director with a snapshot of what's on screen RIGHT NOW. The director
+    // writes banter at air-open against this snapshot, so with the fast
+    // render lane the call describes the present, not the event backlog.
+    this.quietPulse = window.setInterval(() => {
+      if (!this.connected || this.speaking || this.queue.length) return;
+      if (this.scene.ceremony.active || this.scene.pregameWait) return;
+      this.ws!.send(JSON.stringify({
+        t: 'quiet', now: this.scene.tableau(),
+        simSec: this.scene.simNow / 1000 | 0,
+        alive: this.scene.livingSurvivors().length,
+        horde: this.scene.zombies.filter(z => z.state !== 'dead').length,
+      }));
+    }, 4000);
     this.pickVoices();
     if ('speechSynthesis' in window) {
       speechSynthesis.onvoiceschanged = () => this.pickVoices();
@@ -150,6 +165,9 @@ export class Booth {
       // Hot lines (cutaway stinger + live call) skip the cap but still have
       // to prove the action is actually live.
       if (msg.hot && !this.hotAdmissible(msg)) return;
+      // cards own the air: while one is up only its lines and the PA get
+      // through — post-card, the quiet heartbeat triggers a fresh segment
+      if (!msg.hot && msg.s !== 'pa' && (this.scene.ceremony.active || this.openTag)) return;
       if (!msg.hot && this.queue.filter(u => !u.tag).length >= 2) return;
       this.queue.push({ s: msg.s, text: msg.text, a: msg.a });
       this.pump();
@@ -345,6 +363,7 @@ export class Booth {
 
   destroy() {
     this.destroyed = true;
+    clearInterval(this.quietPulse);
     this.ws?.close();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     try { this.curSrc?.stop(); } catch { /* already stopped */ }

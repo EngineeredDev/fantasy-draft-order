@@ -29,6 +29,8 @@ wss.on('connection', ws => {
       } else if (msg.t === 'ev') {
         log(`ev ${msg.kind}: ${msg.text}`);
         director.event(msg);
+      } else if (msg.t === 'quiet') {
+        director.quiet(msg);            // 4s heartbeat while silent — not logged
       } else if (msg.t === 'need-eulogy') {
         log(`eulogy requested: ${msg.name} (${msg.cause})`);
         void director.eulogy(msg);
