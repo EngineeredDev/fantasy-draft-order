@@ -1,16 +1,16 @@
-// The broadcast presentation. Since the sim/render split (Broadcast Server
-// v2, Stage A) this scene owns NO game logic: it hosts a pure-sim Game
-// instance, mirrors its structs onto sprites/HUD/DOM every frame, and reacts
-// to its event bus (blood, sfx, feed, cards, booth). Everything it does to
-// the sim goes through two knobs: speedMult and presentation time-scale.
+// The broadcast renderer. Since Stage B of the Broadcast Server v2 plan the
+// authoritative sim lives in the sidecar; this scene is a pure renderer of
+// the delayed replay stream — it interpolates entity snapshots at its render
+// clock, applies timestamped show events (blood, cards, feed, sfx), and airs
+// scheduled booth audio. Nothing here steers the sim; producer commands
+// (speed/pause/restart/skip) go over the wire from a ?role=producer client.
 import Phaser from 'phaser';
 import { MANAGERS } from '../data/managers';
 import { bakeLootTextures } from '../sprites';
 import { preloadHC, registerHC, faceURI, zomFaceURI } from '../hcSprites';
-import { Game } from '../sim/game.ts';
-import type { SimAgent } from '../sim/types.ts';
-import type { SimEvent } from '../sim/events.ts';
-import { boothTextFor, START_TEXT } from '../sim/boothText.ts';
+import { net } from '../net/client';
+import { ClientWorld, type RepAgent } from '../net/replica';
+import type { ShowEvent } from '../sim/protocol.ts';
 import { MAP_W, MAP_H, POIS } from '../sim/town.ts';
 import { TownArt, preloadTownArt } from '../world/townArt';
 import { NightLight } from '../world/NightLight';
@@ -18,8 +18,7 @@ import { SoundKit } from '../SoundKit';
 import { Jukebox, type Cue } from '../broadcast/Jukebox';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
-import { Booth, type HypeTape } from '../broadcast/Booth';
-import { Attention } from '../broadcast/Attention';
+import { Booth } from '../broadcast/Booth';
 import { AgentView, ZombieView, railTint } from '../render/views';
 
 const VIEW_W = 960, VIEW_H = 540;
@@ -33,34 +32,14 @@ const HORDE_VERBS = [
   'was torn apart by the horde', 'got swarmed', 'was dragged down screaming',
   'was eaten alive', 'disappeared under the pile',
 ];
-// world-event card flavor (the sim only announces the event; the card is ours)
-const EVT_FLAVOR: Record<string, string[]> = {
-  supply: [
-    'Somebody up there still thinks this is a rescue mission.',
-    'Med kits, steel, and a dinner bell for the dead.',
-    'Fourteen managers, one crate. Do the math.',
-    'Nothing brings old friends together like free stuff.',
-  ],
-  breach: [
-    'The fence was never going to hold.',
-    'They found a way in. They always find a way in.',
-    'Whoever was on watch duty is fired. And probably eaten.',
-    'The neighborhood just got a lot less exclusive.',
-  ],
-  blackout: [
-    'The dark belongs to them now.',
-    'Somebody forgot to pay the electric bill.',
-    'You can’t see them. They can smell you.',
-    'The town votes to turn the lights back on. Motion denied.',
-  ],
-};
 const pick = (a: string[]) => a[Math.random() * a.length | 0];
 
 export class OutbreakScene extends Phaser.Scene {
-  sim!: Game;                         // the authoritative sim ("game" is Phaser.Game here)
+  sim!: ClientWorld;                  // the replica — NightLight/TownArt read it like the old sim
   views!: AgentView[];
   zViews!: Map<number, ZombieView>;
   lootSprites!: Map<number, Phaser.GameObjects.Image>;
+  built = false;
 
   decals!: Phaser.GameObjects.RenderTexture;
   bloodEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -72,16 +51,16 @@ export class OutbreakScene extends Phaser.Scene {
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
   booth!: Booth;
-  attention!: Attention;
   townArt!: TownArt;
   night!: NightLight;
   sfx!: SoundKit;
   jukebox!: Jukebox;
-  pregameWait = false;   // ?pregame: freeze the sim until the hype tapes arrive
 
   realNow = 0;
+  hotBeat: { agent: RepAgent; kind: string; realAt: number } | null = null;
+  pendingEstablishAt = 0;
 
-  camTarget: SimAgent | null = null;
+  camTarget: RepAgent | null = null;
   camHoldUntil = 0;
   camPickAt = 0;
   autoCam = true;
@@ -93,6 +72,7 @@ export class OutbreakScene extends Phaser.Scene {
   establishUntil = 0;
   preEstablishZoom = 1;
   nextEstablishAt = 0;
+  paused = false;
 
   constructor() { super('outbreak'); }
 
@@ -103,6 +83,26 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   create() {
+    this.built = false;
+    this.feedEl = document.getElementById('feed')!;
+    this.booth = new Booth(() => this.feed('🔊 audio armed — ElevenLabs voices live', 'good'));
+    net.attach({
+      applyShowEvent: (e, catchUp) => this.applyShowEvent(e, catchUp),
+      onWelcome: () => this.scene.restart(),
+      onStatus: (text, color) => this.booth.setStatus(text, color),
+    }, this.booth);
+    this.events.once('shutdown', () => this.booth.destroy());
+
+    if (!net.ready) {
+      this.add.text(VIEW_W / 2, VIEW_H / 2,
+        'WAITING FOR THE BROADCAST SERVER…\nnpm run sidecar', {
+          fontFamily: 'Menlo, monospace', fontSize: '16px', color: '#8fa084', align: 'center',
+        }).setOrigin(0.5);
+      this.booth.setStatus('OFF', '#5c6b54');
+      return;
+    }
+    this.booth.setStatus('LIVE', '#8fe23f');
+
     registerHC(this);
     bakeLootTextures(this);
     this.townArt = new TownArt();
@@ -110,13 +110,12 @@ export class OutbreakScene extends Phaser.Scene {
     this.sfx = new SoundKit();
     this.jukebox = new Jukebox();
 
-    // ---- the authoritative sim ----
-    this.sim = new Game();
-    this.sim.bus.on(e => this.onSimEvent(e));
+    // ---- rebuild the show from the replica (fresh join or rejoin) ----
+    this.sim = net.world;
     this.views = this.sim.agents.map(a => new AgentView(this, a));
     this.zViews = new Map(this.sim.zombies.map(z => [z.id, new ZombieView(this, z)]));
     this.lootSprites = new Map();
-    for (const L of this.sim.lootItems) {
+    for (const L of this.sim.loot.values()) {
       if (!L.taken) this.lootSprites.set(L.id, this.add.image(L.x, L.y, `loot-${L.type}`).setScale(2).setDepth(-4));
     }
 
@@ -135,8 +134,14 @@ export class OutbreakScene extends Phaser.Scene {
       speed: { min: 30, max: 130 }, lifespan: { min: 250, max: 500 },
       scale: { start: 1, end: 0 }, emitting: false,
     }).setDepth(3500);
+    // corpses older than the replay buffer still deserve their pools
+    for (const a of this.sim.agents) {
+      if (a.state === 'dead') this.spawnBlood(a.x, a.y, 0, true);
+    }
 
     this.realNow = 0;
+    this.hotBeat = null;
+    this.pendingEstablishAt = 0;
     this.camTarget = null;
     this.camHoldUntil = 0;
     this.camPickAt = 0;
@@ -147,38 +152,46 @@ export class OutbreakScene extends Phaser.Scene {
     this.establishUntil = 0;
     this.preEstablishZoom = 1;
     this.nextEstablishAt = 30000;
+    this.paused = false;
 
     this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(6000);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
     this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
 
-    this.feedEl = document.getElementById('feed')!;
     this.feedEl.innerHTML = '';
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
-    document.getElementById('blackout')!.classList.remove('on');
-    this.pregameWait = new URLSearchParams(location.search).has('pregame');
-    this.booth = new Booth(this);
-    this.attention = new Attention(this);
+    document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
     this.ceremony = new Ceremony(this);
     this.bigBoard = new BigBoard();
     this.bigBoard.build(MANAGERS.length);
+    for (const lock of this.sim.locks) {
+      const m = MANAGERS[lock.id];
+      this.bigBoard.lock(lock.pick, m.name, lock.icon, m.c1);
+    }
+    if (net.welcomeKey?.card) this.ceremony.open(net.welcomeKey.card.card);
     this.buildRail();
     this.updateAliveCounter();
 
     const kb = this.input.keyboard!;
+    // producer commands ride the wire; harmless no-ops on plain viewers
     kb.on('keydown-ONE', () => this.setSpeed(1));
     kb.on('keydown-TWO', () => this.setSpeed(2));
     kb.on('keydown-THREE', () => this.setSpeed(4));
-    kb.on('keydown-R', () => this.scene.restart());
+    kb.on('keydown-R', () => net.cmd('restart'));
+    kb.on('keydown-P', () => {
+      this.paused = !this.paused;
+      net.cmd(this.paused ? 'pause' : 'resume');
+    });
+    kb.on('keydown-SPACE', () => net.cmd('skip'));
+    // local presentation controls
     kb.on('keydown-A', () => { this.autoCam = true; this.manualZoom = false; });
-    kb.on('keydown-SPACE', () => this.ceremony.skip());
     kb.on('keydown-B', () => {
       const el = document.getElementById('bigboard')!;
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
-    kb.on('keydown-M', () => this.booth.toggleMute());
+    kb.on('keydown-M', () => this.booth.toggleMute(msg => this.feed(msg, 'event')));
     kb.on('keydown-N', () => this.jukebox.setMuted(this.sfx.toggleMute()));
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
     kb.on('keydown-RIGHT', () => this.cycleCam(1));
@@ -186,31 +199,29 @@ export class OutbreakScene extends Phaser.Scene {
     kb.on('keydown-PLUS', () => this.zoomBy(1.25));
     this.input.on('wheel',
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
-    this.events.once('shutdown', () => { this.sim.destroy(); this.booth.destroy(); });
 
-    this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
-    this.booth.ev('start', START_TEXT);
-    if (this.pregameWait) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
+    if (this.sim.pregame) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
+    else if (this.sim.simNow < 2000 && !this.sim.ended) {
+      this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
+    }
+    if (this.sim.ended && this.sim.winner) this.showEndState();
+    this.built = true;
   }
 
-  // ---------- sim event fan-in: everything discrete the show reacts to ----------
+  // ---------- stream event fan-in ----------
 
-  private onSimEvent(e: SimEvent) {
-    const g = this.sim;
+  private applyShowEvent(e: ShowEvent, catchUp: boolean) {
+    if (!this.built) return;
+    const w = this.sim;
     switch (e.t) {
       case 'hit': {
+        if (catchUp) break;
         if (e.targetKind === 'survivor') {
           this.views[e.targetId]?.flash();
           this.spawnBlood(e.x, e.y, e.crit ? 14 : 7, false);
           if (e.crit) this.cameras.main.shake(120, 0.004);
           if (e.byKind === 'zombie') this.sfx.bite(this.sfxGain(e.x, e.y));
           else this.sfx.hit(e.byWeapon ?? 'fists', this.sfxGain(e.x, e.y));
-          if (e.standing) {
-            const victim = g.agents[e.targetId];
-            const from = e.byKind === 'survivor' ? g.agents[e.byId]
-              : g.zombies.find(z => z.id === e.byId) ?? null;
-            if (victim && from) this.attention.noteHit(victim, from, e.dmg, e.simMs);
-          }
         } else {
           this.zViews.get(e.targetId)?.flash();
           this.spawnBlood(e.x, e.y, 6, false);
@@ -219,8 +230,10 @@ export class OutbreakScene extends Phaser.Scene {
         break;
       }
       case 'knockdown': {
-        this.sfx.thud(this.sfxGain(e.x, e.y));
-        this.cameras.main.shake(140, 0.0028);
+        if (!catchUp) {
+          this.sfx.thud(this.sfxGain(e.x, e.y));
+          this.cameras.main.shake(140, 0.0028);
+        }
         const name = MANAGERS[e.id].name;
         if (e.byKind === 'survivor') {
           this.feed(`<b>${e.byName}</b> ${pick(DOWN_VERBS)} <b>${name}</b> — down, crawling`);
@@ -229,17 +242,11 @@ export class OutbreakScene extends Phaser.Scene {
         } else {
           this.feed(`<b>${name}</b> is down — the horde closes in`, 'kill');
         }
-        // a knockdown is breaking news — cut the booth to it; if the cutaway is
-        // rate-limited it goes down the normal buffered path instead
-        const text = boothTextFor(e)!.text;
-        if (!this.attention.noteDown(g.agents[e.id], text)) this.booth.ev('knockdown', text);
         break;
       }
-      case 'recover': {
+      case 'recover':
         this.feed(`<b>${MANAGERS[e.id].name}</b> is back on their feet!`, 'good');
-        this.booth.ev('recover', boothTextFor(e)!.text);
         break;
-      }
       case 'loot': {
         this.lootSprites.get(e.lootId)?.destroy();
         this.lootSprites.delete(e.lootId);
@@ -247,31 +254,26 @@ export class OutbreakScene extends Phaser.Scene {
           const item = e.type === 'medkit' ? 'a med kit' : e.type === 'bat' ? 'a bat' : 'the machete';
           this.feed(`<b>${MANAGERS[e.id].name}</b> grabbed ${item} at ${e.at}`, e.type === 'machete' ? 'good' : '');
         }
-        const bt = boothTextFor(e);
-        if (bt) this.booth.ev(bt.kind, bt.text);
         break;
       }
-      case 'medkit': {
+      case 'medkit':
         this.feed(`<b>${MANAGERS[e.id].name}</b> patched up with a med kit`, 'good');
         break;
-      }
       case 'zkill': {
-        this.sfx.squelch(this.sfxGain(e.x, e.y));
+        if (!catchUp) this.sfx.squelch(this.sfxGain(e.x, e.y));
         const by = MANAGERS[e.byId].name;
-        if (e.named) {
-          this.feed(`<b>${by}</b> put <b>☠ ${e.named}</b> down for good`, 'kill');
-        } else if (e.byZKills === 1 || e.byZKills % 4 === 0) {
+        if (e.named) this.feed(`<b>${by}</b> put <b>☠ ${e.named}</b> down for good`, 'kill');
+        else if (e.byZKills === 1 || e.byZKills % 4 === 0) {
           this.feed(`<b>${by}</b> has put down ${e.byZKills} walker${e.byZKills > 1 ? 's' : ''}`);
         }
-        const bt = boothTextFor(e);
-        if (bt) this.booth.ev(bt.kind, bt.text);
         break;
       }
       case 'death': {
-        this.sfx.sting();
-        this.cameras.main.shake(260, 0.005);
+        if (!catchUp) {
+          this.sfx.sting();
+          this.cameras.main.shake(260, 0.005);
+        }
         const name = MANAGERS[e.id].name;
-        console.log(`DEATH ${e.elimNo}: ${name} (${e.cause}) at ${(e.simMs / 1000).toFixed(0)}s`);
         switch (e.cause) {
           case 'horde': this.feed(`<b>${name}</b> ${pick(HORDE_VERBS)}`, 'kill'); break;
           case 'revenge': this.feed(`💀 REVENGE — <b>${e.byLabel}</b> killed <b>${name}</b>`, 'kill'); break;
@@ -279,36 +281,31 @@ export class OutbreakScene extends Phaser.Scene {
           case 'bleed': this.feed(`<b>${name}</b> bled out`, 'kill'); break;
         }
         this.updateAliveCounter();
-        this.booth.ev('death', boothTextFor(e)!.text);
-        this.ceremony.enqueue(g.agents[e.id], e);
-
-        // camera: hold on the corpse for the death beat; the rise gets its own cut later
-        this.camTarget = g.agents[e.id];
-        this.camHoldUntil = g.simNow + 5200;
-        this.camPickAt = g.simNow + 5200;
+        this.camTarget = w.agents[e.id];
+        this.camHoldUntil = w.simNow + 5200;
+        this.camPickAt = w.simNow + 5200;
         break;
       }
-      case 'siren': {
-        this.sfx.siren();
+      case 'siren':
+        if (!catchUp) this.sfx.siren();
         this.feed('🚨 FINAL SIREN — THE WHOLE HORDE CONVERGES', 'event');
-        this.booth.ev('siren', boothTextFor(e)!.text);
         break;
-      }
       case 'rise': {
-        this.sfx.rise();
-        // cut back to the corpse for the rise unless a bigger beat owns the camera
-        if (this.autoCam && !this.ceremony.active) {
-          this.camTarget = g.agents[e.id];
-          this.camHoldUntil = g.simNow + 3200;
-          this.camPickAt = g.simNow + 3200;
+        if (!catchUp) {
+          this.sfx.rise();
+          if (this.autoCam && !this.ceremony.active) {
+            this.camTarget = w.agents[e.id];
+            this.camHoldUntil = w.simNow + 3200;
+            this.camPickAt = w.simNow + 3200;
+          }
         }
         this.feed(`🧟 <b>☠ ${MANAGERS[e.id].name}</b> RISES — the horde grows`, 'event');
-        this.booth.ev('rise', boothTextFor(e)!.text);
         this.updateAliveCounter();
         break;
       }
       case 'zspawn': {
-        this.zViews.set(e.zid, new ZombieView(this, this.sim.zombies.find(z => z.id === e.zid)!));
+        const z = w.zMap.get(e.zid);
+        if (z && !this.zViews.has(e.zid)) this.zViews.set(e.zid, new ZombieView(this, z));
         this.updateAliveCounter();
         break;
       }
@@ -317,62 +314,75 @@ export class OutbreakScene extends Phaser.Scene {
         for (const it of e.items) {
           this.lootSprites.set(it.id, this.add.image(it.x, it.y, `loot-${it.type}`).setScale(2).setDepth(-4));
         }
-        this.sfx.thud(1);
+        if (!catchUp) this.sfx.thud(1);
         this.feed('📦 SUPPLY DROP DOWN — med kits and steel up for grabs', 'event');
         break;
       }
       case 'worldevent': {
-        const bt = boothTextFor(e)!;
         if (e.kind === 'supply') {
           this.feed(`📦 SUPPLY DROP INBOUND — flare spotted near the ${e.poiName}`, 'event');
-          this.booth.ev('worldevent', bt.text, e.tag);
-          this.ceremony.enqueueEvent({
-            icon: '📦', title: 'SUPPLY DROP',
-            subtitle: `FLARE SPOTTED NEAR THE ${e.poiName}`,
-            flavor: EVT_FLAVOR.supply, tag: e.tag,
-          });
-          const flare = this.add.circle(e.x!, e.y!, 7, 0xe8b23c).setDepth(2600);
-          this.tweens.add({ targets: flare, alpha: 0.25, scale: 2.2, duration: 320, yoyo: true, repeat: 12 });
-          this.time.delayedCall(9000, () => flare.destroy());
-          this.sfx.whistle();
+          if (!catchUp) {
+            const flare = this.add.circle(e.x!, e.y!, 7, 0xe8b23c).setDepth(2600);
+            this.tweens.add({ targets: flare, alpha: 0.25, scale: 2.2, duration: 320, yoyo: true, repeat: 12 });
+            this.time.delayedCall(9000, () => flare.destroy());
+            this.sfx.whistle();
+          }
         } else if (e.kind === 'breach') {
           this.feed(`🧟 HORDE BREACH — they're pouring in from the ${e.side}`, 'event');
-          this.booth.ev('worldevent', bt.text, e.tag);
-          this.ceremony.enqueueEvent({
-            icon: '🧟', title: 'HORDE BREACH',
-            subtitle: `THE ${e.side} FENCE GAVE WAY — ${e.n} MORE INSIDE`,
-            flavor: EVT_FLAVOR.breach, tag: e.tag,
-          });
         } else {
-          this.sfx.powerDown();
+          if (!catchUp) this.sfx.powerDown();
           document.getElementById('blackout')!.classList.add('on');
           this.feed('🌑 BLACKOUT — the grid is down, and they hunt in the dark', 'event');
-          this.booth.ev('worldevent', bt.text, e.tag);
-          this.ceremony.enqueueEvent({
-            icon: '🌑', title: 'BLACKOUT',
-            subtitle: 'THE GRID IS DOWN — THEY SEE FARTHER THAN YOU',
-            flavor: EVT_FLAVOR.blackout, tag: e.tag,
-          });
         }
         break;
       }
-      case 'blackout-end': {
+      case 'blackout-end':
         document.getElementById('blackout')!.classList.remove('on');
         this.feed('💡 the grid sputters back to life', 'event');
-        this.booth.ev('worldevent-end', boothTextFor(e)!.text);
+        break;
+      case 'scent':
+        if (e.announce) this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
+        break;
+      case 'gameover':
+        this.endGame(e.winnerId, e.allDead, e.order);
+        break;
+      // ---- presentation beats from the show runner ----
+      case 'killcam': {
+        this.booth.hardCutUntagged();   // the death owns the air, mid-word
+        this.camTarget = w.agents[e.id];
+        this.camHoldUntil = w.simNow + 5200;
+        this.camPickAt = w.simNow + 5200;
+        this.targetZoom = 1.7;          // killcam punch-in
         break;
       }
-      case 'scent': {
-        if (e.announce) {
-          this.feed('⚡ THE HORDE CATCHES A SCENT — RUN', 'event');
-          this.booth.ev('scent', boothTextFor(e)!.text);
-        }
+      case 'card-open': {
+        this.pendingEstablishAt = 0;
+        this.booth.cardOpened(e.card.tag);
+        this.ceremony.open(e.card);
         break;
       }
-      case 'gameover': {
-        this.endGame(e.winnerId, e.allDead);
+      case 'card-count':
+        this.ceremony.count(e.ms);
+        break;
+      case 'card-close': {
+        this.ceremony.close(e.tag, e.hard);
+        this.booth.cardClosed(e.tag, e.hard);
+        this.hotBeat = null;            // the world the card froze is old news
+        this.pendingEstablishAt = this.realNow + 700;
         break;
       }
+      case 'board-lock': {
+        const m = MANAGERS[e.id];
+        this.bigBoard.lock(e.pick, m.name, e.icon, m.c1);
+        if (!catchUp) this.sfx.gong();
+        break;
+      }
+      case 'hot':
+        this.hotBeat = { agent: w.agents[e.id], kind: e.kind, realAt: this.realNow };
+        break;
+      case 'pregame':
+        if (!e.on) this.feed('🧟 THE OUTBREAK BEGINS', 'event');
+        break;
     }
   }
 
@@ -384,44 +394,44 @@ export class OutbreakScene extends Phaser.Scene {
     if (this.sim.ended) return 'fanfare';
     const c = this.ceremony.showing;
     if (c === 'obit') return 'dirge';
-    if (this.pregameWait || c === 'hype') return 'title';
+    if (this.sim.pregame || c === 'hype') return 'title';
     return 'bed';
   }
 
   update(_: number, deltaMs: number) {
     const realDt = Math.min(deltaMs, 50) / 1000;
     this.realNow += realDt * 1000;
+    net.update(realDt * 1000);
+    if (!this.built) return;
+    const w = this.sim;
+
     this.ceremony.update(realDt);
     this.jukebox.update(this.musicCue(), this.booth.speechActive && !this.booth.muted);
 
-    // pregame: hold the sim dark until the hype tapes arrive (or give up at 90s)
-    if (this.pregameWait && this.realNow > 90000) this.pregameWait = false;
-
-    // ceremonies own time: slow-mo during the killcam, frozen under the card
-    const g = this.sim;
-    g.presentation.scale = this.ceremony.simScale() * (this.pregameWait ? 0 : 1);
-    g.presentation.ceremonyActive = this.ceremony.active;
-    g.step(realDt);
-
-    const t = g.simNow / 1000 | 0;
+    const t = w.simNow / 1000 | 0;
     document.getElementById('clock')!.textContent =
       `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
 
+    // post-card breather establishes wide unless another card follows
+    if (this.pendingEstablishAt && this.realNow >= this.pendingEstablishAt) {
+      this.pendingEstablishAt = 0;
+      if (!this.ceremony.active && !w.ended) this.startEstablish(3800);
+    }
     // quiet stretch: cut to the war-map wide shot now and then
-    if (this.autoCam && !this.ceremony.active && !g.ended &&
-        g.simNow - g.lastDamage > 14000 && this.realNow >= this.nextEstablishAt) {
+    if (this.autoCam && !this.ceremony.active && !w.ended &&
+        w.simNow - w.lastDamage > 14000 && this.realNow >= this.nextEstablishAt) {
       this.startEstablish(4500);
     }
 
-    this.townArt.update({ agents: g.agents, zombies: g.zombies }, realDt);
+    this.townArt.update({ agents: w.agents, zombies: w.zombies }, realDt);
     this.night.update(realDt);
-    this.sfx.update(realDt, g.livingHorde(), g.sirenOn && !g.ended);
+    this.sfx.update(realDt, w.livingHorde(), w.sirenOn && !w.ended);
     this.updateCamera(realDt);
     // labels hold ~constant screen size once the camera zooms below 1× — a wide
     // shot where you can't tell who anyone is defeats the point of a wide shot
     this.labelScale = Math.max(1, 0.9 / this.cameras.main.zoom);
-    for (const v of this.views) v.sync(g.simNow, this.labelScale);
-    for (const v of this.zViews.values()) v.sync(g.simNow, this.labelScale);
+    for (const v of this.views) v.sync(w.simNow, this.labelScale);
+    for (const v of this.zViews.values()) v.sync(w.simNow, this.labelScale);
     this.drawMinimap();
     this.updateRail();
   }
@@ -449,7 +459,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.camTarget = alive[this.manualIdx];
   }
 
-  private interest(a: SimAgent): number {
+  private interest(a: RepAgent): number {
     return a.heat
       + this.sim.zombiesNear(a.x, a.y, 220).length * 1.4
       + (a.state === 'fight' ? 3 : 0)
@@ -467,49 +477,9 @@ export class OutbreakScene extends Phaser.Scene {
     this.nextEstablishAt = this.realNow + 40000;
   }
 
-  // ---------- commentary booth hooks ----------
-
-  // hype tapes arrived: run them as ceremony cards (sim frozen under each),
-  // then the outbreak proper begins when the queue drains
-  startPregame(tapes: HypeTape[]) {
-    if (!this.pregameWait) return;
-    this.pregameWait = false;
-    tapes.forEach((tape, i) => {
-      const idx = MANAGERS.findIndex(m => m.name === tape.name);
-      const def = idx >= 0 ? MANAGERS[idx] : null;
-      this.ceremony.enqueueEvent({
-        icon: '🎙', title: tape.name,
-        subtitle: def ? `AGG ${def.agg} · LCK ${def.lck} · CWD ${def.cwd}` : 'TALE OF THE TAPE',
-        flavor: [tape.lines[tape.lines.length - 1]?.t ?? 'No comment.'],
-        header: `THE TALE OF THE TAPE — ${i + 1} OF ${tapes.length}`,
-        cls: 'hype',
-        portraitIndex: idx >= 0 ? idx : undefined,
-        titleColor: def ? '#' + def.c1.toString(16).padStart(6, '0') : undefined,
-        tag: `hype-${i}`,
-        holdMs: 30000,
-      });
-    });
-  }
-
-  // booth went away mid-pregame — don't leave the show frozen on a black screen
-  boothOffline() {
-    this.pregameWait = false;
-  }
-
-  // called by the Ceremony when a card closes; queueEmpty=false means another
-  // death is already waiting its turn
-  afterCeremony(queueEmpty: boolean) {
-    if (!queueEmpty) return;
-    if (this.sim.finale) {
-      this.sim.consumeFinale();   // emits 'gameover' → endGame()
-      return;
-    }
-    this.startEstablish(3800);
-  }
-
   private updateCamera(dt: number) {
-    const g = this.sim;
-    if (g.ended && !this.ceremony.active) return;
+    const w = this.sim;
+    if (w.ended && !this.ceremony.active) return;
     const cam0 = this.cameras.main;
 
     if (this.establishActive) {
@@ -520,7 +490,7 @@ export class OutbreakScene extends Phaser.Scene {
         cam0.setZoom(cam0.zoom + (WIDE_ZOOM - cam0.zoom) * Math.min(1, dt * 3.5));
         // the map is wider than the widest shot — center the war map on the
         // survivors' centroid (camera bounds clamp the edges)
-        const alive = g.livingSurvivors();
+        const alive = w.livingSurvivors();
         let cx = MAP_W / 2, cy = MAP_H / 2;
         if (alive.length) {
           cx = alive.reduce((s, a) => s + a.x, 0) / alive.length;
@@ -533,18 +503,18 @@ export class OutbreakScene extends Phaser.Scene {
       }
     }
 
-    if (this.autoCam && !this.ceremony.active && g.simNow >= this.camPickAt) {
-      this.camPickAt = g.simNow + 400;
+    if (this.autoCam && !this.ceremony.active && w.simNow >= this.camPickAt) {
+      this.camPickAt = w.simNow + 400;
       // a live beat owns the camera: the booth is yelling about it, show it.
       // 12s covers the stinger plus the live call actually playing out
-      const beat = this.attention.current;
+      const beat = this.hotBeat;
       const beatAgent = beat && this.realNow - beat.realAt < 12000 &&
         beat.agent.state !== 'dead' ? beat.agent : null;
-      const alive = g.livingSurvivors();
+      const alive = w.livingSurvivors();
       if (beatAgent) {
         if (this.camTarget !== beatAgent) {
           this.camTarget = beatAgent;
-          this.camHoldUntil = g.simNow + 4000;
+          this.camHoldUntil = w.simNow + 4000;
         }
       } else if (alive.length) {
         let best = alive[0], bs = -1;
@@ -553,14 +523,14 @@ export class OutbreakScene extends Phaser.Scene {
           if (s > bs) { bs = s; best = a; }
         }
         if (!this.camTarget || this.camTarget.state === 'dead') {
-          if (!this.camTarget || g.simNow >= this.camHoldUntil) {
+          if (!this.camTarget || w.simNow >= this.camHoldUntil) {
             this.camTarget = best;
-            this.camHoldUntil = g.simNow + 3500;
+            this.camHoldUntil = w.simNow + 3500;
           }
-        } else if (g.simNow >= this.camHoldUntil &&
+        } else if (w.simNow >= this.camHoldUntil &&
                    bs > this.interest(this.camTarget) + 3) {
           this.camTarget = best;
-          this.camHoldUntil = g.simNow + 3500;
+          this.camHoldUntil = w.simNow + 3500;
         }
       }
     }
@@ -590,8 +560,8 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   // how close the shot should be, given what the target is going through
-  private shotZoom(t: SimAgent): number {
-    const beat = this.attention.current;
+  private shotZoom(t: RepAgent): number {
+    const beat = this.hotBeat;
     if (beat?.agent === t && this.realNow - beat.realAt < 8000) {
       return beat.kind === 'down' ? 1.6 : 1.45;
     }
@@ -601,7 +571,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   // frame the fight, not just the fighter: bias toward the foe or the pack
-  private aimPoint(t: SimAgent): { x: number; y: number } {
+  private aimPoint(t: RepAgent): { x: number; y: number } {
     const foe = t.target && t.target.state !== 'dead' ? t.target : null;
     if (foe && Math.hypot(foe.x - t.x, foe.y - t.y) < 420) {
       return { x: t.x * 0.6 + foe.x * 0.4, y: t.y * 0.6 + foe.y * 0.4 };
@@ -697,7 +667,7 @@ export class OutbreakScene extends Phaser.Scene {
         c.hpEl.style.width = Math.max(0, hp) + '%';
         c.hpEl.style.background = hp > 60 ? '#8fe23f' : hp > 30 ? '#e8b23c' : '#e2422c';
       }
-      const tint = a.state === 'dead' ? '' : railTint(a);
+      const tint = a.state === 'dead' ? '' : railTint(a.state);
       if (tint !== c.lastTint) {
         c.lastTint = tint;
         c.root.style.background = tint;
@@ -719,7 +689,7 @@ export class OutbreakScene extends Phaser.Scene {
   // ---------- effects ----------
 
   spawnBlood(x: number, y: number, n: number, pool: boolean) {
-    this.bloodEmitter.explode(n, x, y);
+    if (n > 0) this.bloodEmitter.explode(n, x, y);
     if (pool) {
       // a real SCKR pool under the body + a satellite spatter
       this.decals.stamp('sk7', 'blood-big', x, y + 4, { alpha: 0.92 });
@@ -738,7 +708,7 @@ export class OutbreakScene extends Phaser.Scene {
     g.destroy();
   }
 
-  // ---------- feed & flow ----------
+  // ---------- feed & endgame ----------
 
   feed(html: string, cls = '') {
     const div = document.createElement('div');
@@ -751,36 +721,45 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   updateAliveCounter() {
-    document.getElementById('alive')!.textContent = String(
-      this.sim ? this.sim.livingSurvivors().length : MANAGERS.length);
-    document.getElementById('horde')!.textContent = String(
-      this.sim ? this.sim.livingHorde() : 0);
+    document.getElementById('alive')!.textContent = String(this.sim.livingSurvivors().length);
+    document.getElementById('horde')!.textContent = String(this.sim.livingHorde());
   }
 
   setSpeed(n: number) {
-    this.sim.speedMult = n;
-    document.getElementById('speed')!.textContent = n + '×';
+    net.cmd('speed', { n });
+    if (net.role === 'producer') {
+      document.getElementById('speed')!.textContent = n + '×';
+    }
   }
 
-  private endGame(winnerId: number, allDead: boolean) {
-    const g = this.sim;
-    const winner = g.agents[winnerId];
-    this.bigBoard.lock(1, winner.name, allDead ? '☠' : '👑', winner.def.c1);
+  // rejoin after the match ended: reconstruct the winner screen
+  private showEndState() {
+    const w = this.sim.winner!;
+    const order = this.sim.elim.map(id => {
+      const a = this.sim.agents[id];
+      return { id, zKills: a.zKills, kills: a.kills };
+    });
+    this.endGame(w.id, w.allDead, order);
+  }
+
+  private endGame(winnerId: number, allDead: boolean,
+                  order: { id: number; zKills: number; kills: number }[]) {
+    const winner = this.sim.agents[winnerId];
     this.targetZoom = 1.6;
 
     document.getElementById('winner')!.textContent =
       winner.name + (allDead ? ' FELL LAST' : ' SURVIVES');
     document.getElementById('banner')!.style.display = 'block';
 
+    const rows = allDead
+      ? order.slice().reverse()
+      : [{ id: winnerId, zKills: winner.zKills, kills: winner.kills }, ...order.slice().reverse()];
     const orderEl = document.getElementById('order')!;
-    const picks = allDead
-      ? g.elimOrder.slice().reverse()
-      : [winner, ...g.elimOrder.slice().reverse()];
     orderEl.innerHTML = '<div style="color:#e9e5d3;letter-spacing:.2em;margin-bottom:6px">DRAFT ORDER</div>' +
-      picks.map((a, i) =>
-        `<div><span class="pk">${String(i + 1).padStart(2, '0')}</span> <b>${a.name}</b>` +
-        `${a.zKills ? ` <span style="color:#8fe23f">🧟${a.zKills}</span>` : ''}` +
-        `${a.kills ? ` <span style="color:#e2422c">✕${a.kills}</span>` : ''}</div>`).join('');
+      rows.map((r, i) =>
+        `<div><span class="pk">${String(i + 1).padStart(2, '0')}</span> <b>${MANAGERS[r.id].name}</b>` +
+        `${r.zKills ? ` <span style="color:#8fe23f">🧟${r.zKills}</span>` : ''}` +
+        `${r.kills ? ` <span style="color:#e2422c">✕${r.kills}</span>` : ''}</div>`).join('');
     orderEl.style.display = 'block';
 
     this.cameras.main.pan(winner.x, winner.y, 1200, 'Sine.easeInOut');
@@ -788,9 +767,5 @@ export class OutbreakScene extends Phaser.Scene {
     this.feed(allDead
       ? `🏆 nobody made it out — <b>${winner.name}</b> outlasted them all, takes PICK №1`
       : `🚁 EXTRACTION — <b>${winner.name}</b> SURVIVES THE NIGHT, takes PICK №1`, 'good');
-    this.booth.ev('winner', allDead
-      ? `IT'S OVER — nobody survived, but ${winner.name} fell LAST and takes pick №1. Send them off like a champion.`
-      : `IT'S OVER — ${winner.name} SURVIVES THE NIGHT and takes pick №1. Send them off like a champion.`);
-    console.log(`RUN COMPLETE in ${(g.simNow / 1000).toFixed(0)}s sim time`);
   }
 }

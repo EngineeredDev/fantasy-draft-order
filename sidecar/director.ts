@@ -1,30 +1,46 @@
+// The booth director — runs in-process with the authoritative sim (Broadcast
+// Server v2, Stage B+). It reads the game directly (no ws hop, no quiet-
+// heartbeat protocol) and puts every line on the broadcast timeline with an
+// airAt stamp: the renderer at delay D airs it exactly over the action it
+// describes. Card lines (eulogies, event reactions, hype tapes) are returned
+// to the ShowRunner, which schedules them against its card windows.
+//
+// Invariants preserved from the pre-server booth (see PLAN.md "Booth
+// tightening" + "Present-tense banter"): banter only when the air is open,
+// 30s banter gap (60s in quiet stretches), 45s cutaway gap, one ≤30-word
+// Brick line on the hot lane (fast model + Flash TTS), banter dropped when a
+// cutaway or death beats it to air, fairness mentions, lore-certainty guard.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM } from './personas.ts';
 import { complete, extractJson, HOT_MODEL, LIVE } from './llm.ts';
 import { speak, voiceLines, TTS_LIVE, type Speaker } from './tts.ts';
+import { estMs, mp3DurMs, type LineMsg } from '../src/sim/protocol.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TAPES_FILE = join(here, '..', 'data', 'hype-tapes.json');
 
 export interface Line { s: Speaker; t: string; a?: string }
 export interface ManagerInfo { name: string; agg: number; lck: number; cwd: number }
-interface Ev { kind: string; text: string; simSec: number; alive: number; horde: number; tag?: string }
-interface NowSnap { now: string; simSec: number; alive: number; horde: number }
-interface EulogyReq {
+export interface Ev { kind: string; text: string; simSec: number; alive: number; horde: number; tag?: string }
+export interface NowState { tableau: string; simSec: number; alive: number; horde: number }
+export interface EulogyReq {
   tag: string; name: string; cause: string; byLabel: string | null;
   pickNo: number; elimNo: number; simSec: number;
   zKills: number; kills: number; weapon: string;
 }
+export interface Tape { name: string; lines: Line[] }
 
-const BANTER_GAP_MS = 30000;      // min real ms between play-by-play calls — dead air is a feature
+const BANTER_GAP_MS = 30000;      // min stream ms between play-by-play calls — dead air is a feature
 const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
-const CUT_GAP_MS = 45000;         // min real ms between mid-sentence cutaways — rare enough to land
+const CUT_GAP_MS = 45000;         // min stream ms between mid-sentence cutaways — rare enough to land
 
-const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
+const pick = <T,>(a: T[]): T => a[Math.random() * a.length | 0];
 // unambiguous duration for LLM prompts — "1:12" once got read as one HOUR twelve
 const mmss = (sec: number) => sec >= 60 ? `${sec / 60 | 0}m${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
+
+export const lineDur = (L: Line): number => L.a ? mp3DurMs(L.a) : estMs(L.t);
 
 // The emergency-broadcast PA is scripted, not generated — the bit is that the
 // Township's automated system stays bureaucratically calm about the apocalypse.
@@ -63,17 +79,10 @@ export const hypePrompt = (managers: ManagerInfo[]): string => {
     + `[{"name":"KEVIN","lines":[{"s":"hype","t":"..."},{"s":"howie","t":"..."}]}, ...]`;
 };
 
-const paKindOf = (ev: Ev): string | null => {
-  if (ev.kind === 'start' || ev.kind === 'siren') return ev.kind;
-  if (ev.kind === 'worldevent') return ev.tag?.match(/^evt-(supply|breach|blackout)/)?.[1] ?? null;
-  return null;
-};
-
-// Cutaway stingers: the reflex before the analysis. When live action trumps
-// whatever the booth was rambling about, one of these fires INSTANTLY (cached
-// audio, zero render wait) while the LLM writes the actual call. Scripted so
-// they pre-voice once and serve from the disk cache forever — warmed by
-// scripts/audio/pregen-broadcast.mjs alongside the PA bulletins.
+// Cutaway stingers: the reflex before the analysis. Scheduled AT the beat's
+// stream time with cut:true — the renderer hard-stops any playing banter
+// mid-word and fires this, then the live call lands right behind it. Cached
+// audio, pre-voiced by scripts/audio/pregen-broadcast.mjs.
 export const STINGERS: Line[] = [
   { s: 'brick', t: '[shouts] Whoa whoa whoa — hold that thought —' },
   { s: 'brick', t: '— wait a minute, folks. Wait a minute —' },
@@ -115,8 +124,17 @@ const CANNED_BANTER: Line[][] = [
   [{ s: 'brick', t: 'Every manager still breathing is one bad corner away from pick fourteen.' }],
 ];
 
+export interface DirectorDeps {
+  // hands a finished line to the host for broadcast; the host stamps id/stream
+  sendLine: (line: Omit<LineMsg, 't' | 'id' | 'stream'>) => void;
+  streamNow: () => number;
+  state: () => NowState;          // fresh tableau straight off the game
+  cardOpen: () => boolean;        // a takeover card owns the air
+  log: (msg: string) => void;
+}
+
 export class Director {
-  private send: (msg: unknown) => void;
+  private deps: DirectorDeps;
   private managers: ManagerInfo[] = [];
   private dead = new Map<string, number>();       // name -> pick locked
   private risen = new Set<string>();
@@ -125,49 +143,55 @@ export class Director {
   private lastMention = new Map<string, number>();
   private busy = 0;                                // in-flight LLM calls
   private eulogies = 0;                            // in-flight ceremonies — banter holds
-  private lastCutAt = 0;
+  private lastCutAt = -1e9;
   private cutSeq = 0;                              // bumps on every cutaway — stale banter checks it
-  private boothQuiet = true;                       // browser heartbeats while its speech queue is empty
-  private lastNow: NowSnap | null = null;          // freshest "right now" tableau (≤4s old while quiet)
-  private log: (msg: string) => void;
+  private lastAirEnd = 0;                          // when the last scheduled line stops talking
 
-  constructor(send: (msg: unknown) => void, log: (msg: string) => void) {
-    // anything we put on air un-quiets the booth until its heartbeat says otherwise
-    this.send = (msg: unknown) => {
-      const t = (msg as { t?: string }).t;
-      if (t === 'line' || t === 'lines') this.boothQuiet = false;
-      send(msg);
-    };
-    this.log = log;
+  constructor(deps: DirectorDeps) {
+    this.deps = deps;
   }
 
-  quiet(snap: NowSnap) {
-    this.boothQuiet = true;
-    this.lastNow = snap;
-  }
-
-  hello(managers: ManagerInfo[], pregame: boolean) {
+  init(managers: ManagerInfo[]) {
     this.managers = managers;
     this.dead.clear();
     this.risen.clear();
     this.buffer = [];
-    this.lastBanterAt = Date.now();                // let the sim breathe first
+    this.lastBanterAt = this.deps.streamNow();     // let the sim breathe first
     this.lastMention.clear();
-    for (const m of managers) this.lastMention.set(m.name, Date.now());
-    this.send({
-      t: 'status', live: LIVE, tts: TTS_LIVE,
-      model: process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5',
-    });
-    if (pregame) void this.hype();
+    for (const m of managers) this.lastMention.set(m.name, this.deps.streamNow());
   }
 
-  event(ev: Ev) {
-    // hot beat from the sim's attention tracker: breaking action cuts the booth
-    // off mid-sentence instead of waiting its turn in the banter buffer
-    if (ev.kind === 'hot') {
-      void this.cutaway(ev);
-      return;
+  // a line block was scheduled somewhere (by us or the ShowRunner) — the air
+  // is busy until it finishes. Banter yields.
+  noteAir(endStream: number) {
+    this.lastAirEnd = Math.max(this.lastAirEnd, endStream);
+  }
+
+  get eulogiesInFlight() { return this.eulogies; }
+
+  // schedule a block of finished lines onto the timeline, chained back to
+  // back from startAt; returns when the block ends
+  private schedule(lines: Line[], startAt: number,
+                   opts: { tag?: string; hot?: boolean; stinger?: boolean; cut?: boolean } = {}): number {
+    let at = startAt;
+    for (let i = 0; i < lines.length; i++) {
+      const L = lines[i];
+      const durMs = lineDur(L);
+      this.deps.sendLine({
+        airAt: at, s: L.s, text: L.t, a: L.a, durMs,
+        tag: opts.tag, hot: opts.hot,
+        stinger: opts.stinger && i === 0 ? true : undefined,
+        cut: opts.cut && i === 0 ? true : undefined,
+      });
+      at += durMs + 300;
     }
+    this.noteAir(at);
+    return at;
+  }
+
+  // ---- event intake (from the host's bus glue) ----
+
+  event(ev: Ev) {
     if (ev.kind === 'death') {
       const m = this.managers.find(x => ev.text.includes(x.name) && !this.dead.has(x.name));
       if (m) this.dead.set(m.name, 15 - this.dead.size - 1);
@@ -178,38 +202,36 @@ export class Director {
     }
     this.buffer.push(ev);
     if (this.buffer.length > 14) this.buffer.shift();
-    // the Township weighs in first — instant, cached, always on message
-    const paKind = paKindOf(ev);
-    if (paKind) void this.paLine(paKind, ev.tag);
-    // tagged events (world events) get an immediate on-card reaction
-    if (ev.tag) void this.reactTagged(ev);
+    // the Township weighs in on the big beats — instant, cached, always on
+    // message. World-event PA rides its card via the ShowRunner instead.
+    if (ev.kind === 'start' || ev.kind === 'siren') void this.paImmediate(ev.kind);
     // big untagged beats shouldn't wait out the full banter gap
     if (ev.kind === 'siren' || ev.kind === 'winner') this.lastBanterAt = 0;
   }
 
-  // periodic pump — the present-tense pipeline. Banter is written only when
-  // the air is actually open (the booth heartbeats 'quiet' with a fresh
-  // tableau), so the script describes NOW and the fast render lane has it on
-  // air ~2s later. Buffered events ride along in past tense. A quiet stretch
-  // with nothing buffered still gets a color segment, at half the cadence.
-  // The booth does not banter over a memorial — while a eulogy is in flight,
-  // hold, so its render never queues behind ambient chatter.
+  // periodic pump — present-tense banter, written only when the air is open
+  // (nothing scheduled still talking, no card up, no eulogy in flight), against
+  // a tableau read straight off the live game. The fast render lane plus the
+  // broadcast delay means it airs exactly over what it describes.
   tick() {
-    if (this.busy > 0 || this.eulogies > 0 || !this.boothQuiet) return;
-    if (!this.buffer.length && !this.lastNow) return;
+    if (this.busy > 0 || this.eulogies > 0) return;
+    if (this.deps.cardOpen()) return;
+    const now = this.deps.streamNow();
+    if (now < this.lastAirEnd + 1500) return;      // someone is still talking
     const gap = this.buffer.length ? BANTER_GAP_MS : BANTER_GAP_MS * 2;
-    if (Date.now() - this.lastBanterAt < gap) return;
+    if (now - this.lastBanterAt < gap) return;
     const events = this.buffer.splice(0);
-    this.lastBanterAt = Date.now();
-    void this.banter(events, this.lastNow);
+    this.lastBanterAt = now;
+    void this.banter(events, this.deps.state());
   }
 
   // ---- generation ----
 
   private stateBlock(): string {
+    const now = this.deps.streamNow();
     const alive = this.managers.filter(m => !this.dead.has(m.name)).map(m => m.name);
     const zombies = [...this.risen].map(n => '☠ ' + n);
-    const neglected = alive.filter(n => Date.now() - (this.lastMention.get(n) ?? 0) > MENTION_STALE_MS);
+    const neglected = alive.filter(n => now - (this.lastMention.get(n) ?? 0) > MENTION_STALE_MS);
     return `ALIVE (${alive.length}): ${alive.join(', ') || 'none'}\n`
       + `RISEN AS ZOMBIES: ${zombies.join(', ') || 'none yet'}\n`
       + `PICKS LOCKED: ${[...this.dead.entries()].map(([n, p]) => `${n}=pick ${p}`).join(', ') || 'none yet'}`
@@ -219,7 +241,7 @@ export class Director {
   private noteMentions(lines: Line[]) {
     for (const L of lines) {
       for (const m of this.managers) {
-        if (L.t.toUpperCase().includes(m.name)) this.lastMention.set(m.name, Date.now());
+        if (L.t.toUpperCase().includes(m.name)) this.lastMention.set(m.name, this.deps.streamNow());
       }
     }
   }
@@ -242,20 +264,25 @@ export class Director {
     }
   }
 
-  private async paLine(kind: string, tag?: string) {
+  // instant untagged PA (match start, final siren)
+  private async paImmediate(kind: string) {
     const t = pick(PA[kind] ?? PA.breach);
-    const a = await speak('pa', t, this.log, true) ?? undefined;
-    // world-event PA rides the event card (tagged); start/siren play immediately
-    if (tag) this.send({ t: 'lines', tag, lines: [{ s: 'pa', t, a }], lead: true });
-    else this.send({ t: 'line', s: 'pa', text: t, a });
+    const a = await speak('pa', t, this.deps.log, true) ?? undefined;
+    this.schedule([{ s: 'pa', t, a }], Math.max(this.deps.streamNow() + 200, this.lastAirEnd));
   }
 
-  private async banter(events: Ev[], nowSnap: NowSnap | null) {
+  // card-lead PA for a world event — returned to the ShowRunner, not sent
+  async paFor(kind: string): Promise<Line> {
+    const t = pick(PA[kind] ?? PA.breach);
+    const a = await speak('pa', t, this.deps.log, true) ?? undefined;
+    return { s: 'pa', t, a };
+  }
+
+  private async banter(events: Ev[], now: NowState) {
     const seq = this.cutSeq;
-    const clock = nowSnap ?? events[events.length - 1];
-    const user = `LIVE PLAY-BY-PLAY. The air is open. Sim clock ${mmss(clock.simSec)}, `
-      + `${clock.alive} alive, ${clock.horde} walkers.\n`
-      + (nowSnap ? `RIGHT NOW ON SCREEN (most interesting first):\n${nowSnap.now}\n` : '')
+    const user = `LIVE PLAY-BY-PLAY. The air is open. Sim clock ${mmss(now.simSec)}, `
+      + `${now.alive} alive, ${now.horde} walkers.\n`
+      + `RIGHT NOW ON SCREEN (most interesting first):\n${now.tableau}\n`
       + `${this.stateBlock()}\n`
       + (events.length
         ? `\nSINCE LAST SEGMENT (already happened — past tense if mentioned):\n`
@@ -264,26 +291,30 @@ export class Director {
       + `\nYou are live NOW. Lead with what is on screen this second, present tense. `
       + `Recent happenings get past tense, and only if they earn it. A quiet stretch `
       + `gets one line of color or lore, not manufactured panic. 1-2 lines total.`;
+    const authored = this.deps.streamNow();
     try {
       const lines = await this.gen(user, 300);
-      await voiceLines(lines, this.log, false, true);   // fast lane — on air while it's still "now"
+      await voiceLines(lines, this.deps.log, false, true);   // fast lane
       // a cutaway or a death beat this render to the air — it's old news
-      if (seq !== this.cutSeq) { this.log('banter superseded by cutaway — dropped'); return; }
-      if (this.eulogies > 0) { this.log('banter dropped — a death intervened'); return; }
-      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
+      if (seq !== this.cutSeq) { this.deps.log('banter superseded by cutaway — dropped'); return; }
+      if (this.eulogies > 0) { this.deps.log('banter dropped — a death intervened'); return; }
+      if (this.deps.cardOpen()) { this.deps.log('banter dropped — a card owns the air'); return; }
+      // air it over the moment it was written about (the delay buffer absorbs
+      // the render time); never earlier than the current air tail
+      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()));
     } catch (err) {
-      this.log(`banter failed (${err}), using canned line`);
-      if (seq !== this.cutSeq || this.eulogies > 0) return;
-      const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.log, false, true);
-      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a });
+      this.deps.log(`banter failed (${err}), using canned line`);
+      if (seq !== this.cutSeq || this.eulogies > 0 || this.deps.cardOpen()) return;
+      const lines = await voiceLines(pick(CANNED_BANTER).map(L => ({ ...L })), this.deps.log, false, true);
+      this.schedule(lines, Math.max(authored + 400, this.lastAirEnd, this.deps.streamNow()));
     }
   }
 
-  // breaking action: kill the queue client-side, fire an instant cached
-  // stinger (the reflex), then the LLM's live call (the analysis). Real booths
-  // stop mid-word for this — so do we.
-  private async cutaway(ev: Ev) {
-    const now = Date.now();
+  // breaking action: schedule an instant cached stinger AT the beat (cut:true
+  // = the renderer stops any banter mid-word, or skips the stinger entirely if
+  // nothing was playing), then the LLM's live call right behind it.
+  async cutaway(beat: { text: string; streamAt: number }, ev: Ev) {
+    const now = this.deps.streamNow();
     if (now - this.lastCutAt < CUT_GAP_MS || this.eulogies > 0) {
       // too soon to cut again — let the regular banter pick it up
       this.buffer.push(ev);
@@ -293,12 +324,11 @@ export class Director {
     this.lastCutAt = now;
     this.lastBanterAt = now;   // ambient chatter yields after a cut
     this.cutSeq++;
-    this.send({ t: 'cut' });
     const st = pick(STINGERS);
-    const sa = await speak(st.s, st.t, this.log, true) ?? undefined;
-    this.send({ t: 'line', s: st.s, text: st.t, a: sa, hot: true, stinger: true });
-    // the hot lane: one line, small model, Flash TTS, short leash — every
-    // second this render takes is a second of "live" call describing the past
+    const sa = await speak(st.s, st.t, this.deps.log, true) ?? undefined;
+    const stLine: Line = { ...st, a: sa };
+    const callAt = this.schedule([stLine], beat.streamAt, { hot: true, stinger: true, cut: true });
+    // the hot lane: one line, fast model, Flash TTS, short leash
     const user = `CUTAWAY. You just cut yourselves off mid-sentence because THIS is happening right now, live:\n`
       + `${ev.text}\nSim clock ${mmss(ev.simSec)}, ${ev.alive} alive, ${ev.horde} walkers.\n${this.stateBlock()}\n\n`
       + `Call the live action, urgent, present tense — it is unfolding as you speak. `
@@ -306,39 +336,38 @@ export class Director {
       + `relationships or history under pressure. Exactly 1 line: brick. Under 30 words.`;
     try {
       const lines = await this.gen(user, 120, ['brick'], HOT_MODEL, 15000);
-      await voiceLines(lines, this.log, true, true);
+      await voiceLines(lines, this.deps.log, true, true);
       // the beat led straight to a kill — the obit card owns the air now
-      if (this.eulogies > 0) { this.log('cutaway call dropped — a death intervened'); return; }
-      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
+      if (this.eulogies > 0) { this.deps.log('cutaway call dropped — a death intervened'); return; }
+      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true });
     } catch (err) {
-      this.log(`cutaway call failed (${err}) — speaking the raw event`);
+      this.deps.log(`cutaway call failed (${err}) — speaking the raw event`);
       if (this.eulogies > 0) return;
-      const fallback: Line[] = [{ s: 'brick', t: ev.text }];
-      const lines = await voiceLines(fallback, this.log, true, true);
-      for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
+      const lines = await voiceLines([{ s: 'brick' as Speaker, t: ev.text }], this.deps.log, true, true);
+      this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true });
     }
   }
 
-  // world-event reaction: plays over the amber takeover card, so it's tagged
-  private async reactTagged(ev: Ev) {
+  // world-event reaction: returned to the ShowRunner to ride the amber card
+  async reactTagged(ev: Ev): Promise<Line[]> {
     const user = `WORLD EVENT just hit at ${mmss(ev.simSec)} (${ev.alive} alive, ${ev.horde} walkers):\n`
       + `${ev.text}\n${this.stateBlock()}\n\nThe emergency PA has already made its announcement over the card. `
       + `React to THIS event. Exactly 2 lines: brick then howie.`;
     try {
       const lines = await this.gen(user, 300);
-      await voiceLines(lines, this.log, true);
-      this.send({ t: 'lines', tag: ev.tag, lines });
+      return await voiceLines(lines, this.deps.log, true);
     } catch (err) {
-      this.log(`event reaction failed (${err})`);
-      const lines = await voiceLines([
+      this.deps.log(`event reaction failed (${err})`);
+      return voiceLines([
         { s: 'brick' as Speaker, t: 'The town itself is turning on them now, folks.' },
         { s: 'howie' as Speaker, t: 'I love this game, Brick.' },
-      ], this.log, true);
-      this.send({ t: 'lines', tag: ev.tag, lines });
+      ], this.deps.log, true);
     }
   }
 
-  async eulogy(req: EulogyReq) {
+  // eulogy for the obit card — returned to the ShowRunner, which computes the
+  // card hold from the audio durations. Banter holds while one is in flight.
+  async eulogy(req: EulogyReq): Promise<Line[]> {
     const stats = [`survived ${mmss(req.simSec)}`, `${req.zKills} walker kills`, `${req.kills} PvP kills`,
       req.weapon !== 'fists' ? `died holding the ${req.weapon}` : 'died empty-handed'].join(', ');
     const user = `ELIMINATION CEREMONY. The sim is frozen on the obituary card. Deliver the eulogy.\n`
@@ -353,37 +382,33 @@ export class Director {
     this.eulogies++;
     try {
       const lines = await this.gen(user, 400, ['mort', 'brick', 'howie']);
-      await voiceLines(lines, this.log, true);
-      this.send({ t: 'lines', tag: req.tag, lines });
+      return await voiceLines(lines, this.deps.log, true);
     } catch (err) {
-      this.log(`eulogy failed (${err}), using canned`);
+      this.deps.log(`eulogy failed (${err}), using canned`);
       const lines = pick(CANNED_EULOGY[req.cause] ?? CANNED_EULOGY.horde)
         .map(L => ({ ...L, t: L.t.replaceAll('NAME', req.name) }));
-      await voiceLines(lines, this.log, true);
-      this.send({ t: 'lines', tag: req.tag, lines });
+      return await voiceLines(lines, this.deps.log, true);
     } finally {
       this.eulogies--;
     }
   }
 
-  // pregame hype tapes: one call, all 14 tapes, sent as tagged sets.
-  // The HYPE trailer voice carries each tape; Howie stamps the jab on the end.
-  private async hype() {
-    // pre-generated tapes (scripts/audio/pregen-broadcast.mjs) play instantly
-    // and free — audio comes straight out of the disk cache
+  // pregame hype tapes: one call, all 14 tapes, returned for the ShowRunner's
+  // hype cards. Pre-generated tapes (scripts/audio/pregen-broadcast.mjs) play
+  // instantly and free — audio comes straight out of the disk cache.
+  async hype(): Promise<Tape[]> {
     try {
-      const tapes = JSON.parse(readFileSync(TAPES_FILE, 'utf8')) as { name: string; lines: Line[] }[];
+      const tapes = JSON.parse(readFileSync(TAPES_FILE, 'utf8')) as Tape[];
       const names = new Set(this.managers.map(m => m.name));
       if (tapes.length === this.managers.length && tapes.every(t => names.has(t.name))) {
         this.busy++;
         try {
-          await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
-          this.send({ t: 'hype', tapes });
-          this.log(`hype tapes served from ${TAPES_FILE}`);
-          return;
+          await Promise.all(tapes.map(t => voiceLines(t.lines, this.deps.log)));
+          this.deps.log(`hype tapes served from ${TAPES_FILE}`);
+          return tapes;
         } finally { this.busy--; }
       }
-      this.log('hype-tapes.json roster mismatch — regenerating live');
+      this.deps.log('hype-tapes.json roster mismatch — regenerating live');
     } catch { /* no pre-generated tapes — generate live */ }
     try {
       this.busy++;
@@ -391,14 +416,14 @@ export class Director {
       const raw = await complete(SYSTEM, hypePrompt(this.managers), 4000, 120000);
       const arr = extractJson(raw);
       if (!Array.isArray(arr)) throw new Error('not an array');
-      const tapes = arr.filter(t => t && typeof t.name === 'string' && Array.isArray(t.lines));
+      const tapes = (arr as Tape[]).filter(t => t && typeof t.name === 'string' && Array.isArray(t.lines));
       if (!tapes.length) throw new Error('no tapes');
       for (const t of tapes) this.noteMentions(t.lines);
-      await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
-      this.send({ t: 'hype', tapes });
-      this.log(`hype tapes generated for ${tapes.length} managers`);
+      await Promise.all(tapes.map(t => voiceLines(t.lines, this.deps.log)));
+      this.deps.log(`hype tapes generated for ${tapes.length} managers`);
+      return tapes;
     } catch (err) {
-      this.log(`hype failed (${err}), using canned`);
+      this.deps.log(`hype failed (${err}), using canned`);
       const tapes = this.managers.map(m => ({
         name: m.name,
         lines: [
@@ -406,8 +431,8 @@ export class Director {
           { s: 'howie' as Speaker, t: `Cowardice ${m.cwd}, Brick. I’ve made my prediction and it’s not kind.` },
         ],
       }));
-      await Promise.all(tapes.map(t => voiceLines(t.lines, this.log)));
-      this.send({ t: 'hype', tapes });
+      await Promise.all(tapes.map(t => voiceLines(t.lines, this.deps.log)));
+      return tapes;
     } finally {
       this.busy--;
     }

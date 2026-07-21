@@ -46,7 +46,7 @@ export type SimEvent =
   | { t: 'blackout-end'; simMs: number }
   | { t: 'scent'; simMs: number; announce: boolean }
   | { t: 'gameover'; simMs: number; winnerId: number; allDead: boolean;
-      order: number[] };                          // elimination order, first-out first
+      order: { id: number; zKills: number; kills: number }[] };  // elim order, first-out first
 
 export type SimEventType = SimEvent['t'];
 export type SimListener = (e: SimEvent) => void;

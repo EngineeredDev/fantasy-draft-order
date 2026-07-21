@@ -4,11 +4,12 @@
 // view built from a mid-game snapshot renders correctly too (Stage B rejoin).
 import Phaser from 'phaser';
 import { MANAGERS } from '../data/managers';
-import type { SimAgent, SimZombie, AgentState } from '../sim/types.ts';
+import type { AgentState } from '../sim/types.ts';
+import type { RepAgent, RepZombie } from '../net/replica';
 import { hcSheet, hcLocal, walkerSkinFor } from '../hcSprites';
 
 export class AgentView {
-  readonly a: SimAgent;
+  readonly a: RepAgent;
   sprite: Phaser.GameObjects.Sprite;
   nameText: Phaser.GameObjects.Text;
   hpBg: Phaser.GameObjects.Rectangle;
@@ -22,7 +23,7 @@ export class AgentView {
   private shownState: AgentState;
   private shownRisen = false;
 
-  constructor(scene: Phaser.Scene, a: SimAgent) {
+  constructor(scene: Phaser.Scene, a: RepAgent) {
     this.scene = scene;
     this.a = a;
     const def = a.def;
@@ -123,8 +124,8 @@ export class AgentView {
 
 // light background hint for the tracker rail: red = trouble, yellow = running,
 // green = looting, blue = hiding; roaming stays neutral
-export function railTint(a: SimAgent): string {
-  switch (a.state) {
+export function railTint(state: AgentState): string {
+  switch (state) {
     case 'fight': return 'rgba(226,66,44,.22)';
     case 'down': return 'rgba(226,66,44,.48)';
     case 'flee': return 'rgba(232,178,60,.22)';
@@ -135,7 +136,7 @@ export function railTint(a: SimAgent): string {
 }
 
 export class ZombieView {
-  readonly z: SimZombie;
+  readonly z: RepZombie;
   sprite: Phaser.GameObjects.Sprite;
   nameText: Phaser.GameObjects.Text | null = null;
 
@@ -143,7 +144,7 @@ export class ZombieView {
   private local: number;
   private shownDead = false;
 
-  constructor(scene: Phaser.Scene, z: SimZombie) {
+  constructor(scene: Phaser.Scene, z: RepZombie) {
     this.scene = scene;
     this.z = z;
     // risen managers wear their own zombie design; walkers draw from the pool

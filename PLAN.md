@@ -357,12 +357,25 @@ we rethink before investing further.
         Verified live: cold open narrated the opening tableau, live HP
         callout ("J-MART at thirty-seven HP — EXPOSED") true at air time,
         eulogy uninterrupted, machete grab correctly past-tense.
-- [ ] **DEFERRED (post-show): Broadcast Server v2** — authoritative sim in the
-      sidecar + browser as delayed replay renderer (~15s broadcast delay,
-      perfectly synced booth, hindsight camera, shared stream with the Phase 5
-      spoiler buffer). Full design + staged implementation plan in
-      `PLAN-BROADCAST-SERVER.md`. Do NOT start before the show; Phase 5's
-      companion feed should use its timestamped-stream schema (Stage 0).
+- [x] **Broadcast Server v2** (kicked off early by Matt 2026-07-21; design in
+      `PLAN-BROADCAST-SERVER.md`) — authoritative sim in the sidecar + browser
+      as delayed replay renderer.
+  - [x] Stage A — sim/render split: pure sim core in `src/sim/` (zero
+        Phaser/DOM, purity gate in `npm run check`, runs headless in Node via
+        `npm run sim:smoke`), browser entities became render views. The
+        all-in-browser fallback show build is tagged `stage-a-fallback`.
+  - [x] Stage B — sidecar hosts the one true Game (60Hz step, 12Hz snapshots,
+        keyframes + replay buffer for rejoin), Director/Attention in-process
+        (quiet-heartbeat ws protocol dissolved), ShowRunner runs ceremonies
+        server-side with deterministic audio-duration card holds, browser is
+        a net-client renderer (`src/net/`), Booth is a timeline audio
+        scheduler. Roles: `?role=producer` (0 delay + pause/speed/restart/
+        skip), `?delay=N` viewers. `PREGAME=1` / `TURBO=1` env knobs.
+  - [ ] Stage C — real broadcast delay: obs default 15s with jitter margin +
+        auto-widen, hindsight camera peeks ahead in the buffer, producer
+        buffer-health readout. Booth lines air within ±250ms of their subject
+        on a delayed client. Phase 5's companion feed = same stream at
+        stream-matching delay (`role=companion`).
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

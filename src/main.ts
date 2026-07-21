@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { net } from './net/client';
 import { OutbreakScene } from './scenes/OutbreakScene';
 
 // exposed for headless Playwright verification runs
+(window as any).net = net;
 (window as any).game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',

@@ -1,0 +1,182 @@
+// The broadcast net client: one WebSocket to the authoritative sidecar, a
+// ring buffer of snapshots/events, and a render clock that trails the live
+// edge by the chosen delay. The scene registers as the view; the Booth
+// scheduler hangs off the same clock. Reloading the page is just a viewer
+// rejoining — the server replays enough stream to refill the buffer.
+//
+// URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS
+import type {
+  ClientMsg, FullState, LineMsg, Role, ServerMsg, ShowEvent, SnapMsg,
+} from '../sim/protocol.ts';
+import { ClientWorld } from './replica';
+
+const BOOTH_URL = 'ws://localhost:7777';
+// Stage B default: live edge. Stage C flips the obs default to the real
+// broadcast delay.
+const DEFAULT_OBS_DELAY_S = 0;
+
+export interface NetView {
+  applyShowEvent(e: ShowEvent, catchUp: boolean): void;
+  onWelcome(): void;               // (re)build the scene from the replica
+  onStatus(text: string, color: string): void;
+}
+
+export interface BoothSink {
+  schedule(line: LineMsg): void;
+  dropLines(ids: number[]): void;
+  update(renderClock: number): void;
+  reset(): void;
+}
+
+export class NetClient {
+  readonly role: Role;
+  readonly delayMs: number;
+  world = new ClientWorld();
+  ready = false;
+  connected = false;
+  renderClock = 0;
+  liveStream = 0;
+  welcomeKey: FullState | null = null;
+
+  private ws: WebSocket | null = null;
+  private view: NetView | null = null;
+  private booth: BoothSink | null = null;
+  private snaps: SnapMsg[] = [];
+  private events: { stream: number; e: ShowEvent }[] = [];
+  private lastSnapLocal = 0;
+  private paused = false;
+
+  constructor() {
+    const q = new URLSearchParams(location.search);
+    this.role = q.get('role') === 'producer' ? 'producer' : 'obs';
+    const delayS = q.has('delay') ? Number(q.get('delay')) : (this.role === 'producer' ? 0 : DEFAULT_OBS_DELAY_S);
+    this.delayMs = Math.max(0, Math.min(45, isNaN(delayS) ? 0 : delayS)) * 1000;
+    this.connect();
+  }
+
+  attach(view: NetView, booth: BoothSink) {
+    this.view = view;
+    this.booth = booth;
+  }
+
+  cmd(cmd: 'pause' | 'resume' | 'speed' | 'restart' | 'skip',
+      extra: { n?: number; pregame?: boolean } = {}) {
+    if (this.role !== 'producer' || !this.connected) return;
+    this.ws!.send(JSON.stringify({ t: 'cmd', cmd, ...extra } satisfies ClientMsg));
+  }
+
+  private connect() {
+    const ws = new WebSocket(BOOTH_URL);
+    this.ws = ws;
+    ws.onopen = () => {
+      this.connected = true;
+      this.ws!.send(JSON.stringify({
+        t: 'join', role: this.role, delayMs: this.delayMs,
+      } satisfies ClientMsg));
+    };
+    ws.onmessage = ev => this.onMessage(JSON.parse(ev.data));
+    ws.onclose = () => {
+      this.connected = false;
+      this.ready = false;
+      this.view?.onStatus('OFF', '#5c6b54');
+      setTimeout(() => this.connect(), 3000);
+    };
+    ws.onerror = () => ws.close();
+  }
+
+  private onMessage(msg: ServerMsg) {
+    switch (msg.t) {
+      case 'welcome': {
+        this.snaps = [];
+        this.events = [];
+        this.booth?.reset();
+        this.world.initFromKey(msg.key);
+        this.welcomeKey = msg.key;
+        this.liveStream = msg.stream;
+        this.lastSnapLocal = performance.now();
+        this.renderClock = Math.max(msg.keyStream, msg.stream - this.delayMs);
+        this.paused = false;
+        for (const m of msg.replay) this.onMessage(m);
+        // events already behind the render clock apply as catch-up state
+        this.drainEvents(true);
+        this.ready = true;
+        this.view?.onStatus(msg.live ? 'LIVE' : 'MOCK', msg.live ? '#8fe23f' : '#e8b23c');
+        this.view?.onWelcome();
+        break;
+      }
+      case 'snap': {
+        this.snaps.push(msg);
+        this.liveStream = msg.stream;
+        this.lastSnapLocal = performance.now();
+        break;
+      }
+      case 'evt': {
+        this.events.push({ stream: msg.stream, e: msg.e });
+        break;
+      }
+      case 'line': {
+        this.booth?.schedule(msg);
+        break;
+      }
+      case 'line-drop': {
+        this.booth?.dropLines(msg.ids);
+        break;
+      }
+      case 'pause': {
+        this.paused = msg.on;
+        this.liveStream = msg.stream;
+        this.lastSnapLocal = performance.now();
+        break;
+      }
+      case 'reset': {
+        // a fresh welcome follows and rebuilds everything
+        this.ready = false;
+        break;
+      }
+    }
+  }
+
+  private drainEvents(catchUp: boolean) {
+    this.events.sort((a, b) => a.stream - b.stream);
+    while (this.events.length && this.events[0].stream <= this.renderClock) {
+      const { e } = this.events.shift()!;
+      this.world.applyEvent(e);
+      this.view?.applyShowEvent(e, catchUp);
+    }
+  }
+
+  // called once per frame by the scene
+  update(dtMs: number) {
+    if (!this.ready) return;
+
+    // live-edge estimate advances between snapshots unless the server paused
+    const liveEst = this.liveStream + (this.paused ? 0 : performance.now() - this.lastSnapLocal);
+    const target = liveEst - this.delayMs;
+    this.renderClock += dtMs;
+    const err = target - this.renderClock;
+    if (Math.abs(err) > 2000) this.renderClock = target;          // hard resync
+    else this.renderClock += err * Math.min(1, dtMs / 1000);      // gentle drift correction
+    // never past the newest real snapshot — the renderer does not extrapolate
+    const newest = this.snaps.length ? this.snaps[this.snaps.length - 1].stream : this.renderClock;
+    this.renderClock = Math.min(this.renderClock, newest);
+
+    this.drainEvents(false);
+
+    // interpolate the replica at the render clock
+    let i = this.snaps.length - 1;
+    while (i > 0 && this.snaps[i].stream > this.renderClock) i--;
+    if (i >= 0 && this.snaps.length) {
+      const s0 = this.snaps[i];
+      const s1 = this.snaps[i + 1] ?? null;
+      if (s0.stream <= this.renderClock || !this.world.agents.length) {
+        this.world.applySnaps(s0, s1, this.renderClock);
+      }
+    }
+    // prune stale buffer (keep a little history for late brackets)
+    while (this.snaps.length > 2 && this.snaps[1].stream < this.renderClock - 2000) this.snaps.shift();
+
+    this.booth?.update(this.renderClock);
+  }
+}
+
+export const net = new NetClient();

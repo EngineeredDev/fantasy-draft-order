@@ -1,55 +1,344 @@
-// Outbreak Night commentary sidecar. The browser sim connects over WebSocket,
-// streams game events in, and gets Brick & Howie lines back for TTS + captions.
-// Run: npm run sidecar   (OPENROUTER_API_KEY unset => canned-line mock mode)
-
-import { WebSocketServer } from 'ws';
-import { Director } from './director.ts';
+// Outbreak Night broadcast server (Broadcast Server v2, Stage B+). The
+// authoritative game runs HERE, at the live edge: one Game instance stepped
+// at 60Hz on a wall clock, snapshots at 12Hz, every discrete beat broadcast
+// as a timestamped event, booth lines scheduled onto the same timeline.
+// Browsers are pure renderers of the stream at their chosen delay; the
+// producer view (delay 0) sends commands. Run: npm run sidecar
+//   env: PREGAME=1 (hype tapes first) · TURBO=1 (short cards for rehearsal)
+//        TTS_OFF=1 (no ElevenLabs spend) · BOOTH_PORT (default 7777)
+import { WebSocketServer, type WebSocket } from 'ws';
+import { Game } from '../src/sim/game.ts';
+import { MANAGERS } from '../src/data/managers.ts';
+import { boothTextFor, START_TEXT } from '../src/sim/boothText.ts';
+import {
+  SNAP_HZ, KEYFRAME_MS, DEFAULT_PORT,
+  type ServerMsg, type ClientMsg, type SnapMsg, type FullState, type ShowEvent,
+  type LineMsg, type BoardLock, type Role,
+} from '../src/sim/protocol.ts';
+import type { SimEvent } from '../src/sim/events.ts';
+import { Director, type Ev } from './director.ts';
+import { Attention } from './attention.ts';
+import { ShowRunner } from './showRunner.ts';
 import { LIVE, MODEL } from './llm.ts';
 import { TTS_LIVE, ttsSpent } from './tts.ts';
 
-const PORT = Number(process.env.BOOTH_PORT ?? 7777);
-const wss = new WebSocketServer({ port: PORT });
+const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
+const TURBO = process.env.TURBO === '1';
+const PREGAME = process.env.PREGAME === '1';
+const RETAIN_MS = 60000;             // keyframe + message retention (max delay + margin)
+
 const stamp = () => new Date().toISOString().slice(11, 19);
+const log = (msg: string) => console.log(`[${stamp()}] ${msg}`);
+const r1 = (n: number) => Math.round(n * 10) / 10;
 
-wss.on('connection', ws => {
-  const log = (msg: string) => console.log(`[${stamp()}] ${msg}`);
-  log('sim connected');
-  const director = new Director(msg => {
-    if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
-  }, log);
-  const pump = setInterval(() => director.tick(), 2500);
+interface Client { ws: WebSocket; role: Role; delayMs: number; joined: boolean }
 
-  ws.on('message', raw => {
-    let msg: any;
-    try { msg = JSON.parse(String(raw)); } catch { return; }
-    try {
-      if (msg.t === 'hello') {
-        log(`hello — ${msg.managers?.length ?? 0} managers${msg.pregame ? ', pregame requested' : ''}`);
-        director.hello(msg.managers ?? [], !!msg.pregame);
-      } else if (msg.t === 'ev') {
-        log(`ev ${msg.kind}: ${msg.text}`);
-        director.event(msg);
-      } else if (msg.t === 'quiet') {
-        director.quiet(msg);            // 4s heartbeat while silent — not logged
-      } else if (msg.t === 'need-eulogy') {
-        log(`eulogy requested: ${msg.name} (${msg.cause})`);
-        void director.eulogy(msg);
-      }
-    } catch (err) {
-      log(`error handling ${msg.t}: ${err}`);
+class Host {
+  game!: Game;
+  director!: Director;
+  attention!: Attention;
+  runner!: ShowRunner;
+
+  streamMs = 0;
+  paused = false;
+  private lastW = performance.now();
+  private clients = new Set<Client>();
+  private msgLog: { stream: number; msg: ServerMsg }[] = [];
+  private keyframes: { stream: number; state: FullState }[] = [];
+  private locks: BoardLock[] = [];
+  private winner: { id: number; allDead: boolean } | null = null;
+  private lineId = 1;
+
+  constructor() {
+    this.buildMatch(PREGAME);
+    setInterval(() => this.tick(), 10);
+    setInterval(() => this.broadcast(this.buildSnap()), 1000 / SNAP_HZ);
+    setInterval(() => this.keyframe(), KEYFRAME_MS);
+    setInterval(() => this.director.tick(), 2500);
+  }
+
+  streamNow = () => this.streamMs;
+
+  // ---------- match lifecycle ----------
+
+  buildMatch(pregame: boolean) {
+    this.game = new Game();
+    this.streamMs = 0;
+    this.msgLog = [];
+    this.keyframes = [];
+    this.locks = [];
+    this.winner = null;
+    this.paused = false;
+
+    this.director = new Director({
+      sendLine: L => this.sendLine(L),
+      streamNow: this.streamNow,
+      state: () => ({
+        tableau: this.game.tableau(),
+        simSec: this.game.simNow / 1000 | 0,
+        alive: this.game.livingSurvivors().length,
+        horde: this.game.livingHorde(),
+      }),
+      cardOpen: () => this.runner.active || this.runner.pregame,
+      log,
+    });
+    this.director.init(MANAGERS.map(m => ({ name: m.name, agg: m.agg, lck: m.lck, cwd: m.cwd })));
+
+    this.runner = new ShowRunner({
+      game: this.game,
+      director: this.director,
+      streamNow: this.streamNow,
+      emitShow: e => this.emitShow(e),
+      sendLine: L => this.sendLine(L),
+      settle: () => this.attention.settle(),
+      log, turbo: TURBO,
+    });
+
+    this.attention = new Attention({
+      game: this.game,
+      streamNow: this.streamNow,
+      ceremonyActive: () => this.runner.active,
+      pregame: () => this.runner.pregame,
+      onHot: beat => {
+        this.emitShow({ t: 'hot', simMs: this.game.simNow, kind: beat.kind, id: beat.agent.id, text: beat.text });
+        void this.director.cutaway(beat, this.evMeta('hot', beat.text));
+      },
+    });
+
+    this.game.bus.on(e => this.onSimEvent(e));
+    this.keyframe();   // joiners before the first interval fire still get one
+
+    if (pregame) {
+      this.runner.pregame = true;
+      this.emitShow({ t: 'pregame', simMs: 0, on: true });
+      log('pregame — cutting the hype tapes');
+      void this.director.hype().then(tapes => {
+        this.runner.enqueueHype(
+          tapes,
+          name => MANAGERS.findIndex(m => m.name === name),
+          i => {
+            const m = MANAGERS[i];
+            return m ? { agg: m.agg, lck: m.lck, cwd: m.cwd, color: '#' + m.c1.toString(16).padStart(6, '0') } : null;
+          });
+      });
     }
-  });
-  ws.on('close', () => {
-    clearInterval(pump);
-    log(`sim disconnected${TTS_LIVE ? ` — ${ttsSpent()} TTS chars spent this session` : ''}`);
-  });
-  ws.on('error', err => log(`ws error: ${err.message}`));
-});
+    this.director.event(this.evMeta('start', START_TEXT));
+    log(`match built${pregame ? ' (pregame)' : ''}${TURBO ? ' [turbo]' : ''}`);
+  }
 
-console.log(`[booth] listening on ws://localhost:${PORT}`);
+  private evMeta(kind: string, text: string, tag?: string): Ev {
+    return {
+      kind, text, tag,
+      simSec: this.game.simNow / 1000 | 0,
+      alive: this.game.livingSurvivors().length,
+      horde: this.game.livingHorde(),
+    };
+  }
+
+  // ---------- the live edge ----------
+
+  private tick() {
+    const nowW = performance.now();
+    const dt = Math.min(nowW - this.lastW, 50);
+    this.lastW = nowW;
+    if (this.paused) return;
+    this.streamMs += dt;
+    this.runner.update();            // phases + presentation time-scale
+    this.game.step(dt / 1000);
+  }
+
+  private onSimEvent(e: SimEvent) {
+    this.broadcast({ t: 'evt', stream: this.streamMs, e });
+    switch (e.t) {
+      case 'hit': {
+        if (e.targetKind === 'survivor' && e.standing) {
+          const victim = this.game.agents[e.targetId];
+          const from = e.byKind === 'survivor'
+            ? this.game.agents[e.byId]
+            : this.game.zombies.find(z => z.id === e.byId);
+          if (victim && from) this.attention.noteHit(victim, from, e.dmg, e.simMs);
+        }
+        break;
+      }
+      case 'knockdown': {
+        const text = boothTextFor(e)!.text;
+        // a knockdown is breaking news — cut the booth to it; rate-limited
+        // beats go down the normal buffered path instead
+        if (!this.attention.noteDown(this.game.agents[e.id], text)) {
+          this.director.event(this.evMeta('knockdown', text));
+        }
+        break;
+      }
+      case 'death': {
+        this.runner.onDeath(e);
+        this.director.event(this.evMeta('death', boothTextFor(e)!.text));
+        break;
+      }
+      case 'worldevent': {
+        this.runner.onWorldEvent(e);
+        this.director.event(this.evMeta('worldevent', boothTextFor(e)!.text, e.tag));
+        break;
+      }
+      case 'gameover': {
+        this.winner = { id: e.winnerId, allDead: e.allDead };
+        this.emitShow({
+          t: 'board-lock', simMs: this.game.simNow,
+          pick: 1, id: e.winnerId, icon: e.allDead ? '☠' : '👑',
+        });
+        this.director.event(this.evMeta('winner', boothTextFor(e)!.text));
+        log(`RUN COMPLETE — ${MANAGERS[e.winnerId].name}${e.allDead ? ' fell last' : ' survives'}`);
+        break;
+      }
+      default: {
+        const bt = boothTextFor(e);
+        if (bt) this.director.event(this.evMeta(bt.kind, bt.text, bt.tag));
+      }
+    }
+  }
+
+  private emitShow(e: ShowEvent) {
+    if (e.t === 'board-lock') this.locks.push({ pick: e.pick, id: e.id, icon: e.icon });
+    this.broadcast({ t: 'evt', stream: this.streamMs, e });
+  }
+
+  private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>) {
+    const msg: LineMsg = { t: 'line', id: this.lineId++, stream: this.streamMs, ...L };
+    this.broadcast(msg);
+  }
+
+  // ---------- snapshots & keyframes ----------
+
+  private buildSnap(): SnapMsg {
+    const g = this.game;
+    return {
+      t: 'snap', stream: this.streamMs, sim: g.simNow,
+      a: g.agents.map(a => ({
+        i: a.id, x: r1(a.x), y: r1(a.y), st: a.state, hp: r1(a.hp), sta: r1(a.stamina),
+        wpn: a.weapon, mk: a.medkits, fc: a.facing, ht: r1(a.heat), rs: a.risen ? 1 as const : 0 as const,
+        tg: a.target ? [a.target.kind === 'survivor' ? 'a' as const : 'z' as const, a.target.id] as ['a' | 'z', number] : 0 as const,
+      })),
+      z: g.zombies.filter(z => z.state !== 'dead')
+        .map(z => ({ i: z.id, x: r1(z.x), y: r1(z.y), fc: z.facing })),
+      siren: g.sirenOn ? 1 : 0, blackout: g.blackoutOn ? 1 : 0, ended: g.ended ? 1 : 0,
+      flare: g.flare,
+    };
+  }
+
+  private captureState(): FullState {
+    const g = this.game;
+    return {
+      agents: g.agents.map(a => ({
+        id: a.id, x: r1(a.x), y: r1(a.y), state: a.state, hp: r1(a.hp), stamina: r1(a.stamina),
+        weapon: a.weapon, medkits: a.medkits, facing: a.facing, heat: r1(a.heat),
+        risen: a.risen, deathCause: a.deathCause, kills: a.kills, zKills: a.zKills,
+      })),
+      zombies: g.zombies.map(z => ({
+        id: z.id, x: r1(z.x), y: r1(z.y), dead: z.state === 'dead', facing: z.facing,
+        named: z.named, skinSeed: z.skinSeed,
+      })),
+      loot: g.lootItems.map(L => ({ id: L.id, x: L.x, y: L.y, type: L.type, at: L.at, taken: L.taken })),
+      elim: g.elimOrder.map(a => a.id),
+      locks: [...this.locks],
+      siren: g.sirenOn, blackout: g.blackoutOn, ended: g.ended,
+      flare: g.flare,
+      winner: this.winner,
+      card: this.runner.cardState(),
+      pregame: this.runner.pregame,
+      sim: g.simNow,
+    };
+  }
+
+  private keyframe() {
+    this.keyframes.push({ stream: this.streamMs, state: this.captureState() });
+    const cutoff = this.streamMs - RETAIN_MS;
+    while (this.keyframes.length > 2 && this.keyframes[0].stream < cutoff) this.keyframes.shift();
+    const floor = this.keyframes[0].stream;
+    while (this.msgLog.length && this.msgLog[0].stream < floor) this.msgLog.shift();
+  }
+
+  // ---------- clients ----------
+
+  private broadcast(msg: ServerMsg) {
+    if (msg.t === 'snap' || msg.t === 'evt' || msg.t === 'line') {
+      this.msgLog.push({ stream: this.streamMs, msg });
+    }
+    const raw = JSON.stringify(msg);
+    for (const c of this.clients) {
+      if (c.joined && c.ws.readyState === c.ws.OPEN) c.ws.send(raw);
+    }
+  }
+
+  private welcome(c: Client) {
+    // newest keyframe old enough for this client's delay, so its replay
+    // window covers the whole render-clock runway
+    const target = this.streamMs - c.delayMs;
+    let kf = this.keyframes[0];
+    for (const k of this.keyframes) if (k.stream <= target) kf = k;
+    const replay = this.msgLog.filter(m => m.stream > kf.stream).map(m => m.msg);
+    c.ws.send(JSON.stringify({
+      t: 'welcome', stream: this.streamMs,
+      you: { role: c.role, delayMs: c.delayMs },
+      live: LIVE, tts: TTS_LIVE, model: MODEL,
+      key: kf.state, keyStream: kf.stream, replay,
+    } satisfies ServerMsg));
+    log(`welcome ${c.role} (delay ${c.delayMs}ms, keyframe ${(this.streamMs - kf.stream) / 1000 | 0}s back, ${replay.length} replay msgs)`);
+  }
+
+  connect(ws: WebSocket) {
+    const client: Client = { ws, role: 'obs', delayMs: 0, joined: false };
+    this.clients.add(client);
+    ws.on('message', raw => {
+      let msg: ClientMsg;
+      try { msg = JSON.parse(String(raw)); } catch { return; }
+      try {
+        if (msg.t === 'join') {
+          client.role = msg.role;
+          client.delayMs = Math.max(0, Math.min(45000, msg.delayMs | 0));
+          client.joined = true;
+          this.welcome(client);
+        } else if (msg.t === 'cmd') {
+          if (client.role !== 'producer') return;
+          this.command(msg);
+        }
+      } catch (err) {
+        log(`error handling ${msg.t}: ${err}`);
+      }
+    });
+    ws.on('close', () => {
+      this.clients.delete(client);
+      log(`client left (${client.role})${TTS_LIVE ? ` — ${ttsSpent()} TTS chars this session` : ''}`);
+    });
+    ws.on('error', err => log(`ws error: ${err.message}`));
+  }
+
+  private command(msg: Extract<ClientMsg, { t: 'cmd' }>) {
+    log(`producer cmd: ${msg.cmd}${msg.n ? ' ' + msg.n : ''}`);
+    if (msg.cmd === 'pause') {
+      this.paused = true;
+      this.broadcast({ t: 'pause', on: true, stream: this.streamMs });
+    } else if (msg.cmd === 'resume') {
+      this.paused = false;
+      this.broadcast({ t: 'pause', on: false, stream: this.streamMs });
+    } else if (msg.cmd === 'speed') {
+      this.game.speedMult = [1, 2, 4].includes(msg.n ?? 1) ? msg.n! : 1;
+    } else if (msg.cmd === 'skip') {
+      this.runner.skip();
+    } else if (msg.cmd === 'restart') {
+      this.broadcast({ t: 'reset' });
+      this.buildMatch(msg.pregame ?? false);
+      for (const c of this.clients) if (c.joined) this.welcome(c);
+    }
+  }
+}
+
+const host = new Host();
+const wss = new WebSocketServer({ port: PORT });
+wss.on('connection', ws => host.connect(ws));
+
+console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT}`);
 console.log(LIVE
-  ? `[booth] LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
-  : '[booth] MOCK MODE — no OPENROUTER_API_KEY, serving canned lines');
+  ? `[broadcast] booth LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
+  : '[broadcast] booth MOCK MODE — no OPENROUTER_API_KEY, serving canned lines');
 console.log(TTS_LIVE
-  ? '[booth] VOICES LIVE via ElevenLabs (disable with TTS_OFF=1)'
-  : '[booth] TTS off — browser speechSynthesis fallback');
+  ? '[broadcast] VOICES LIVE via ElevenLabs (disable with TTS_OFF=1)'
+  : '[broadcast] TTS off — browser speechSynthesis fallback');

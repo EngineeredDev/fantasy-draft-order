@@ -310,7 +310,7 @@ export class Game {
     if (f.winner.state !== 'dead') f.winner.state = 'roam';
     this.emit({
       t: 'gameover', simMs: this.simNow, winnerId: f.winner.id, allDead: f.allDead,
-      order: this.elimOrder.map(a => a.id),
+      order: this.elimOrder.map(a => ({ id: a.id, zKills: a.zKills, kills: a.kills })),
     });
     return f;
   }

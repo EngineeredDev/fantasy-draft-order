@@ -1,46 +1,38 @@
-import type { OutbreakScene } from '../scenes/OutbreakScene';
-import { MANAGERS } from '../data/managers';
+// The booth audio scheduler. Lines arrive from the broadcast stream already
+// written, voiced and stamped with airAt; this class airs each one when the
+// render clock reaches it — sliding later (never earlier) to avoid overlap,
+// dropping what goes stale, and letting takeover cards own the air. The
+// mid-word cut is now a deterministic style beat: a stinger line carries
+// cut:true and stops any playing banter at exactly its scheduled moment (or
+// skips itself if nobody was talking — no "hold that thought" into silence).
+//
+// Audio path unchanged from the pre-server booth: ElevenLabs MP3 over
+// WebAudio, PA through the bad-speaker EQ, speechSynthesis fallback for
+// lines without audio, [M] mute, arm-on-gesture banner.
+import type { LineMsg, Speaker } from '../sim/protocol.ts';
 
-export type BoothSpeaker = 'brick' | 'howie' | 'mort' | 'pa' | 'hype';
-export interface BoothLine { s: BoothSpeaker; t: string; a?: string }
-export interface HypeTape { name: string; lines: BoothLine[] }
-
-interface Utter { s: BoothSpeaker; text: string; tag?: string; a?: string }
-
-const BOOTH_URL = 'ws://localhost:7777';
-const REQUEST_WAIT_MS = 45000;   // LLM + ElevenLabs render both happen before lines arrive
-
-const LABEL: Record<BoothSpeaker, string> = {
+const LABEL: Record<Speaker, string> = {
   brick: 'BRICK', howie: 'HOWIE', mort: 'IN MEMORIAM', pa: 'TOMS RIVER EBS', hype: 'THE TAPE',
 };
+
+// how long past its air time a line may slide before it's stale, not late
+const STALE_MS: Record<'hot' | 'banter' | 'pa', number> = { hot: 6000, banter: 8000, pa: 12000 };
+const TAG_WAIT_MS = 15000;   // tagged line whose card never opened
 
 // v3 audio tags ([laughs], [whispers]...) are performance directions for the
 // TTS — never show them in captions or feed them to speechSynthesis
 const stripTags = (t: string) => t.replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2,}/g, ' ').trim();
 
-// estimated speech length — used when muted / headless, and as a watchdog
-const estMs = (text: string) => 600 + text.split(/\s+/).length * 340;
-
-// Client for the commentary sidecar: streams sim events out, queues booth
-// lines back through TTS + captions. Lines arrive with ElevenLabs audio
-// attached (base64 MP3) and play through WebAudio; lines without audio fall
-// back to speechSynthesis, so the show still talks when the sidecar runs
-// without an ElevenLabs key. Fully optional — no sidecar, no booth, no harm.
 export class Booth {
-  connected = false;
   muted = false;
   speechActive = false;          // jukebox ducking reads this
 
-  private scene: OutbreakScene;
-  private ws: WebSocket | null = null;
-  private destroyed = false;
-  private queue: Utter[] = [];
-  private speaking: Utter | null = null;
-  private stored = new Map<string, Utter[]>();     // tagged lines waiting for their card
-  private awaiting = new Map<string, number>();    // tag -> deadline for in-flight request
-  private closed = new Set<string>();              // cards already gone — drop late lines
-  private openTag: string | null = null;           // tag of the card currently on screen
-  private cutLive = false;                         // did the last cut actually interrupt speech?
+  private lines: LineMsg[] = [];         // pending, sorted by airAt
+  private speaking: LineMsg | null = null;
+  private openTag: string | null = null;
+  private closedTags = new Set<string>();
+  private rc = 0;
+
   private watchdog = 0;
   private capHide = 0;
   private voiceBrick: SpeechSynthesisVoice | null = null;
@@ -53,24 +45,10 @@ export class Booth {
   private statusEl = document.getElementById('booth')!;
   private armEl = document.getElementById('audio-arm')!;
   private armAnnounced = false;
-  private quietPulse = 0;
+  private onArm: (() => void) | null = null;
 
-  constructor(scene: OutbreakScene) {
-    this.scene = scene;
-    // present-tense pipeline: while the booth is silent, heartbeat the
-    // director with a snapshot of what's on screen RIGHT NOW. The director
-    // writes banter at air-open against this snapshot, so with the fast
-    // render lane the call describes the present, not the event backlog.
-    this.quietPulse = window.setInterval(() => {
-      if (!this.connected || this.speaking || this.queue.length) return;
-      if (this.scene.ceremony.active || this.scene.pregameWait) return;
-      this.ws!.send(JSON.stringify({
-        t: 'quiet', now: this.scene.sim.tableau(),
-        simSec: this.scene.sim.simNow / 1000 | 0,
-        alive: this.scene.sim.livingSurvivors().length,
-        horde: this.scene.sim.livingHorde(),
-      }));
-    }, 4000);
+  constructor(onArm?: () => void) {
+    this.onArm = onArm ?? null;
     this.pickVoices();
     if ('speechSynthesis' in window) {
       speechSynthesis.onvoiceschanged = () => this.pickVoices();
@@ -79,14 +57,129 @@ export class Booth {
     // source, kiosk flags) the context starts running with zero gestures. In
     // a normal tab it sits suspended until the first click/keypress, and the
     // banner stays up so a silent-degrade to speechSynthesis can't go
-    // unnoticed again (that's exactly what happened on 2026-07-20).
+    // unnoticed.
     this.ensureAc();
     const kick = () => { this.ensureAc(); };
     window.addEventListener('pointerdown', kick);
     window.addEventListener('keydown', kick);
     window.addEventListener('touchstart', kick);
-    this.connect();
   }
+
+  setStatus(text: string, color: string) {
+    this.statusEl.textContent = text;
+    this.statusEl.style.color = color;
+  }
+
+  // ---- stream intake (called by the net client) ----
+
+  schedule(line: LineMsg) {
+    // already fully in the past (rejoin replay) — never air it
+    if (line.airAt + line.durMs < this.rc) return;
+    if (line.tag && this.closedTags.has(line.tag)) return;
+    const i = this.lines.findIndex(L => L.airAt > line.airAt);
+    if (i < 0) this.lines.push(line);
+    else this.lines.splice(i, 0, line);
+  }
+
+  dropLines(ids: number[]) {
+    const drop = new Set(ids);
+    this.lines = this.lines.filter(L => !drop.has(L.id));
+  }
+
+  reset() {
+    this.lines = [];
+    this.closedTags.clear();
+    this.openTag = null;
+    this.cutCurrent();
+    this.capEl.style.display = 'none';
+  }
+
+  // ---- card coordination (driven by stream events via the scene) ----
+
+  cardOpened(tag: string) {
+    this.openTag = tag;
+    // the takeover owns the air — banter dies mid-word, like a real broadcast
+    this.hardCutUntagged();
+  }
+
+  cardClosed(tag: string, hard: boolean) {
+    if (this.openTag === tag) this.openTag = null;
+    this.closedTags.add(tag);
+    this.lines = this.lines.filter(L => L.tag !== tag);
+    // a natural close lets the speaking line finish over the resumed action —
+    // a 2-3s audio tail past the card is normal TV. Only a manual skip cuts.
+    if (hard && this.speaking?.tag === tag) this.cutCurrent();
+  }
+
+  // killcam / card takeover: stop any playing non-card line mid-word
+  hardCutUntagged() {
+    if (this.speaking && !this.speaking.tag && this.speaking.s !== 'pa') this.cutCurrent();
+  }
+
+  // ---- the scheduler ----
+
+  update(renderClock: number) {
+    this.rc = renderClock;
+
+    // a due cut line interrupts playing banter at exactly its moment
+    if (this.speaking && !this.speaking.tag) {
+      const cutter = this.lines.find(L => L.cut && L.airAt <= this.rc);
+      if (cutter) { this.cutCurrent(); this.wasCutLive = true; }
+    }
+    if (this.speaking) return;
+
+    while (this.lines.length && this.lines[0].airAt <= this.rc) {
+      const L = this.lines.shift()!;
+      if (!this.admissible(L)) continue;
+      this.play(L);
+      return;
+    }
+  }
+
+  private admissible(L: LineMsg): boolean {
+    if (L.tag) {
+      if (this.closedTags.has(L.tag)) return false;
+      if (this.openTag !== L.tag) {
+        // its card isn't up (yet) — wait a little, then give up
+        if (this.rc - L.airAt < TAG_WAIT_MS) { this.reinsert(L); return false; }
+        return false;
+      }
+      return true;
+    }
+    // a stinger that wouldn't interrupt anything is noise, not style
+    if (L.stinger) {
+      const live = this.wasCutLive;
+      this.wasCutLive = false;
+      if (!live) return false;
+    }
+    if (L.s === 'pa') return this.rc - L.airAt < STALE_MS.pa;
+    // cards own the air for everything else
+    if (this.openTag) return false;
+    return this.rc - L.airAt < (L.hot ? STALE_MS.hot : STALE_MS.banter);
+  }
+
+  private reinsert(L: LineMsg) {
+    const i = this.lines.findIndex(x => x.airAt > L.airAt);
+    if (i < 0) this.lines.push(L);
+    else this.lines.splice(i, 0, L);
+  }
+
+  private wasCutLive = false;   // did the last cut actually stop speech?
+
+  private play(L: LineMsg) {
+    this.speaking = L;
+    this.speechActive = true;
+    const clean = stripTags(L.text);
+    clearTimeout(this.capHide);
+    this.capEl.innerHTML =
+      `<div class="cap-line ${L.s}"><b>${LABEL[L.s] ?? String(L.s).toUpperCase()}</b>${clean}</div>`;
+    this.capEl.style.display = 'block';
+
+    if (!this.muted && L.a && this.playAudio(L)) return;   // ElevenLabs path
+    this.speakSynth(L, clean);                             // fallback path
+  }
+
+  // ---- audio plumbing (unchanged in spirit from the pre-server booth) ----
 
   private pickVoices() {
     if (!('speechSynthesis' in window)) return;
@@ -119,209 +212,56 @@ export class Booth {
     this.armEl.style.display = locked ? 'block' : 'none';
     if (!locked && this.ac && !this.armAnnounced) {
       this.armAnnounced = true;
-      this.scene.feed('🔊 audio armed — ElevenLabs voices live', 'good');
+      this.onArm?.();
     }
   }
 
-  private connect() {
-    if (this.destroyed) return;
-    const ws = new WebSocket(BOOTH_URL);
-    this.ws = ws;
-    ws.onopen = () => {
-      this.connected = true;
-      this.setStatus('LIVE', '#8fe23f');
-      ws.send(JSON.stringify({
-        t: 'hello',
-        managers: MANAGERS.map(m => ({ name: m.name, agg: m.agg, lck: m.lck, cwd: m.cwd })),
-        pregame: this.scene.pregameWait,
-      }));
-    };
-    ws.onmessage = e => this.onMessage(JSON.parse(e.data));
-    ws.onclose = () => {
-      const was = this.connected;
-      this.connected = false;
-      this.setStatus('OFF', '#5c6b54');
-      if (was || this.scene.pregameWait) this.scene.boothOffline();
-      if (!this.destroyed) setTimeout(() => this.connect(), 4000);
-    };
-    ws.onerror = () => ws.close();
-  }
-
-  private setStatus(text: string, color: string) {
-    this.statusEl.textContent = text;
-    this.statusEl.style.color = color;
-  }
-
-  private onMessage(msg: any) {
-    if (msg.t === 'status' && !msg.live) this.setStatus('MOCK', '#e8b23c');
-    else if (msg.t === 'cut') {
-      // the director cut away — stale banter dies, mid-word if necessary.
-      // Card-tagged lines (eulogies, event reactions) are never collateral.
-      this.cutLive = this.queue.some(u => !u.tag) || (!!this.speaking && !this.speaking.tag);
-      this.queue = this.queue.filter(u => u.tag);
-      if (this.speaking && !this.speaking.tag) this.cutCurrent();
-    } else if (msg.t === 'line') {
-      // untagged banter — drop it rather than let a backlog build up.
-      // Hot lines (cutaway stinger + live call) skip the cap but still have
-      // to prove the action is actually live.
-      if (msg.hot && !this.hotAdmissible(msg)) return;
-      // cards own the air: while one is up only its lines and the PA get
-      // through — post-card, the quiet heartbeat triggers a fresh segment
-      if (!msg.hot && msg.s !== 'pa' && (this.scene.ceremony.active || this.openTag)) return;
-      if (!msg.hot && this.queue.filter(u => !u.tag).length >= 2) return;
-      this.queue.push({ s: msg.s, text: msg.text, a: msg.a });
-      this.pump();
-    } else if (msg.t === 'lines') {
-      if (this.closed.has(msg.tag)) return;        // card already gone — too late
-      const utters: Utter[] = msg.lines.map((L: BoothLine) => ({ s: L.s, text: L.t, a: L.a, tag: msg.tag }));
-      // a tag can arrive in two batches (PA bulletin leads, booth reaction
-      // follows) — append, and only a non-lead batch resolves the wait
-      if (!msg.lead) this.awaiting.delete(msg.tag);
-      if (msg.tag === this.openTag) { this.queue.push(...utters); this.pump(); }
-      else this.stored.set(msg.tag, [...(this.stored.get(msg.tag) ?? []), ...utters]);
-    } else if (msg.t === 'hype') {
-      const tapes = msg.tapes as HypeTape[];
-      tapes.forEach((tape, i) =>
-        this.stored.set(`hype-${i}`, tape.lines.map(L => ({ s: L.s, text: L.t, a: L.a, tag: `hype-${i}` }))));
-      this.scene.startPregame(tapes);
-    }
-  }
-
-  // Hot lines are live-action calls, and they only make sense while the action
-  // is actually live. A death/event card owns the air — the fight that led to
-  // it is old news the moment the obit is up. A stinger that cut into silence
-  // is noise ("hold that thought" when nobody was talking). And a live call
-  // whose beat is over would narrate the past in present tense.
-  private hotAdmissible(msg: { stinger?: boolean }): boolean {
-    if (this.scene.ceremony.active || this.openTag) return false;
-    if (msg.stinger) {
-      const live = this.cutLive;
-      this.cutLive = false;
-      return live;
-    }
-    const b = this.scene.attention.current;
-    return !!b && b.agent.state !== 'dead' && this.scene.realNow - b.realAt < 15000;
-  }
-
-  // ---- outbound ----
-
-  ev(kind: string, text: string, tag?: string) {
-    if (!this.connected) return;
-    this.ws!.send(JSON.stringify({
-      t: 'ev', kind, text, tag,
-      simSec: this.scene.sim.simNow / 1000 | 0,
-      alive: this.scene.sim.livingSurvivors().length,
-      horde: this.scene.sim.livingHorde(),
-    }));
-    if (tag) this.awaiting.set(tag, Date.now() + REQUEST_WAIT_MS);
-  }
-
-  requestEulogy(req: {
-    tag: string; name: string; cause: string; byLabel: string | null;
-    pickNo: number; elimNo: number; simSec: number;
-    zKills: number; kills: number; weapon: string;
-  }) {
-    if (!this.connected) return;
-    this.awaiting.set(req.tag, Date.now() + REQUEST_WAIT_MS);
-    this.ws!.send(JSON.stringify({ t: 'need-eulogy', ...req }));
-  }
-
-  // ---- card coordination (called by Ceremony) ----
-
-  playTag(tag: string) {
-    this.openTag = tag;
-    const st = this.stored.get(tag);
-    if (st) {
-      this.stored.delete(tag);
-      this.queue.push(...st);
-      this.pump();
-    }
-  }
-
-  cardClosed(tag: string, hard = false) {
-    if (this.openTag === tag) this.openTag = null;
-    this.closed.add(tag);
-    this.awaiting.delete(tag);
-    this.stored.delete(tag);
-    this.queue = this.queue.filter(u => u.tag !== tag);
-    // a natural close lets the speaking line finish over the resumed action —
-    // a 2-3s audio tail past the card is normal TV. Only a manual skip (or a
-    // scene teardown) cuts a eulogy mid-word.
-    if (hard && this.speaking?.tag === tag) this.cutCurrent();
-  }
-
-  // should the card stay up? true while this tag has lines pending, queued, or speaking
-  holdFor(tag: string): boolean {
-    if (!this.connected && !this.stored.has(tag)) return false;
-    return (this.awaiting.get(tag) ?? 0) > Date.now()
-      || this.stored.has(tag)
-      || this.queue.some(u => u.tag === tag)
-      || this.speaking?.tag === tag;
-  }
-
-  // ---- speech queue ----
-
-  private pump() {
-    if (this.speaking || !this.queue.length) return;
-    const u = this.queue.shift()!;
-    this.speaking = u;
-    this.speechActive = true;
-    const clean = stripTags(u.text);
-    clearTimeout(this.capHide);
-    this.capEl.innerHTML =
-      `<div class="cap-line ${u.s}"><b>${LABEL[u.s] ?? u.s.toUpperCase()}</b>${clean}</div>`;
-    this.capEl.style.display = 'block';
-
-    if (!this.muted && u.a && this.playAudio(u)) return;   // ElevenLabs path
-    this.speakSynth(u, clean);                             // fallback path
-  }
-
-  // returns false if WebAudio can't run (locked/failed) so pump falls back
-  private playAudio(u: Utter): boolean {
+  // returns false if WebAudio can't run (locked/failed) so play falls back
+  private playAudio(L: LineMsg): boolean {
     const ac = this.ensureAc();
     if (!ac || ac.state !== 'running' || !this.voGain) return false;
     try {
-      const b = atob(u.a!);
+      const b = atob(L.a!);
       const bytes = new Uint8Array(b.length);
       for (let i = 0; i < b.length; i++) bytes[i] = b.charCodeAt(i);
       // decode is async; a generous provisional watchdog covers decode failure
-      this.watchdog = window.setTimeout(() => this.finishUtter(), estMs(u.text) * 2 + 4000);
+      this.watchdog = window.setTimeout(() => this.finishUtter(), L.durMs * 2 + 4000);
       ac.decodeAudioData(bytes.buffer).then(buf => {
-        if (this.speaking !== u) return;               // cut while decoding
+        if (this.speaking !== L) return;               // cut while decoding
         clearTimeout(this.watchdog);
         const src = ac.createBufferSource();
         src.buffer = buf;
         let head: AudioNode = src;
-        if (u.s === 'pa') {                            // the Township speaks through a bad speaker
+        if (L.s === 'pa') {                            // the Township speaks through a bad speaker
           const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
           const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9;
           const drive = ac.createGain(); drive.gain.value = 1.5;
           head.connect(hp); hp.connect(bp); bp.connect(drive); head = drive;
         }
         head.connect(this.voGain!);
-        src.onended = () => { if (this.speaking === u) this.finishUtter(); };
+        src.onended = () => { if (this.speaking === L) this.finishUtter(); };
         this.curSrc = src;
         src.start();
         this.watchdog = window.setTimeout(() => this.finishUtter(), buf.duration * 1000 + 1500);
-      }).catch(() => { if (this.speaking === u) { clearTimeout(this.watchdog); this.speakSynth(u, stripTags(u.text)); } });
+      }).catch(() => { if (this.speaking === L) { clearTimeout(this.watchdog); this.speakSynth(L, stripTags(L.text)); } });
       return true;
     } catch {
       return false;
     }
   }
 
-  private speakSynth(u: Utter, clean: string) {
-    const est = estMs(clean);
+  private speakSynth(L: LineMsg, clean: string) {
+    const est = L.durMs;
     if (!this.muted && 'speechSynthesis' in window) {
       const utt = new SpeechSynthesisUtterance(clean.replace(/☠/g, 'zombie '));
-      const tune: Record<BoothSpeaker, [SpeechSynthesisVoice | null, number, number]> = {
+      const tune: Record<Speaker, [SpeechSynthesisVoice | null, number, number]> = {
         brick: [this.voiceBrick, 0.7, 1.02],
         howie: [this.voiceHowie, 1.3, 1.12],
         mort: [this.voiceBrick, 0.55, 0.85],
         pa: [this.voiceBrick, 0.9, 0.95],
         hype: [this.voiceHowie, 1.05, 1.15],
       };
-      const [voice, pitch, rate] = tune[u.s] ?? tune.brick;
+      const [voice, pitch, rate] = tune[L.s] ?? tune.brick;
       if (voice) utt.voice = voice;
       utt.pitch = pitch; utt.rate = rate;
       utt.onend = () => this.finishUtter();
@@ -340,10 +280,9 @@ export class Booth {
     this.speaking = null;
     this.speechActive = false;
     this.curSrc = null;
-    if (!this.queue.length) {
+    if (!this.lines.some(L => L.airAt <= this.rc + 900)) {
       this.capHide = window.setTimeout(() => { this.capEl.style.display = 'none'; }, 900);
     }
-    this.pump();
   }
 
   private cutCurrent() {
@@ -352,19 +291,16 @@ export class Booth {
     this.finishUtter();
   }
 
-  toggleMute() {
+  toggleMute(onToast: (msg: string) => void) {
     this.muted = !this.muted;
     if (this.muted) {
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       try { this.curSrc?.stop(); } catch { /* already stopped */ }
     }
-    this.scene.feed(this.muted ? '🔇 booth muted' : '🔊 booth unmuted', 'event');
+    onToast(this.muted ? '🔇 booth muted' : '🔊 booth unmuted');
   }
 
   destroy() {
-    this.destroyed = true;
-    clearInterval(this.quietPulse);
-    this.ws?.close();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     try { this.curSrc?.stop(); } catch { /* already stopped */ }
     clearTimeout(this.watchdog);
