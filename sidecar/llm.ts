@@ -4,9 +4,13 @@
 
 const KEY = process.env.OPENROUTER_API_KEY ?? '';
 export const MODEL = process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5';
+// cutaway live calls ride a smaller model — every second of render is a
+// second of "live" commentary describing the past
+export const HOT_MODEL = process.env.BOOTH_HOT_MODEL ?? 'anthropic/claude-haiku-4.5';
 export const LIVE = KEY.length > 0;
 
-export async function complete(system: string, user: string, maxTokens = 500, timeoutMs = 30000): Promise<string> {
+export async function complete(system: string, user: string, maxTokens = 500, timeoutMs = 30000,
+                               model = MODEL): Promise<string> {
   if (!LIVE) throw new Error('mock mode');
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -16,7 +20,7 @@ export async function complete(system: string, user: string, maxTokens = 500, ti
       'X-Title': 'Outbreak Night booth',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       max_tokens: maxTokens,
       temperature: 1,
       messages: [

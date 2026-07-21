@@ -3,7 +3,8 @@ import type { OutbreakScene } from '../scenes/OutbreakScene';
 import { poiAt } from '../world/town';
 
 const WINDOW_MS = 3000;         // sustained-damage window
-const HOT_DMG = 22;             // hurt inside the window that makes it a story
+const HOT_DMG = 30;             // hurt inside the window that makes it a story
+const HOT_HP = 50;              // and the victim has to actually be in danger
 const GLOBAL_GAP_MS = 20000;    // min real ms between cutaways
 const AGENT_GAP_MS = 40000;     // same survivor can't be "breaking news" twice in a row
 const DOWN_GAP_MS = 6000;       // a knockdown busts the global gap unless one JUST fired
@@ -20,6 +21,7 @@ export class Attention {
   private hits = new Map<Agent, { t: number; d: number; pvp: boolean }[]>();
   private lastBeat = -1e9;
   private lastByAgent = new Map<Agent, number>();
+  private quietUntil = 0;
 
   constructor(scene: OutbreakScene) {
     this.scene = scene;
@@ -30,6 +32,7 @@ export class Attention {
     arr.push({ t: simNow, d: dmg, pvp: from.kind === 'survivor' });
     this.hits.set(victim, arr);
     if (arr.reduce((s, h) => s + h.d, 0) < HOT_DMG) return;
+    if (victim.hp > HOT_HP) return;   // taking hits but healthy — a scare, not a story
     const pvpHits = arr.filter(h => h.pvp).length;
     if (pvpHits > arr.length / 2 && from.kind === 'survivor') {
       this.fire('brawl', victim,
@@ -47,6 +50,14 @@ export class Attention {
     return this.fire('down', who, text, DOWN_GAP_MS, true);
   }
 
+  // a takeover card just closed — the world it froze is stale news. Clear the
+  // damage windows and hold fire briefly so the resumed sim doesn't cut away
+  // the instant the memorial fades.
+  settle(breatherMs = 5000) {
+    this.hits.clear();
+    this.quietUntil = this.scene.realNow + breatherMs;
+  }
+
   private where(a: Agent): string {
     const p = poiAt(a.x, a.y);
     return p ? `at the ${p.name}` : 'out in the open';
@@ -57,6 +68,7 @@ export class Attention {
     const s = this.scene;
     if (s.ended || s.pregameWait || s.ceremony.active || !s.booth.connected) return false;
     const rt = s.realNow;
+    if (rt < this.quietUntil) return false;
     if (rt - this.lastBeat < gapMs) return false;
     if (!urgent && rt - (this.lastByAgent.get(agent) ?? -1e9) < AGENT_GAP_MS) return false;
     this.lastBeat = rt;

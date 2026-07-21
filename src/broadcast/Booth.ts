@@ -40,6 +40,7 @@ export class Booth {
   private awaiting = new Map<string, number>();    // tag -> deadline for in-flight request
   private closed = new Set<string>();              // cards already gone — drop late lines
   private openTag: string | null = null;           // tag of the card currently on screen
+  private cutLive = false;                         // did the last cut actually interrupt speech?
   private watchdog = 0;
   private capHide = 0;
   private voiceBrick: SpeechSynthesisVoice | null = null;
@@ -141,11 +142,14 @@ export class Booth {
     else if (msg.t === 'cut') {
       // the director cut away — stale banter dies, mid-word if necessary.
       // Card-tagged lines (eulogies, event reactions) are never collateral.
+      this.cutLive = this.queue.some(u => !u.tag) || (!!this.speaking && !this.speaking.tag);
       this.queue = this.queue.filter(u => u.tag);
       if (this.speaking && !this.speaking.tag) this.cutCurrent();
     } else if (msg.t === 'line') {
       // untagged banter — drop it rather than let a backlog build up.
-      // Hot lines (cutaway stinger + live call) always get through.
+      // Hot lines (cutaway stinger + live call) skip the cap but still have
+      // to prove the action is actually live.
+      if (msg.hot && !this.hotAdmissible(msg)) return;
       if (!msg.hot && this.queue.filter(u => !u.tag).length >= 2) return;
       this.queue.push({ s: msg.s, text: msg.text, a: msg.a });
       this.pump();
@@ -163,6 +167,22 @@ export class Booth {
         this.stored.set(`hype-${i}`, tape.lines.map(L => ({ s: L.s, text: L.t, a: L.a, tag: `hype-${i}` }))));
       this.scene.startPregame(tapes);
     }
+  }
+
+  // Hot lines are live-action calls, and they only make sense while the action
+  // is actually live. A death/event card owns the air — the fight that led to
+  // it is old news the moment the obit is up. A stinger that cut into silence
+  // is noise ("hold that thought" when nobody was talking). And a live call
+  // whose beat is over would narrate the past in present tense.
+  private hotAdmissible(msg: { stinger?: boolean }): boolean {
+    if (this.scene.ceremony.active || this.openTag) return false;
+    if (msg.stinger) {
+      const live = this.cutLive;
+      this.cutLive = false;
+      return live;
+    }
+    const b = this.scene.attention.current;
+    return !!b && b.agent.state !== 'dead' && this.scene.realNow - b.realAt < 15000;
   }
 
   // ---- outbound ----
@@ -200,13 +220,16 @@ export class Booth {
     }
   }
 
-  cardClosed(tag: string) {
+  cardClosed(tag: string, hard = false) {
     if (this.openTag === tag) this.openTag = null;
     this.closed.add(tag);
     this.awaiting.delete(tag);
     this.stored.delete(tag);
     this.queue = this.queue.filter(u => u.tag !== tag);
-    if (this.speaking?.tag === tag) this.cutCurrent();
+    // a natural close lets the speaking line finish over the resumed action —
+    // a 2-3s audio tail past the card is normal TV. Only a manual skip (or a
+    // scene teardown) cuts a eulogy mid-word.
+    if (hard && this.speaking?.tag === tag) this.cutCurrent();
   }
 
   // should the card stay up? true while this tag has lines pending, queued, or speaking

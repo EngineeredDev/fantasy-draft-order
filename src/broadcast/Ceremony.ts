@@ -134,7 +134,7 @@ export class Ceremony {
   // how fast the sim runs under the ceremony: slow-mo killcam, then frozen
   simScale() { return this.phase === 'idle' ? 1 : this.phase === 'killcam' ? 0.25 : 0; }
 
-  skip() { if (this.phase !== 'idle') this.finish(); }
+  skip() { if (this.phase !== 'idle') this.finish(true); }
 
   update(realDt: number) {
     if (this.phase === 'idle') {
@@ -249,14 +249,18 @@ export class Ceremony {
     this.scene.booth.playTag(o.tag);
   }
 
-  private finish() {
+  // hard=true (manual skip) cuts card audio mid-word; a natural close lets
+  // the speaking line finish over the resumed action
+  private finish(hard = false) {
     this.lockPick();                                // early skip still locks the pick
     const tag = this.current?.tag;
-    if (tag) this.scene.booth.cardClosed(tag);      // stop/flush any card audio
+    if (tag) this.scene.booth.cardClosed(tag, hard);
     this.veil.style.display = 'none';
     this.phase = 'idle';
     this.current = null;
     this.scene.targetZoom = this.prevZoom;
+    // the world the card froze is old news — no instant post-card cutaways
+    this.scene.attention.settle();
     this.scene.afterCeremony(this.queue.length === 0);
   }
 }

@@ -26,6 +26,13 @@ const CACHE = join(here, '..', 'assets', 'audio', 'cache');
 const KEY = process.env.ELEVENLABS_API_KEY ?? '';
 export const TTS_LIVE = KEY.length > 0 && process.env.TTS_OFF !== '1';
 
+// The hot lane: cutaway live calls render on Flash (~75ms model latency vs
+// seconds on v3) — a little vocal nuance traded for immediacy, which is the
+// whole point of a live call. v3 audio tags ([shouts]...) are v3-only, so
+// they're stripped before a Flash render rather than read out loud.
+const FAST_MODEL = process.env.ELEVENLABS_FAST_MODEL ?? 'eleven_flash_v2_5';
+const stripV3Tags = (t: string) => t.replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2,}/g, ' ').trim();
+
 // Starter-plan concurrency is low — pool requests instead of firing them all.
 // Priority renders (ceremony/eulogy/card lines, which a frozen screen is
 // waiting on) jump the queue ahead of ambient banter.
@@ -44,11 +51,13 @@ let charsSpent = 0;
 export const ttsSpent = () => charsSpent;
 
 export async function speak(
-  s: Speaker, text: string, log?: (m: string) => void, priority = false,
+  s: Speaker, text: string, log?: (m: string) => void, priority = false, fast = false,
 ): Promise<string | null> {
   if (!TTS_LIVE) return null;
   const v = VOICES[s];
-  const hash = createHash('sha1').update(`${v.id}|${v.model}|${text}`).digest('hex');
+  const model = fast ? FAST_MODEL : v.model;
+  const sendText = fast ? stripV3Tags(text) : text;
+  const hash = createHash('sha1').update(`${v.id}|${model}|${sendText}`).digest('hex');
   const file = join(CACHE, `${s}-${hash.slice(0, 16)}.mp3`);
   if (existsSync(file)) return readFileSync(file).toString('base64');
   await acquire(priority);
@@ -56,15 +65,15 @@ export async function speak(
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${v.id}?output_format=mp3_44100_128`, {
       method: 'POST',
       headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, model_id: v.model }),
+      body: JSON.stringify({ text: sendText, model_id: model }),
       signal: AbortSignal.timeout(30000),
     });
     if (!res.ok) throw new Error(`${res.status}: ${(await res.text()).slice(0, 160)}`);
     const buf = Buffer.from(await res.arrayBuffer());
     mkdirSync(CACHE, { recursive: true });
     writeFileSync(file, buf);
-    charsSpent += text.length;
-    log?.(`tts ${s} ${text.length} chars (session total ${charsSpent})`);
+    charsSpent += sendText.length;
+    log?.(`tts ${s} ${sendText.length} chars (session total ${charsSpent})`);
     return buf.toString('base64');
   } catch (err) {
     log?.(`tts ${s} FAILED (${err}) — line ships without audio`);
@@ -76,10 +85,10 @@ export async function speak(
 
 // Attach audio to a batch of lines in parallel (pool-limited). Mutates + returns.
 export async function voiceLines<L extends { s: Speaker; t: string; a?: string }>(
-  lines: L[], log?: (m: string) => void, priority = false,
+  lines: L[], log?: (m: string) => void, priority = false, fast = false,
 ): Promise<L[]> {
   await Promise.all(lines.map(async L => {
-    const a = await speak(L.s, L.t, log, priority);
+    const a = await speak(L.s, L.t, log, priority, fast);
     if (a) L.a = a;
   }));
   return lines;

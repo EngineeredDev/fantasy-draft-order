@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM } from './personas.ts';
-import { complete, extractJson, LIVE } from './llm.ts';
+import { complete, extractJson, HOT_MODEL, LIVE } from './llm.ts';
 import { speak, voiceLines, TTS_LIVE, type Speaker } from './tts.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,9 +17,9 @@ interface EulogyReq {
   zKills: number; kills: number; weapon: string;
 }
 
-const BANTER_GAP_MS = 14000;      // min real ms between play-by-play calls
+const BANTER_GAP_MS = 30000;      // min real ms between play-by-play calls — dead air is a feature
 const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
-const CUT_GAP_MS = 20000;         // min real ms between mid-sentence cutaways
+const CUT_GAP_MS = 45000;         // min real ms between mid-sentence cutaways — rare enough to land
 
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
 // unambiguous duration for LLM prompts — "1:12" once got read as one HOUR twelve
@@ -205,10 +205,11 @@ export class Director {
     }
   }
 
-  private async gen(user: string, maxTokens: number, speakers: Speaker[] = ['brick', 'howie']): Promise<Line[]> {
+  private async gen(user: string, maxTokens: number, speakers: Speaker[] = ['brick', 'howie'],
+                    model?: string, timeoutMs = 30000): Promise<Line[]> {
     this.busy++;
     try {
-      const raw = await complete(SYSTEM, user, maxTokens);
+      const raw = await complete(SYSTEM, user, maxTokens, timeoutMs, model);
       const arr = extractJson(raw);
       if (!Array.isArray(arr)) throw new Error('not an array');
       const lines = arr
@@ -236,7 +237,9 @@ export class Director {
     const user = `LIVE PLAY-BY-PLAY. Sim clock ${mmss(last.simSec)}, ${last.alive} alive, ${last.horde} walkers.\n`
       + `${this.stateBlock()}\n\nEVENTS SINCE LAST SEGMENT (oldest first):\n`
       + events.map(e => `- [${mmss(e.simSec)}] ${e.text}`).join('\n')
-      + `\n\nReact to the most interesting of these. 1-2 lines total.`;
+      + `\n\nReact to the most interesting of these. Anything old or already superseded `
+      + `(that manager has since died or risen, the fight clearly ended) gets past tense `
+      + `or gets skipped — never call stale action like it's happening now. 1-2 lines total.`;
     try {
       const lines = await this.gen(user, 300);
       await voiceLines(lines, this.log);
@@ -268,19 +271,24 @@ export class Director {
     this.send({ t: 'cut' });
     const st = pick(STINGERS);
     const sa = await speak(st.s, st.t, this.log, true) ?? undefined;
-    this.send({ t: 'line', s: st.s, text: st.t, a: sa, hot: true });
+    this.send({ t: 'line', s: st.s, text: st.t, a: sa, hot: true, stinger: true });
+    // the hot lane: one line, small model, Flash TTS, short leash — every
+    // second this render takes is a second of "live" call describing the past
     const user = `CUTAWAY. You just cut yourselves off mid-sentence because THIS is happening right now, live:\n`
       + `${ev.text}\nSim clock ${mmss(ev.simSec)}, ${ev.alive} alive, ${ev.horde} walkers.\n${this.stateBlock()}\n\n`
       + `Call the live action, urgent, present tense — it is unfolding as you speak. `
-      + `1-2 lines: brick first, howie optional.`;
+      + `Exactly 1 line: brick. Under 30 words.`;
     try {
-      const lines = await this.gen(user, 300);
-      await voiceLines(lines, this.log, true);
+      const lines = await this.gen(user, 120, ['brick'], HOT_MODEL, 15000);
+      await voiceLines(lines, this.log, true, true);
+      // the beat led straight to a kill — the obit card owns the air now
+      if (this.eulogies > 0) { this.log('cutaway call dropped — a death intervened'); return; }
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
     } catch (err) {
       this.log(`cutaway call failed (${err}) — speaking the raw event`);
+      if (this.eulogies > 0) return;
       const fallback: Line[] = [{ s: 'brick', t: ev.text }];
-      const lines = await voiceLines(fallback, this.log, true);
+      const lines = await voiceLines(fallback, this.log, true, true);
       for (const L of lines) this.send({ t: 'line', s: L.s, text: L.t, a: L.a, hot: true });
     }
   }

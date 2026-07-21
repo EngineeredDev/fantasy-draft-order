@@ -302,13 +302,42 @@ we rethink before investing further.
         centers on the survivors' centroid. BONUS FIX: [R] RESTART had been
         crashing since the canvas-texture work (stale `town-ground` key) —
         all canvas textures now clear stale keys; restart is show-safe.
-  - [x] Auto-cam v2: hot beats own the camera (8s lock, zoom 1.45–1.6);
+  - [x] Auto-cam v2: hot beats own the camera (12s lock, zoom 1.45–1.6);
         situational zoom otherwise (fight 1.25, flee 1.0, travel 0.85);
         hard cut when the new shot is >60% of visible width away (no more
         slow cross-map drags); `aimPoint` frames victim + foe/pack together;
         manual wheel/keys pin zoom until [A] returns it to auto. Verified
         live: 48/48 beat samples on the beat agent, 6 clean cuts in 90s
         incl. a 2735px cross-map cut, zoom breathing 0.33–1.45.
+- [x] **Booth tightening (2026-07-21, Matt: chaotic/unnatural — delayed calls,
+      death-screen audio clipped, cutaways too frequent)**
+  - [x] Death-screen protection: hot lines (stinger + live call) are dropped
+        browser-side while any card is up (`Booth.hotAdmissible` — the
+        pre-death fight is old news once the obit shows); natural card close
+        is graceful (speaking eulogy line finishes over resumed action; only
+        manual SPACE skip hard-cuts, `cardClosed(tag, hard)`); post-card
+        `Attention.settle()` clears stale damage windows + 5s beat breather
+        (kills the instant post-card cutaway stampede — CUT_GAP used to run
+        down in real time while the sim was frozen).
+  - [x] Rarity: CUT_GAP 20→45s, BANTER_GAP 14→30s, HOT_DMG 22→30 + victim
+        must be ≤50 HP (a scare isn't a story). Stinger only plays if the cut
+        actually interrupted speech (`cutLive`) — no more "hold that thought"
+        into silence. Verified: 31s of clean dead air after a card, single
+        banter line after.
+  - [x] Hot lane (latency): live call is now 1 Brick line ≤30 words, gen'd on
+        BOOTH_HOT_MODEL (default anthropic/claude-haiku-4.5, 120 tok, 15s
+        leash) + ElevenLabs Flash v2.5 (`ELEVENLABS_FAST_MODEL`, ~75ms model
+        latency, half-price credits; v3 audio tags stripped pre-render —
+        flash verified live against brick's cloned voice). Stale-call guard:
+        browser drops a live call if its beat is >15s old or the agent died;
+        director drops it if a eulogy started mid-render. Camera beat lock
+        8→12s so the shot covers the call actually playing. Banter prompt now
+        orders past tense / skip for superseded events (no more fake-live
+        narration of old news; "1:12 = 1m12s" fix stays).
+        Measured beat→air: stinger +2ms (cached), live call +2.0s silent /
+        +3.0s cut-into-speech (was 8–12s). E2E: cut-into-silence (stinger
+        skipped), cut-into-speech (mid-word stop + stinger), mid-card beat
+        (all dropped, memorial untouched), rate-limited beats → banter path.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

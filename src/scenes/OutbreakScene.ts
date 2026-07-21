@@ -404,6 +404,12 @@ export class OutbreakScene extends Phaser.Scene {
     a.sprite.setVisible(false);   // the body got up
     a.nameText.setVisible(false);
     this.sfx.rise();
+    // cut back to the corpse for the rise unless a bigger beat owns the camera
+    if (this.autoCam && !this.ceremony.active) {
+      this.camTarget = a;
+      this.camHoldUntil = this.simNow + 3200;
+      this.camPickAt = this.simNow + 3200;
+    }
     const z = new Zombie(this, a.x, a.y, { index: a.index, name: a.name });
     this.zombies.push(z);
     this.feed(`🧟 <b>☠ ${a.name}</b> RISES — the horde grows`, 'event');
@@ -599,9 +605,10 @@ export class OutbreakScene extends Phaser.Scene {
 
     if (this.autoCam && !this.ceremony.active && this.simNow >= this.camPickAt) {
       this.camPickAt = this.simNow + 400;
-      // a live beat owns the camera: the booth is yelling about it, show it
+      // a live beat owns the camera: the booth is yelling about it, show it.
+      // 12s covers the stinger plus the live call actually playing out
       const beat = this.attention.current;
-      const beatAgent = beat && this.realNow - beat.realAt < 8000 &&
+      const beatAgent = beat && this.realNow - beat.realAt < 12000 &&
         beat.agent.state !== 'dead' ? beat.agent : null;
       const alive = this.livingSurvivors();
       if (beatAgent) {
@@ -884,12 +891,14 @@ export class OutbreakScene extends Phaser.Scene {
       `${who.name} was ELIMINATED (№${this.elimOrder.length} of 14, cause: ${cause}${byText}) — pick №${15 - this.elimOrder.length} locked.`);
     this.ceremony.enqueue(who, cause, by);
 
-    // camera: hold on the corpse long enough to catch the rise
+    // camera: hold on the corpse for the death beat; the rise gets its own cut later
     this.camTarget = who;
     this.camHoldUntil = this.simNow + 5200;
     this.camPickAt = this.simNow + 5200;
 
-    if (!this.ended) this.risePending.push({ agent: who, at: this.simNow + 3500 + Math.random() * 2000 });
+    // the dead don't rise right away — the fever needs time to finish its work,
+    // and the killer needs time to clear the scene
+    if (!this.ended) this.risePending.push({ agent: who, at: this.simNow + 9000 + Math.random() * 5000 });
 
     const alive = this.agents.filter(a => a.state !== 'dead');
     if (!this.sirenOn && alive.length <= 3 && alive.length > 1) {
