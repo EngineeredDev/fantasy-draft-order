@@ -4,9 +4,11 @@
 
 const KEY = process.env.OPENROUTER_API_KEY ?? '';
 export const MODEL = process.env.BOOTH_MODEL ?? 'anthropic/claude-sonnet-4.5';
-// cutaway live calls ride a smaller model — every second of render is a
-// second of "live" commentary describing the past
-export const HOT_MODEL = process.env.BOOTH_HOT_MODEL ?? 'anthropic/claude-haiku-4.5';
+// cutaway live calls ride a faster model — every second of render is a second
+// of "live" commentary describing the past. Sonnet 4.6 won the 2026-07-21
+// bake-off: ~1.3s median for one line (vs 4.5's ~2.2s) with Anthropic-tier
+// writing; haiku was ~0.5s quicker but generic and loose with lore.
+export const HOT_MODEL = process.env.BOOTH_HOT_MODEL ?? 'anthropic/claude-sonnet-4.6';
 export const LIVE = KEY.length > 0;
 
 export async function complete(system: string, user: string, maxTokens = 500, timeoutMs = 30000,

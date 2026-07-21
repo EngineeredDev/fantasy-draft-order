@@ -277,7 +277,8 @@ export class Director {
     const user = `CUTAWAY. You just cut yourselves off mid-sentence because THIS is happening right now, live:\n`
       + `${ev.text}\nSim clock ${mmss(ev.simSec)}, ${ev.alive} alive, ${ev.horde} walkers.\n${this.stateBlock()}\n\n`
       + `Call the live action, urgent, present tense — it is unfolding as you speak. `
-      + `Exactly 1 line: brick. Under 30 words.`;
+      + `Call what is on screen; only reach for lore you are CERTAIN of — never invent `
+      + `relationships or history under pressure. Exactly 1 line: brick. Under 30 words.`;
     try {
       const lines = await this.gen(user, 120, ['brick'], HOT_MODEL, 15000);
       await voiceLines(lines, this.log, true, true);
