@@ -357,6 +357,12 @@ we rethink before investing further.
         Verified live: cold open narrated the opening tableau, live HP
         callout ("J-MART at thirty-seven HP — EXPOSED") true at air time,
         eulogy uninterrupted, machete grab correctly past-tense.
+- [ ] **DEFERRED (post-show): Broadcast Server v2** — authoritative sim in the
+      sidecar + browser as delayed replay renderer (~15s broadcast delay,
+      perfectly synced booth, hindsight camera, shared stream with the Phase 5
+      spoiler buffer). Full design + staged implementation plan in
+      `PLAN-BROADCAST-SERVER.md`. Do NOT start before the show; Phase 5's
+      companion feed should use its timestamped-stream schema (Stage 0).
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
