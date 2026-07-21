@@ -1,6 +1,9 @@
 import type { OutbreakScene } from '../scenes/OutbreakScene';
-import type { Agent, DeathCause, Foe } from '../agents/Agent';
+import type { SimAgent, DeathCause, Weapon } from '../sim/types.ts';
+import type { SimEvent } from '../sim/events.ts';
 import { faceURI } from '../hcSprites';
+
+type DeathEvent = Extract<SimEvent, { t: 'death' }>;
 
 const pick = <T>(a: T[]): T => a[Math.random() * a.length | 0];
 
@@ -42,12 +45,15 @@ const BOARD_ICON: Record<DeathCause, string> = {
 
 interface Obit {
   kind: 'obit';
-  agent: Agent;
+  agent: SimAgent;
   cause: DeathCause;
   byLabel: string | null;
   elimNo: number;
   pickNo: number;
   simSec: number;
+  zKills: number;          // snapshotted at death — the struct may keep living as a zombie
+  kills: number;
+  weapon: Weapon;
   tag: string;
 }
 
@@ -98,23 +104,20 @@ export class Ceremony {
       : { killcam: 1700, card: 5600, count: 2400, event: 3400, holdObit: 40000, holdEvent: 18000 };
   }
 
-  enqueue(agent: Agent, cause: DeathCause, by: Foe | null) {
-    const elimNo = this.scene.elimOrder.length;
-    let byLabel: string | null = null;
-    if (cause === 'revenge' && by?.kind === 'zombie' && by.named) byLabel = '☠ ' + by.named.name;
-    if (cause === 'finished' && by?.kind === 'survivor') byLabel = by.name;
+  enqueue(agent: SimAgent, e: DeathEvent) {
     const o: Obit = {
-      kind: 'obit', agent, cause, byLabel, elimNo,
-      pickNo: 15 - elimNo,
-      simSec: this.scene.simNow / 1000 | 0,
-      tag: `obit-${elimNo}`,
+      kind: 'obit', agent, cause: e.cause, byLabel: e.byLabel, elimNo: e.elimNo,
+      pickNo: e.pickNo,
+      simSec: e.simSec,
+      zKills: e.zKills, kills: e.kills, weapon: e.weapon,
+      tag: `obit-${e.elimNo}`,
     };
     this.queue.push(o);
     // kick off the AI eulogy now so it's ready by the time the card shows
     this.scene.booth.requestEulogy({
-      tag: o.tag, name: agent.name, cause, byLabel: o.byLabel,
+      tag: o.tag, name: agent.name, cause: e.cause, byLabel: o.byLabel,
       pickNo: o.pickNo, elimNo: o.elimNo, simSec: o.simSec,
-      zKills: agent.zKills, kills: agent.kills, weapon: agent.weapon,
+      zKills: e.zKills, kills: e.kills, weapon: e.weapon,
     });
   }
 
@@ -225,14 +228,14 @@ export class Ceremony {
     const a = o.agent;
     const mm = `${o.simSec / 60 | 0}:${String(o.simSec % 60).padStart(2, '0')}`;
     const stats = [`SURVIVED ${mm}`];
-    if (a.zKills) stats.push(`${a.zKills} WALKER${a.zKills > 1 ? 'S' : ''} DOWN`);
-    if (a.kills) stats.push(`${a.kills} PVP KILL${a.kills > 1 ? 'S' : ''}`);
-    if (a.weapon !== 'fists') stats.push(`DIED HOLDING THE ${a.weapon.toUpperCase()}`);
+    if (o.zKills) stats.push(`${o.zKills} WALKER${o.zKills > 1 ? 'S' : ''} DOWN`);
+    if (o.kills) stats.push(`${o.kills} PVP KILL${o.kills > 1 ? 'S' : ''}`);
+    if (o.weapon !== 'fists') stats.push(`DIED HOLDING THE ${o.weapon.toUpperCase()}`);
 
     let img = '';
     try {
       // eyes closed — they're gone
-      img = `<img src="${faceURI(this.scene, a.index, 1)}" alt="">`;
+      img = `<img src="${faceURI(this.scene, a.id, 1)}" alt="">`;
     } catch { /* portrait is optional */ }
 
     const hex = '#' + a.def.c1.toString(16).padStart(6, '0');

@@ -1,6 +1,6 @@
-import type { Agent, Foe } from '../agents/Agent';
+import type { SimAgent, SimFoe } from '../sim/types.ts';
 import type { OutbreakScene } from '../scenes/OutbreakScene';
-import { poiAt } from '../world/town';
+import { poiAt } from '../sim/town.ts';
 
 const WINDOW_MS = 3000;         // sustained-damage window
 const HOT_DMG = 30;             // hurt inside the window that makes it a story
@@ -10,24 +10,25 @@ const AGENT_GAP_MS = 40000;     // same survivor can't be "breaking news" twice 
 const DOWN_GAP_MS = 6000;       // a knockdown busts the global gap unless one JUST fired
 
 export type BeatKind = 'mauled' | 'brawl' | 'down';
-export interface Beat { kind: BeatKind; agent: Agent; text: string; realAt: number }
+export interface Beat { kind: BeatKind; agent: SimAgent; text: string; realAt: number }
 
-// One shared answer to "what matters right now". Watches the damage flow,
-// decides when the broadcast should drop everything mid-sentence, and keeps
-// the hot subject around so the booth and the camera chase the same story.
+// One shared answer to "what matters right now". Watches the damage flow
+// (via 'hit' events fanned in by the scene), decides when the broadcast
+// should drop everything mid-sentence, and keeps the hot subject around so
+// the booth and the camera chase the same story.
 export class Attention {
   current: Beat | null = null;
   private scene: OutbreakScene;
-  private hits = new Map<Agent, { t: number; d: number; pvp: boolean }[]>();
+  private hits = new Map<SimAgent, { t: number; d: number; pvp: boolean }[]>();
   private lastBeat = -1e9;
-  private lastByAgent = new Map<Agent, number>();
+  private lastByAgent = new Map<SimAgent, number>();
   private quietUntil = 0;
 
   constructor(scene: OutbreakScene) {
     this.scene = scene;
   }
 
-  noteHit(victim: Agent, from: Foe, dmg: number, simNow: number) {
+  noteHit(victim: SimAgent, from: SimFoe, dmg: number, simNow: number) {
     const arr = (this.hits.get(victim) ?? []).filter(h => simNow - h.t < WINDOW_MS);
     arr.push({ t: simNow, d: dmg, pvp: from.kind === 'survivor' });
     this.hits.set(victim, arr);
@@ -38,7 +39,7 @@ export class Attention {
       this.fire('brawl', victim,
         `${victim.name} and ${from.name} are beating the hell out of each other ${this.where(victim)} — this got personal.`);
     } else {
-      const zn = Math.max(2, this.scene.zombiesNear(victim.x, victim.y, 180).length);
+      const zn = Math.max(2, this.scene.sim.zombiesNear(victim.x, victim.y, 180).length);
       this.fire('mauled', victim,
         `${victim.name} is in SERIOUS trouble ${this.where(victim)} — ${zn} walkers on ${victim.name} and the health bar is collapsing.`);
     }
@@ -46,7 +47,7 @@ export class Attention {
 
   // the scene hands over its knockdown call; true = the booth is cutting to it,
   // false = rate-limited, caller should send it down the normal buffered path
-  noteDown(who: Agent, text: string): boolean {
+  noteDown(who: SimAgent, text: string): boolean {
     return this.fire('down', who, text, DOWN_GAP_MS, true);
   }
 
@@ -58,15 +59,15 @@ export class Attention {
     this.quietUntil = this.scene.realNow + breatherMs;
   }
 
-  private where(a: Agent): string {
+  private where(a: SimAgent): string {
     const p = poiAt(a.x, a.y);
     return p ? `at the ${p.name}` : 'out in the open';
   }
 
-  private fire(kind: BeatKind, agent: Agent, text: string,
+  private fire(kind: BeatKind, agent: SimAgent, text: string,
                gapMs = GLOBAL_GAP_MS, urgent = false): boolean {
     const s = this.scene;
-    if (s.ended || s.pregameWait || s.ceremony.active || !s.booth.connected) return false;
+    if (s.sim.ended || s.pregameWait || s.ceremony.active || !s.booth.connected) return false;
     const rt = s.realNow;
     if (rt < this.quietUntil) return false;
     if (rt - this.lastBeat < gapMs) return false;

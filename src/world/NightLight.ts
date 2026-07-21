@@ -49,7 +49,7 @@ export class NightLight {
     const wv = cam.worldView;
     this.img.setScale(1 / cam.zoom);
 
-    const target = s.blackoutOn ? 0.85 : 0.66;
+    const target = s.sim.blackoutOn ? 0.85 : 0.66;
     this.darkness += (target - this.darkness) * Math.min(1, dt * 2.5);
 
     const ctx = this.ctx;
@@ -75,21 +75,21 @@ export class NightLight {
     };
 
     this.fixed.forEach((L, i) => {
-      if (L.grid && s.blackoutOn) return;
+      if (L.grid && s.sim.blackoutOn) return;
       const flicker = 0.84 + 0.10 * Math.sin(this.t * 6.3 + i * 2.1) * Math.sin(this.t * 2.2 + i);
       carve(L.x, L.y, L.r, Math.min(0.96, flicker * L.warm));
     });
 
     // survivors carry a dim phone light — they stay findable in the dark
-    for (const a of s.agents) {
+    for (const a of s.sim.agents) {
       if (a.state === 'dead') continue;
       carve(a.x, a.y + 6, a.state === 'hide' ? 55 : 90, 0.6);
     }
 
     // supply-drop flare burns amber through the night
-    if (s.flare && s.simNow < s.flare.until) {
+    if (s.sim.flare && s.sim.simNow < s.sim.flare.until) {
       const pulse = 0.75 + 0.25 * Math.sin(this.t * 9);
-      carve(s.flare.x, s.flare.y, 230 * pulse, 0.9);
+      carve(s.sim.flare.x, s.sim.flare.y, 230 * pulse, 0.9);
     }
 
     this.tex.refresh();

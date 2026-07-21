@@ -157,8 +157,10 @@ export function registerHC(scene: Phaser.Scene) {
   }
 }
 
-export function walkerSkin(): { key: string; local: number } {
-  return POOL[Math.random() * POOL.length | 0];
+// walker art is picked by the sim's per-zombie skinSeed so every client (and
+// every rejoin) renders the same body on the same walker
+export function walkerSkinFor(seed: number): { key: string; local: number } {
+  return POOL[Math.abs(seed | 0) % POOL.length];
 }
 
 // 48x48 face crops as data URIs (rail chips + broadcast cards), cached

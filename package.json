@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "sidecar": "node --env-file-if-exists=.env sidecar/server.ts",
-    "check": "tsc --noEmit && tsc -p sidecar --noEmit",
+    "check": "tsc --noEmit && tsc -p sidecar --noEmit && tsc -p src/sim --noEmit && node scripts/check-sim-purity.mjs",
+    "sim:smoke": "node scripts/sim-smoke.mjs",
     "yahoo:auth": "node scripts/yahoo/auth.mjs",
     "yahoo:fetch": "node scripts/yahoo/fetch-history.mjs",
     "yahoo:distill": "node scripts/yahoo/distill.mjs"

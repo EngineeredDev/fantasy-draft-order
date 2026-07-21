@@ -65,10 +65,10 @@ export class Booth {
       if (!this.connected || this.speaking || this.queue.length) return;
       if (this.scene.ceremony.active || this.scene.pregameWait) return;
       this.ws!.send(JSON.stringify({
-        t: 'quiet', now: this.scene.tableau(),
-        simSec: this.scene.simNow / 1000 | 0,
-        alive: this.scene.livingSurvivors().length,
-        horde: this.scene.zombies.filter(z => z.state !== 'dead').length,
+        t: 'quiet', now: this.scene.sim.tableau(),
+        simSec: this.scene.sim.simNow / 1000 | 0,
+        alive: this.scene.sim.livingSurvivors().length,
+        horde: this.scene.sim.livingHorde(),
       }));
     }, 4000);
     this.pickVoices();
@@ -209,9 +209,9 @@ export class Booth {
     if (!this.connected) return;
     this.ws!.send(JSON.stringify({
       t: 'ev', kind, text, tag,
-      simSec: this.scene.simNow / 1000 | 0,
-      alive: this.scene.livingSurvivors().length,
-      horde: this.scene.zombies.filter(z => z.state !== 'dead').length,
+      simSec: this.scene.sim.simNow / 1000 | 0,
+      alive: this.scene.sim.livingSurvivors().length,
+      horde: this.scene.sim.livingHorde(),
     }));
     if (tag) this.awaiting.set(tag, Date.now() + REQUEST_WAIT_MS);
   }
