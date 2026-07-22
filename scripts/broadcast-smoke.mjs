@@ -27,13 +27,13 @@ await wait(1200);
 const stats = {
   snaps: 0, evts: 0, lines: 0, deaths: 0, cardOpens: 0, cardCloses: 0,
   locks: 0, welcome: null, snapStreams: [], lineAirDeltas: [], gameover: null,
-  killcams: 0, hots: 0, resets: 0,
+  killcams: 0, hots: 0, resets: 0, welcomes: [],   // per-welcome key.lobby flags
 };
 const viewer = new WebSocket(`ws://localhost:${PORT}`);
 viewer.on('open', () => viewer.send(JSON.stringify({ t: 'join', role: 'obs', delayMs: 2000 })));
 viewer.on('message', raw => {
   const m = JSON.parse(String(raw));
-  if (m.t === 'welcome') stats.welcome = m;
+  if (m.t === 'welcome') { stats.welcome = m; stats.welcomes.push(m.key.lobby); }
   else if (m.t === 'snap') { stats.snaps++; stats.snapStreams.push(m.stream); }
   else if (m.t === 'reset') stats.resets++;
   else if (m.t === 'line') { stats.lines++; stats.lineAirDeltas.push(m.airAt - m.stream); }
@@ -55,12 +55,31 @@ const producer = new WebSocket(`ws://localhost:${PORT}`);
 await new Promise(r => producer.on('open', r));
 producer.send(JSON.stringify({ t: 'join', role: 'producer', delayMs: 0 }));
 await wait(500);
+
+// ---- lobby: server boots armed and silent until START ----
+if (stats.welcomes[0] !== true) fail('server did not boot into the lobby (first welcome key.lobby !== true)');
+if (stats.snaps > 0) fail(`snapshots streamed during the lobby (${stats.snaps})`);
+if (stats.lines > 0) fail(`booth lines aired during the lobby (${stats.lines})`);
+producer.send(JSON.stringify({ t: 'cmd', cmd: 'start', pregame: false }));
+await wait(700);
+if (stats.resets < 1) fail('no reset broadcast after start cmd');
+if (stats.welcomes.at(-1) !== false) fail('post-start welcome still flagged lobby');
 producer.send(JSON.stringify({ t: 'cmd', cmd: 'speed', n: 4 }));
 
 if (FULL) {
+  // 12 min: a 16-sim-min roll at 4x plus ~3 min of wall-clock ceremony cards
+  // brushes 8 — the old budget flaked on long matches since the walk-in
+  // opening (75s scent grace) slowed act 1. Run in the FOREGROUND: macOS
+  // nices/App-Naps backgrounded processes and the throttled timers slow the
+  // 60Hz server to a crawl, which reads as a hung match.
   const t0 = Date.now();
-  while (!stats.gameover && Date.now() - t0 < 8 * 60000) await wait(1000);
-  if (!stats.gameover) fail('no gameover within 8 minutes');
+  while (!stats.gameover && Date.now() - t0 < 12 * 60000) {
+    await wait(1000);
+    if ((Date.now() - t0) % 60000 < 1000) {
+      console.error(`[full ${(Date.now() - t0) / 60000 | 0}m] deaths=${stats.deaths} cards=${stats.cardOpens}/${stats.cardCloses} locks=${stats.locks} snapStream=${((stats.snapStreams.at(-1) ?? 0) / 1000) | 0}s`);
+    }
+  }
+  if (!stats.gameover) fail(`no gameover within 12 minutes (deaths=${stats.deaths} cards=${stats.cardOpens}/${stats.cardCloses} locks=${stats.locks})`);
   if (stats.deaths < 13) fail(`only ${stats.deaths} deaths at gameover`);
   if (stats.locks < 14) fail(`only ${stats.locks} board locks (want 14 incl. winner)`);
   if (stats.cardOpens < 13) fail(`only ${stats.cardOpens} cards opened`);
@@ -80,14 +99,14 @@ if (FULL) {
   await wait(1500);
   if (stats.snapStreams.at(-1) - s2 < 800) fail('stream clock did not resume');
 
-  // restart: reset + fresh welcome
-  const welcomesBefore = stats.welcome ? 1 : 0;
-  let welcomes = welcomesBefore;
-  viewer.on('message', raw => { if (JSON.parse(String(raw)).t === 'welcome') welcomes++; });
+  // restart: reset + fresh welcome, back to the lobby (start screen returns)
+  const welcomesBefore = stats.welcomes.length;
+  const resetsBefore = stats.resets;
   producer.send(JSON.stringify({ t: 'cmd', cmd: 'restart' }));
   await wait(1500);
-  if (stats.resets < 1) fail('no reset broadcast after restart cmd');
-  if (welcomes < welcomesBefore + 1) fail('no fresh welcome after restart');
+  if (stats.resets <= resetsBefore) fail('no reset broadcast after restart cmd');
+  if (stats.welcomes.length <= welcomesBefore) fail('no fresh welcome after restart');
+  if (stats.welcomes.at(-1) !== true) fail('restart did not return to the lobby');
 }
 
 // ---- invariants (both modes) ----

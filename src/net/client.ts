@@ -41,6 +41,11 @@ export class NetClient {
   // scene can cheaply spot a change by identity. Null until the first arrives
   // (or forever, when the sidecar is running without either key).
   usage: UsageInfo | null = null;
+  // booth preflight from the welcome — the lobby screen shows these so a
+  // mock-mode boot can't be mistaken for the real show before START
+  boothLive = false;
+  boothTts = false;
+  boothModel = '';
 
   private ws: WebSocket | null = null;
   private view: NetView | null = null;
@@ -90,9 +95,11 @@ export class NetClient {
     this.booth = booth;
   }
 
-  cmd(cmd: 'pause' | 'resume' | 'speed' | 'restart' | 'skip',
+  cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip',
       extra: { n?: number; pregame?: boolean } = {}) {
-    if (this.role !== 'producer' || !this.connected) return;
+    // start is open to every view (the server enforces the same); the rest
+    // of the deck stays producer-only
+    if ((cmd !== 'start' && this.role !== 'producer') || !this.connected) return;
     this.ws!.send(JSON.stringify({ t: 'cmd', cmd, ...extra } satisfies ClientMsg));
   }
 
@@ -123,6 +130,9 @@ export class NetClient {
         this.booth?.reset();
         this.world.initFromKey(msg.key);
         this.welcomeKey = msg.key;
+        this.boothLive = msg.live;
+        this.boothTts = msg.tts;
+        this.boothModel = msg.model;
         this.liveStream = msg.stream;
         this.lastSnapLocal = performance.now();
         this.renderClock = Math.max(msg.keyStream, msg.stream - this.delayMs);

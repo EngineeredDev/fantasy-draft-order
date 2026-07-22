@@ -102,7 +102,7 @@ export class OutbreakScene extends Phaser.Scene {
       this.booth.setStatus('OFF', '#5c6b54');
       return;
     }
-    this.booth.setStatus('LIVE', '#8fe23f');
+    this.booth.setStatus(net.boothLive ? 'LIVE' : 'MOCK', net.boothLive ? '#8fe23f' : '#e8b23c');
 
     registerHC(this);
     bakeLootTextures(this);
@@ -163,6 +163,7 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
+    document.getElementById('lobby')!.classList.remove('on');
     document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
     this.ceremony = new Ceremony(this);
     this.bigBoard = new BigBoard();
@@ -201,12 +202,36 @@ export class OutbreakScene extends Phaser.Scene {
     this.input.on('wheel',
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
 
-    if (this.sim.pregame) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
+    if (this.sim.lobby) this.showLobby();
+    else if (this.sim.pregame) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
     else if (this.sim.simNow < 2000 && !this.sim.ended) {
       this.feed('THE OUTBREAK BEGINS — 14 managers at the treeline, walking in. Last one standing takes pick №1', 'event');
     }
     if (this.sim.ended && this.sim.winner) this.showEndState();
     this.built = true;
+  }
+
+  // the pre-show start screen: server is armed in the lobby, world frozen at
+  // the treeline behind the veil. Either button starts the broadcast for
+  // every connected view at once (server-side reset + fresh welcome).
+  private showLobby() {
+    document.getElementById('lobby-status')!.innerHTML =
+      `BOOTH <b>${net.boothLive ? `LIVE · ${net.boothModel}` : 'MOCK (canned lines)'}</b>` +
+      ` · VOICES <b>${net.boothTts ? 'ELEVENLABS' : 'BROWSER'}</b>` +
+      (net.role === 'producer' ? '' : ` · VIEW DELAY <b>${net.delayMs / 1000}s</b>`);
+    const wire = (id: string, label: string, pregame: boolean) => {
+      const b = document.getElementById(id) as HTMLButtonElement;
+      b.disabled = false;
+      b.textContent = label;
+      b.onclick = () => {
+        net.cmd('start', { pregame });
+        b.textContent = 'STARTING…';
+        document.querySelectorAll<HTMLButtonElement>('#lobby button').forEach(x => x.disabled = true);
+      };
+    };
+    wire('lobby-start', '▶ START THE SHOW — HYPE TAPES, THEN THE OUTBREAK', true);
+    wire('lobby-quick', 'SKIP THE TAPES — STRAIGHT TO THE OUTBREAK', false);
+    document.getElementById('lobby')!.classList.add('on');
   }
 
   // ---------- stream event fan-in ----------
@@ -395,7 +420,7 @@ export class OutbreakScene extends Phaser.Scene {
     if (this.sim.ended) return 'fanfare';
     const c = this.ceremony.showing;
     if (c === 'obit') return 'dirge';
-    if (this.sim.pregame || c === 'hype') return 'title';
+    if (this.sim.lobby || this.sim.pregame || c === 'hype') return 'title';
     return 'bed';
   }
 

@@ -48,6 +48,7 @@ export class ClientWorld {
   elim: number[] = [];
   winner: { id: number; allDead: boolean } | null = null;
   pregame = false;
+  lobby = false;
 
   initFromKey(key: FullState) {
     this.agents = key.agents.map(a => ({
@@ -79,6 +80,7 @@ export class ClientWorld {
     this.elim = [...key.elim];
     this.winner = key.winner;
     this.pregame = key.pregame;
+    this.lobby = key.lobby;
   }
 
   // set the world to the render clock: scalars from s0, positions lerped

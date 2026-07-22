@@ -4,7 +4,13 @@
 // as a timestamped event, booth lines scheduled onto the same timeline.
 // Browsers are pure renderers of the stream at their chosen delay; the
 // producer view (delay 0) sends commands. Run: npm run sidecar
-//   env: PREGAME=1 (hype tapes first) · TURBO=1 (short cards for rehearsal)
+//
+// The server boots into a LOBBY: the world is built and visible but the
+// clock is frozen and the booth is silent (no LLM/TTS spend before air).
+// Any view's START button begins the show — with or without the pregame
+// hype tapes — via the same reset/rebuild/re-welcome path as [R] restart,
+// which now returns to the lobby instead of relaunching instantly.
+//   env: TURBO=1 (short cards for rehearsal)
 //        TTS_OFF=1 (no ElevenLabs spend) · BOOTH_PORT (default 7777)
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Game } from '../src/sim/game.ts';
@@ -25,7 +31,6 @@ import { UsageMeter } from './usage.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
 const TURBO = process.env.TURBO === '1';
-const PREGAME = process.env.PREGAME === '1';
 const RETAIN_MS = 60000;             // keyframe + message retention (max delay + margin)
 
 const stamp = () => new Date().toISOString().slice(11, 19);
@@ -42,6 +47,9 @@ class Host {
 
   streamMs = 0;
   paused = false;
+  // lobby: world armed, clock frozen, booth silent — nothing streams but the
+  // boot keyframe until a START command builds the real match
+  private phase: 'lobby' | 'live' = 'lobby';
   private lastW = performance.now();
   private clients = new Set<Client>();
   // seq disambiguates messages logged in the same millisecond as a keyframe
@@ -58,19 +66,23 @@ class Host {
   private usage = new UsageMeter(u => this.broadcast({ t: 'usage', ...u }), log);
 
   constructor() {
-    this.buildMatch(PREGAME);
+    this.buildMatch(false, true);
     this.usage.start();
     setInterval(() => this.tick(), 10);
-    setInterval(() => this.broadcast(this.buildSnap()), 1000 / SNAP_HZ);
-    setInterval(() => this.keyframe(), KEYFRAME_MS);
-    setInterval(() => this.director.tick(), 2500);
+    // all three idle in the lobby: the world can't change (no snaps to send,
+    // no state worth keyframing — unbounded logs otherwise) and the director
+    // must not fill pre-show silence with banter (or LLM spend)
+    setInterval(() => { if (this.phase === 'live') this.broadcast(this.buildSnap()); }, 1000 / SNAP_HZ);
+    setInterval(() => { if (this.phase === 'live') this.keyframe(); }, KEYFRAME_MS);
+    setInterval(() => { if (this.phase === 'live') this.director.tick(); }, 2500);
   }
 
   streamNow = () => this.streamMs;
 
   // ---------- match lifecycle ----------
 
-  buildMatch(pregame: boolean) {
+  buildMatch(pregame: boolean, lobby = false) {
+    this.phase = lobby ? 'lobby' : 'live';
     this.game = new Game();
     this.streamMs = 0;
     this.msgSeq = 0;
@@ -119,6 +131,13 @@ class Host {
     this.game.bus.on(e => this.onSimEvent(e));
     this.keyframe();   // joiners before the first interval fire still get one
 
+    // armed and waiting: the world exists for the viewers' frozen tableau,
+    // but the opening beats belong to the START command's rebuild
+    if (lobby) {
+      log('lobby — world armed, waiting for START');
+      return;
+    }
+
     if (pregame) {
       this.runner.pregame = true;
       this.emitShow({ t: 'pregame', simMs: 0, on: true });
@@ -155,7 +174,7 @@ class Host {
     const nowW = performance.now();
     const dt = Math.min(nowW - this.lastW, 50);
     this.lastW = nowW;
-    if (this.paused) return;
+    if (this.paused || this.phase === 'lobby') return;
     this.streamMs += dt;
     this.runner.update();            // phases + presentation time-scale
     this.game.step(dt / 1000);
@@ -268,6 +287,7 @@ class Host {
       winner: this.winner,
       card: this.runner.cardState(),
       pregame: this.runner.pregame,
+      lobby: this.phase === 'lobby',
       sim: g.simNow,
     };
   }
@@ -326,8 +346,10 @@ class Host {
           client.joined = true;
           this.welcome(client);
         } else if (msg.t === 'cmd') {
-          if (client.role !== 'producer') return;
-          this.command(msg);
+          // START is open to every joined view — the whole rig is localhost
+          // and it's a no-op once the show is live. The rest stays producer.
+          if (msg.cmd !== 'start' && client.role !== 'producer') return;
+          this.command(msg, client.role);
         }
       } catch (err) {
         log(`error handling ${msg.t}: ${err}`);
@@ -340,9 +362,19 @@ class Host {
     ws.on('error', err => log(`ws error: ${err.message}`));
   }
 
-  private command(msg: Extract<ClientMsg, { t: 'cmd' }>) {
-    log(`producer cmd: ${msg.cmd}${msg.n ? ' ' + msg.n : ''}`);
-    if (msg.cmd === 'pause') {
+  private command(msg: Extract<ClientMsg, { t: 'cmd' }>, role: Role) {
+    log(`${role} cmd: ${msg.cmd}${msg.n ? ' ' + msg.n : ''}`);
+    if (msg.cmd === 'start') {
+      // lobby → live: the same reset/rebuild/re-welcome as restart, but this
+      // build fires the opening (pregame hype or PA + cold open)
+      if (this.phase !== 'lobby') return;
+      this.rebuild(() => this.buildMatch(msg.pregame ?? false));
+    } else if (msg.cmd === 'restart') {
+      // back to the start screen (and a fresh world roll), not straight to air
+      this.rebuild(() => this.buildMatch(false, true));
+    } else if (this.phase === 'lobby') {
+      return;                          // frozen clock — nothing to command
+    } else if (msg.cmd === 'pause') {
       this.paused = true;
       this.broadcast({ t: 'pause', on: true, stream: this.streamMs });
     } else if (msg.cmd === 'resume') {
@@ -352,11 +384,13 @@ class Host {
       this.game.speedMult = [1, 2, 4].includes(msg.n ?? 1) ? msg.n! : 1;
     } else if (msg.cmd === 'skip') {
       this.runner.skip();
-    } else if (msg.cmd === 'restart') {
-      this.broadcast({ t: 'reset' });
-      this.buildMatch(msg.pregame ?? false);
-      for (const c of this.clients) if (c.joined) this.welcome(c);
     }
+  }
+
+  private rebuild(build: () => void) {
+    this.broadcast({ t: 'reset' });
+    build();
+    for (const c of this.clients) if (c.joined) this.welcome(c);
   }
 }
 
@@ -365,6 +399,7 @@ const wss = new WebSocketServer({ port: PORT });
 wss.on('connection', ws => host.connect(ws));
 
 console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT}`);
+console.log('[broadcast] LOBBY — waiting for the START button (any view) before the show rolls');
 console.log(LIVE
   ? `[broadcast] booth LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
   : '[broadcast] booth MOCK MODE — no OPENROUTER_API_KEY, serving canned lines');

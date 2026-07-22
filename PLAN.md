@@ -531,6 +531,27 @@ we rethink before investing further.
       −$0.06` across polls; obs view hidden, `?cost=1` shown; checks green.
       ElevenLabs spend this session: 0 (ran TTS_OFF), which also confirmed the
       EL delta tracks real renders rather than local character counting.
+- [x] **Lobby / start screen — the server boots armed and waits (SHIPPED
+      2026-07-22; Matt: "server starts and waits; UI has a start screen with a
+      button").** Sidecar boots into `phase: 'lobby'`: the world is built (the
+      frozen treeline tableau ghosts through the veil — a free establishing
+      shot) but the stream clock never ticks and snapshots/keyframes/director
+      banter are all gated off — zero pre-show LLM/TTS spend and no unbounded
+      msgLog. START = the battle-tested restart path (reset → buildMatch →
+      re-welcome all) with the opening beats fired on the live build; `[R]`
+      restart now returns to the lobby (fresh world roll) instead of
+      relaunching instantly. The start screen offers the pregame choice —
+      "START THE SHOW" (hype tapes first) vs "skip the tapes" — which retires
+      the `PREGAME=1` boot env. START is accepted from ANY joined view (all
+      localhost; no-op once live); everything else stays producer-only. The
+      card shows a booth preflight line (LIVE+model / MOCK, ELEVENLABS /
+      BROWSER voices, view delay) and the status pill no longer lies 'LIVE'
+      in mock mode. `FullState.lobby` rides the keyframe; PROTOCOL_VERSION 3.
+      Verified: broadcast-smoke grew lobby assertions (boot-lobby, zero
+      snaps/lines pre-start, start→live welcome, restart→lobby welcome) +
+      FULL match; browser pass confirmed producer + plain-obs start, [R]
+      round-trip, pregame tapes, and the delayed view's "on air in Ns"
+      countdown after a lobby start.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

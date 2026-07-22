@@ -103,6 +103,31 @@
     #obit.hype .obit-elim { color: var(--toxic); }
     #obit.hype .obit-cause { color: var(--dim); }
 
+    /* lobby: the pre-show start screen — the frozen treeline tableau ghosts
+       through the veil; START begins the broadcast for every view at once */
+    #lobby { inset: 0; z-index: 55; display: none; align-items: center;
+      justify-content: center; background: rgba(4,6,4,.82); }
+    #lobby.on { display: flex; }
+    #lobby-card { width: 460px; text-align: center; background: var(--panel);
+      border: 1px solid var(--line); border-top: 4px solid var(--toxic);
+      padding: 26px 30px 22px; }
+    .lb-kicker { font-size: 12px; color: var(--toxic); letter-spacing: .35em; }
+    .lb-title { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 52px;
+      letter-spacing: .06em; color: var(--bone); text-shadow: 0 3px 0 #000; margin-top: 8px; }
+    .lb-sub { font-size: 13px; color: var(--dim); letter-spacing: .14em; margin-top: 6px; }
+    .lb-status { font-size: 11px; color: #5c6b54; letter-spacing: .1em; margin-top: 14px;
+      border-top: 1px solid var(--line); padding-top: 10px; }
+    .lb-status b { color: var(--amber); font-weight: 400; }
+    .lb-btn { display: block; width: 100%; margin-top: 16px; pointer-events: auto;
+      cursor: pointer; font-family: inherit; letter-spacing: .18em;
+      background: rgba(143,226,63,.12); color: var(--toxic); border: 1px solid var(--toxic);
+      border-radius: 2px; padding: 13px 10px; font-size: 15px; }
+    .lb-btn:hover { background: rgba(143,226,63,.25); }
+    .lb-btn.quick { margin-top: 10px; padding: 8px 10px; font-size: 11px; letter-spacing: .12em;
+      background: transparent; color: var(--dim); border-color: var(--line); }
+    .lb-btn.quick:hover { color: var(--bone); border-color: var(--dim); }
+    .lb-btn:disabled { opacity: .4; cursor: default; }
+
     /* booth captions: lower-third above the rail, above the ceremony veil */
     #captions { bottom: 118px; left: 50%; transform: translateX(-50%);
       width: 660px; max-width: 86vw; text-align: center; display: none; z-index: 60; }
@@ -146,12 +171,20 @@
     <div id="feed" class="hud"></div>
     <div id="bigboard" class="hud"></div>
     <div id="ceremony" class="hud"><div id="obit"></div></div>
+    <div id="lobby" class="hud"><div id="lobby-card">
+      <div class="lb-kicker">QUARANTINE BROADCAST — STANDING BY</div>
+      <div class="lb-title">OUTBREAK NIGHT</div>
+      <div class="lb-sub">14 MANAGERS · LAST ONE STANDING TAKES PICK №1</div>
+      <div class="lb-status" id="lobby-status">connecting…</div>
+      <button class="lb-btn" id="lobby-start">▶ START THE SHOW — HYPE TAPES, THEN THE OUTBREAK</button>
+      <button class="lb-btn quick" id="lobby-quick">SKIP THE TAPES — STRAIGHT TO THE OUTBREAK</button>
+    </div></div>
     <div id="status" class="hud"><div>ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span> · BUF <span id="buf">–</span> · 🎙 <span id="booth" style="color:#5c6b54">OFF</span></div><div id="meter"></div></div>
     <div id="captions" class="hud"></div>
     <div id="audio-arm">🔊 CLICK ANYWHERE TO ARM AUDIO — voices &amp; music are waiting</div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] RESTART</div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] LOBBY</div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>

@@ -10,8 +10,10 @@
 > `attention.ts` + reworked `director.ts` · client `src/net/` (client.ts,
 > replica.ts) + scheduler `src/broadcast/Booth.ts` + passive `Ceremony.ts`.
 > Knobs: viewer `?delay=SECONDS` (default 15) · `?role=producer` (0 delay,
-> [P]/[1-3]/[R]/[SPACE] commands) · server env `PREGAME=1`, `TURBO=1`,
-> `TTS_OFF=1`. Checks: `npm run check` (incl. sim purity gate),
+> [P]/[1-3]/[R]/[SPACE] commands) · server env `TURBO=1`, `TTS_OFF=1`.
+> The server boots into a LOBBY (world armed, clock frozen, booth silent);
+> any view's START button begins the show — with or without the pregame hype
+> tapes — and [R] returns to the lobby. Checks: `npm run check` (incl. sim purity gate),
 > `npm run sim:smoke` (headless match), `scripts/broadcast-smoke.mjs`
 > (protocol E2E; `FULL=1` for a whole match).
 
