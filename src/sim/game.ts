@@ -11,7 +11,7 @@ import {
 import { MANAGERS, type Manager } from '../data/managers.ts';
 import { SCALE, RADIUS_PX, FIXED_DT, WALL, STALL_MS, SCENT_GRACE_MS, ZOMBIE_CAP, rnd, clamp } from './const.ts';
 import {
-  MAP_W, MAP_H, TOWN, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, FOREST,
+  MAP_W, MAP_H, TOWN, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, FOREST, ZONES,
   buildingWalls, poiAt, zoneAt, inWoods,
   type LootItem, type Poi,
 } from './town.ts';
@@ -73,6 +73,13 @@ export class Game {
       const p = this.scatterPoints(1, 0, [], 0, townRect)[0];
       this.spawnZombieAt(p.x, p.y);
     }
+    // the woods sites weren't abandoned in an orderly fashion — loot has guards
+    for (const z of ZONES) {
+      const n = z.name.includes('CAMPGROUND') ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        this.spawnZombieAt(z.x + rnd(140) - 70, z.y + rnd(140) - 70);
+      }
+    }
   }
 
   emit(e: SimEvent) { this.bus.emit(e); }
@@ -117,12 +124,17 @@ export class Game {
       return { x: x0, y: y1 - (s - 2 * w - h) };
     };
     const off = Math.random() * P;
+    // never start anyone inside a building, a named woods site (loot guards
+    // live there), or on a tree trunk — slide along the ring until clear
+    const blockedSpawn = (p: { x: number; y: number }) =>
+      !!poiAt(p.x, p.y) ||
+      ZONES.some(z => Math.hypot(z.x - p.x, z.y - p.y) < z.r + 90) ||
+      FOREST.some(f => Math.hypot(f.x - p.x, f.y + (f.coll?.dy ?? 0) - p.y) < 46);
     const pts: { x: number; y: number }[] = [];
     for (let i = 0; i < n; i++) {
       let s = off + (i + 0.5 + (Math.random() * 0.5 - 0.25)) * (P / n);
       let p = at(s);
-      for (let k = 0; k < 8 && FOREST.some(f =>
-        Math.hypot(f.x - p.x, f.y + (f.coll?.dy ?? 0) - p.y) < 46); k++) {
+      for (let k = 0; k < 24 && blockedSpawn(p); k++) {
         s += 52; p = at(s);
       }
       pts.push(p);

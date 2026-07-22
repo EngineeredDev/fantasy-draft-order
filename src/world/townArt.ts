@@ -23,6 +23,8 @@ const HH = '12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16
 const PS = '15_Police_Station_Singles_16x16/ME_Singles_Police_Station_16x16_';
 const GY = '19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_';
 const CM = '11_Camping_Singles_16x16/ME_Singles_Camping_16x16_';
+const AH = '24_Additional_Houses_Singles_16x16/24_Additional_Houses_';
+const ML = '23_MIlitary_Base_Singles_16x16/23_MIlitary_Base_16x16_';
 
 const FILES: Record<string, string> = {
   'lz-t1': T1,
@@ -40,6 +42,7 @@ const FILES: Record<string, string> = {
   'lz-hotel-sign': HH + 'Hotel_Signboard_1.png',
   'lz-hospital': HH + 'Hospital_1.png',
   'lz-police': PS + 'Police_Station_1.png',
+  'lz-country-house': AH + 'Country_House_No_Banisters_16x16.png',
   // vehicles
   'car-left-1': VH + 'Car_Left_1.png',
   'car-left-3': VH + 'Car_Left_3.png',
@@ -96,6 +99,20 @@ const FILES: Record<string, string> = {
   'frock-1': CM + 'Rock_1.png',
   'frock-2': CM + 'Rock_4.png',
   'frock-3': CM + 'Rock_7.png',
+  // the Wilds: campground + quarantine checkpoints
+  'camp-tent-1': CM + 'Tent_1.png',
+  'camp-tent-2': CM + 'Tent_2.png',
+  'camp-tent-3': CM + 'Tent_4.png',
+  'camp-fire': CM + 'Campfire_1.png',
+  'camp-table': CM + 'Benched_Table_1.png',
+  'camp-pack-1': CM + 'Backpack_1.png',
+  'camp-pack-2': CM + 'Backpack_5.png',
+  'mil-tent-brown': ML + 'Military_Tent_Brown.png',
+  'mil-tent-black': ML + 'Military_Tent_Black.png',
+  'mil-barrier': ML + 'Barrier.png',
+  'mil-wire': ML + 'Barbed_Wire_1_Horizontal.png',
+  'mil-sandbag': ML + 'Sandbag_Horizontal_Single.png',
+  'mil-crate': ML + 'Military_Tent_Box.png',
 };
 
 // Cute SCKR "Post-Apocalyptic Zombie City" pages (painterly, decals only)
@@ -398,6 +415,9 @@ export class TownArt {
         break;
       case 'POLICE STATION':
         at('lz-police', 0, 0);
+        break;
+      case 'FARMHOUSE':
+        at('lz-country-house', 0, 0);
         break;
     }
   }

@@ -235,12 +235,67 @@ export const DRESSING: Prop[] = shift(DRESSING_T);
 // map edges now sit exactly on the town line where the roads enter the woods —
 // the quarantine line at the treeline.
 
-// ---- THE WILDS ----
+// ---- THE WILDS (authored in world-space) ----
+
+// FARMHOUSE: the lone homestead in the north woods (LimeZu Country House,
+// 288x256 native). A true POI — walls/doors/floor/roof-fade all apply.
+POIS.push({
+  name: 'FARMHOUSE', x: 2760, y: 300, w: 576, h: 512,
+  doors: [
+    { side: 's', t: 0.14 },                 // porch stairs, west end
+    { side: 's', t: 0.68, w: 90 },          // open deck front
+    { side: 'e', t: 0.55, breach: true },   // smashed east wall
+  ],
+  loot: ['snack', 'snack', 'medkit', 'bat'],
+});
+
+// the campground that didn't make it (south woods) + the quarantine
+// checkpoints where the highway dies at the map edge
+PROPS.push(
+  { key: 'camp-tent-1', x: 3190, y: 2500, coll: { hx: 44, hy: 18, dy: 34 } },
+  { key: 'camp-tent-2', x: 3420, y: 2540, coll: { hx: 44, hy: 18, dy: 34 } },
+  { key: 'camp-tent-3', x: 3260, y: 2660, coll: { hx: 40, hy: 14, dy: 26 } },
+  { key: 'camp-fire',   x: 3330, y: 2600 },
+  { key: 'camp-table',  x: 3395, y: 2655 },
+  { key: 'camp-pack-1', x: 3235, y: 2565 },
+  { key: 'camp-pack-2', x: 3360, y: 2512 },
+  // CHECKPOINT WEST: field-hospital tent, barrier across the road, wire torn open
+  { key: 'mil-tent-brown', x: 290, y: 1160, coll: { hx: 170, hy: 70, dy: 130 } },
+  { key: 'mil-barrier', x: 330, y: 1462, coll: { hx: 120, hy: 20, dy: 24 } },
+  { key: 'mil-wire', x: 235, y: 1430 },
+  { key: 'mil-wire', x: 435, y: 1508 },
+  { key: 'mil-sandbag', x: 180, y: 1560 },
+  { key: 'mil-crate', x: 470, y: 1420 },
+  // CHECKPOINT EAST: the mirror that failed the same way
+  { key: 'mil-tent-black', x: 5470, y: 1160, coll: { hx: 170, hy: 70, dy: 130 } },
+  { key: 'mil-barrier', x: 5430, y: 1462, coll: { hx: 120, hy: 20, dy: 24 } },
+  { key: 'mil-wire', x: 5520, y: 1430 },
+  { key: 'mil-wire', x: 5330, y: 1508 },
+  { key: 'mil-sandbag', x: 5580, y: 1560 },
+  { key: 'mil-crate', x: 5290, y: 1420 },
+);
+
+// woods loot: the reason a spawn-adjacent agent detours before pushing inland
+OUTDOOR_LOOT.push(
+  { x: 3320, y: 2578, type: 'snack',  at: 'the CAMPGROUND' },
+  { x: 3212, y: 2548, type: 'snack',  at: 'the CAMPGROUND' },
+  { x: 3432, y: 2612, type: 'medkit', at: 'the CAMPGROUND' },
+  { x: 3282, y: 2622, type: 'bat',    at: 'the CAMPGROUND' },
+  { x: 352,  y: 1445, type: 'medkit', at: 'CHECKPOINT WEST' },
+  { x: 232,  y: 1482, type: 'medkit', at: 'CHECKPOINT WEST' },
+  { x: 5408, y: 1445, type: 'medkit', at: 'CHECKPOINT EAST' },
+  { x: 5528, y: 1492, type: 'medkit', at: 'CHECKPOINT EAST' },
+);
 
 // named open-air places in the woods (no walls, so not POIs) — labels for the
-// booth/feed plus clearings the forest generator respects
-export interface Zone { name: string; x: number; y: number; r: number }
-export const ZONES: Zone[] = [];
+// booth/feed plus clearings the forest generator respects (clearR carves a
+// bigger treeless pocket than the label radius)
+export interface Zone { name: string; x: number; y: number; r: number; clearR?: number }
+export const ZONES: Zone[] = [
+  { name: 'the CAMPGROUND', x: 3300, y: 2570, r: 230, clearR: 310 },
+  { name: 'CHECKPOINT WEST', x: 280, y: 1330, r: 210, clearR: 430 },
+  { name: 'CHECKPOINT EAST', x: 5480, y: 1330, r: 210, clearR: 430 },
+];
 
 export function zoneAt(x: number, y: number): Zone | null {
   for (const z of ZONES) {
@@ -299,7 +354,7 @@ function genForest(): Prop[] {
       if (Math.abs(x - p.x) < p.w / 2 + 70 && Math.abs(y - p.y) < p.h / 2 + 70) return true;
     }
     for (const z of ZONES) {
-      if (Math.hypot(x - z.x, y - z.y) < z.r + 60) return true;
+      if (Math.hypot(x - z.x, y - z.y) < (z.clearR ?? z.r) + 60) return true;
     }
     return out.some(o => Math.hypot(o.x - x, o.y - y) < gap);
   };
