@@ -424,6 +424,81 @@ we rethink before investing further.
         + DOM-stub Booth), checks, both smokes, full-match run, probe (cards
         still 400ms-anchored, cold open intact). Zero TTS credits spent; the
         real-voice dress rehearsal is still owed.
+- [ ] **The Wilds — forest ring, perimeter spawns, walk-in opening (planned
+      2026-07-22, Matt: spread agents out DayZ/Tarkov style — spawn around the
+      outskirts in woods, converge on town)**
+  - Geometry: MAP 4480×1620 → **5760×2880** (2.28× area, 2:1 aspect). The town
+    keeps its exact layout, shifted +640/+630 so a ~640px forest band rings it
+    on all four sides (640px ≈ 12s at walk speed — outskirts, not wilderness).
+    town.ts keeps authored literals and applies TOWN_DX/DY at export time (one
+    mechanical diff, no coordinate rewrites); ROAD_H/V bands extend to the new
+    edges (the highway pierces the woods and dead-ends at checkpoints); export
+    `TOWN` rect + `inWoods(x,y)`. All consumers found via grep already derive
+    from MAP_W/H (border walls, breach sides, zombie center-bias, supply-drop
+    scatter, minimap 180/MAP_W, WIDE_ZOOM, decals RT, ground bake).
+  - [ ] Forest: `FOREST` tree/rock array generated at module scope in town.ts
+        with a seeded PRNG (mulberry32, fixed seed) — pure & deterministic, so
+        the sidecar builds identical colliders to the sprites the browser
+        draws, no wire sync. ~230 trees (1/40k px² over the ~9.3M px² band),
+        min-gap ~110px, exclusions: roads±90, town rect+40, POI aprons, spawn
+        clearings. Art: LimeZu Camping trees (349 variants — pick 6–8 + a few
+        Tree_Dead) + Rock_1–9; same coll boxes as existing trees; tufts/pine
+        cones/sticks visual-only. Ground bake: darker mottle + 2× tuft density
+        + dirt patches in the band so the treeline reads on the wide shot;
+        denser tree row hugging the map border. Quarantine dressing
+        (sk-barricades/barbed-wire at the old road ends) moves to the NEW road
+        ends, beefed up with Military_Base barbed wire/barriers/tents.
+  - [ ] New POIs: **FARMHOUSE** (LimeZu Country_House 288×256 native → 576×512
+        world) — a true enterable Poi in the north woods; doors s + w-breach;
+        loot snack/snack/medkit/bat; compose/bakeFloor/roof-fade/label all
+        free via POIS membership. **CAMPGROUND** (south woods): open-air loot
+        site — Camping tents/campfire/benched-table/backpacks as dressing with
+        colliders, no walls; 4 OUTDOOR_LOOT items (add optional per-item `at`
+        label). **CHECKPOINT WEST/EAST** at the highway ends: military medical
+        tents + 2 medkit-ish loot each (the triage that failed). Add
+        `ZONES`/`zoneAt(x,y)` so tableau/feed say "the CAMPGROUND" /
+        "CHECKPOINT WEST" / "the WOODS" instead of 'the open'.
+  - [ ] Spawns & opening: agents spawn on the **rectangular perimeter ring**
+        inset ~300px from the map edge — equal arc-length spacing along the
+        ring (≈1060px apart vs today's 230px min-gap) + jitter + random
+        rotation per match (ellipse rejected: dips inside the town corners on
+        a 2:1 rect). Initial 16 walkers scatter INSIDE the town rect only (the
+        outbreak is in town; woods start quiet, singles there are evadable) +
+        2–3 seeded at the campground/checkpoints guarding loot, Tarkov-style.
+        Creep-in spawns move from map edges to the treeline ring (~120px into
+        the woods) so town pressure holds; endgame centroid squeeze unchanged.
+        Breach world event fires from town-rect edges ("pouring out of the
+        trees"), not map edges. Supply drop 70% town / 30% anywhere. New
+        `OPENING_GRACE_MS = 75000` gates the stall/scent check so the trek
+        stays quiet (bite ramp already softens act 1; PvP needs 120px
+        proximity so the ring self-gates it). Loot-need scoring
+        (need/(100+dist)) already produces the funnel-in: everyone beelines
+        to their nearest woods site or edge POI, then pushes inland — zero AI
+        work needed. Tuning lever if the trek drags: jog-in-the-woods when
+        unthreatened, or shrink the ring inset.
+  - [ ] Pacing: ZOMBIE_CAP 110 → **140**, NOT density-preserving 250 — the
+        point is breathing room; town density holds because creep-ins enter
+        at the treeline and wander biases toward center. Spawn cadence ramp
+        unchanged; STALL_MS 25000 unchanged after grace. Watch a match, then
+        tune.
+  - [ ] Presentation: WIDE_ZOOM drops 0.333 → 0.1875 — keep it; the opening
+        establish (14 phone-light dots emerging from the treeline all around
+        the map) is the new money shot and labels counter-scale. Clamp
+        establishes to the town band (~0.26) only if rehearsal says illegible.
+        Minimap auto-scales (band → 92px tall); shade the woods band darker
+        green. NightLight needs nothing: no fixed lights in the woods =
+        naturally dark, survivors' phone auras keep trekkers findable. Decals
+        RT grows to 5760×2880 (~66MB GPU) — half-res + setScale(2) only if
+        the streaming rig complains.
+  - [ ] Booth: tableau uses poiAt ?? zoneAt ?? 'the WOODS'; one context line
+        in the director persona/cold-open prompt ("dropped at the treeline
+        around a sealed quarantine town; the opening minutes are the walk-in")
+        so the booth calls the hike, not phantom action. PA bulletins fine.
+  - [ ] Verify: extend sim-smoke with a funnel assertion (≥12/14 agents inside
+        the town rect by ~120 sim-sec — catches tree-stuck steering, the main
+        risk since agents path by straight-line + detours, no pathfinding);
+        checks + both smokes + FULL=1 + fix-probe; playwright screenshot of
+        the wide shot + minimap for Matt's eyeball pass. All mock/TTS_OFF.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

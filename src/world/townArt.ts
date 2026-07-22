@@ -7,7 +7,8 @@
 //   - props + vehicles: y-sorted images from the singles library
 import Phaser from 'phaser';
 import {
-  MAP_W, MAP_H, ROAD_H, ROAD_V, ROAD_V2, WALK, POIS, VEHICLES, PROPS, DRESSING, type Poi,
+  MAP_W, MAP_H, TOWN, TOWN_DX, TOWN_DY, ROAD_H, ROAD_V, ROAD_V2, WALK,
+  POIS, VEHICLES, PROPS, DRESSING, FOREST, type Poi,
 } from './town';
 
 const BASE = 'assets/limezu/Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/';
@@ -21,6 +22,7 @@ const VH = '10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_';
 const HH = '12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_';
 const PS = '15_Police_Station_Singles_16x16/ME_Singles_Police_Station_16x16_';
 const GY = '19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_';
+const CM = '11_Camping_Singles_16x16/ME_Singles_Camping_16x16_';
 
 const FILES: Record<string, string> = {
   'lz-t1': T1,
@@ -80,6 +82,20 @@ const FILES: Record<string, string> = {
   'badge-sign': PS + 'Badge_Sign_1.png',
   'helicopter': PS + 'Helicopter_1.png',
   'landing-pad': PS + 'Landing_Pad_1.png',
+  // the Wilds: forest ring (keys referenced by town.ts TREE_SPECS)
+  'ftree-1': CM + 'Tree_195.png',
+  'ftree-2': CM + 'Tree_235.png',
+  'ftree-3': CM + 'Tree_215.png',
+  'ftree-4': CM + 'Tree_9.png',
+  'ftree-5': CM + 'Tree_50.png',
+  'ftree-6': CM + 'Tree_1.png',
+  'ftree-7': CM + 'Tree_260.png',
+  'ftree-8': CM + 'Tree_205.png',
+  'fdead-1': CM + 'Tree_Dead_14.png',
+  'fdead-2': CM + 'Tree_Dead_5.png',
+  'frock-1': CM + 'Rock_1.png',
+  'frock-2': CM + 'Rock_4.png',
+  'frock-3': CM + 'Rock_7.png',
 };
 
 // Cute SCKR "Post-Apocalyptic Zombie City" pages (painterly, decals only)
@@ -210,15 +226,34 @@ export class TownArt {
 
     // mottle the lawn so the repeat doesn't read on the wide shot
     ctx.fillStyle = 'rgba(8, 16, 8, 0.10)';
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 380; i++) {
       const r = 20 + Math.random() * 55;
       ctx.beginPath();
       ctx.ellipse(Math.random() * W, Math.random() * H, r, r * (0.4 + Math.random() * 0.4), 0, 0, 7);
       ctx.fill();
     }
     const tufts = src(scene, 'grass-tufts');
-    for (let i = 0; i < 170; i++) {
+    for (let i = 0; i < 300; i++) {
       ctx.drawImage(tufts, Math.random() * (W - 16) | 0, Math.random() * (H - 16) | 0);
+    }
+
+    // the Wilds: forest floor darker and patchier than the town lawns, so the
+    // band reads even where trees are sparse (roads overdraw where they pierce)
+    const inTownN = (x: number, y: number) =>
+      x > TOWN.x0 / 2 && x < TOWN.x1 / 2 && y > TOWN.y0 / 2 && y < TOWN.y1 / 2;
+    ctx.fillStyle = 'rgba(5, 11, 5, 0.18)';
+    for (let i = 0; i < 520; i++) {
+      const x = Math.random() * W, y = Math.random() * H;
+      if (inTownN(x, y)) continue;
+      const r = 18 + Math.random() * 50;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * (0.4 + Math.random() * 0.4), 0, 0, 7);
+      ctx.fill();
+    }
+    for (let i = 0; i < 300; i++) {
+      const x = Math.random() * (W - 16), y = Math.random() * (H - 16);
+      if (inTownN(x, y)) continue;
+      ctx.drawImage(tufts, x | 0, y | 0);
     }
 
     // roads (native halves of the world bands): one main street, two avenues
@@ -276,12 +311,14 @@ export class TownArt {
     tileRegion(ctx, t2, REG.sidewalk, px0, hy1 + wk, px1, pt);
     // medevac landing pad, baked flat into the ground (helicopter prop sits on it)
     const pad = src(scene, 'landing-pad');
-    ctx.drawImage(pad, 4080 / 2 - 48, 400 / 2 - 52, 96, 96);
+    ctx.drawImage(pad, (4080 + TOWN_DX) / 2 - 48, (400 + TOWN_DY) / 2 - 52, 96, 96);
 
-    // dried stains and puddles (SCKR, drawn at half size = native-ish scale)
+    // dried stains and puddles (SCKR, drawn at half size = native-ish scale);
+    // `at` coords are authored in town-space — shift like the rest of the town
     for (const s of SK_GROUND) {
       const page = src(scene, s.page);
-      for (const [wx, wy] of s.at) {
+      for (const [tx, ty] of s.at) {
+        const wx = tx + TOWN_DX, wy = ty + TOWN_DY;
         ctx.drawImage(page, s.x, s.y, s.w, s.h,
           (wx / 2 - s.w / 4) | 0, (wy / 2 - s.h / 4) | 0, s.w / 2 | 0, s.h / 2 | 0);
       }
@@ -397,6 +434,10 @@ export class TownArt {
     for (const pr of PROPS) {
       const h = src(scene, pr.key).height;
       scene.add.image(pr.x, pr.y, pr.key).setScale(2).setDepth(pr.y + h - 4);
+    }
+    for (const f of FOREST) {
+      const h = src(scene, f.key).height;
+      scene.add.image(f.x, f.y, f.key).setScale(2).setDepth(f.y + h - 4);
     }
   }
 

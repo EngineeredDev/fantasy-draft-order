@@ -16,7 +16,10 @@ export const WEAPON_MULT = { fists: 1, bat: 1.7, machete: 2.4 } as const;
 
 export const WALL = 16;             // map border thickness
 export const STALL_MS = 25000;      // no damage for this long => the horde catches a scent
-export const ZOMBIE_CAP = 110;      // scaled with the medical-district expansion (~1.56x area)
+export const SCENT_GRACE_MS = 75000; // opening walk-in from the treeline stays quiet this long
+// NOT scaled with the Wilds expansion (2.28x area would be ~250) — the forest
+// ring is supposed to breathe; creep-ins enter at the treeline so town density holds
+export const ZOMBIE_CAP = 140;
 
 export const rnd = (n: number) => Math.random() * n;
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

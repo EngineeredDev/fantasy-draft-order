@@ -1,20 +1,34 @@
 // The town: originally a 3x3-screen map, extended east in 2026-07 with the
-// medical district (hospital + police station + crashed medevac) — lootable
-// POIs drawn from the LimeZu Modern Exteriors 16x16 pack at 2x world scale
-// (1 native px = 2 world px). Physics (walls, doors) still derives from these
-// configs; townArt.ts renders.
+// medical district (hospital + police station + crashed medevac), then ringed
+// in 2026-07 by THE WILDS — a forest band around the whole town; survivors
+// spawn at the treeline and walk in. Lootable POIs drawn from the LimeZu
+// Modern Exteriors 16x16 pack at 2x world scale (1 native px = 2 world px).
+// Physics (walls, doors) still derives from these configs; townArt.ts renders.
 //
 // Pure sim data (src/sim/): no Phaser, no DOM. The renderer keeps loot
 // sprites in its own map keyed by LootItem.id.
 
-export const MAP_W = 4480;
-export const MAP_H = 1620;
+export const MAP_W = 5760;
+export const MAP_H = 2880;
+
+// The hand-authored town keeps its original coordinate space (4480x1620) and
+// is shifted to the middle of the bigger map at export time — everything
+// below authored before the Wilds is in town-space; the shift happens in
+// shift() at the bottom of the data section. New Wilds content is authored
+// in world-space directly.
+const TOWN_W = 4480, TOWN_H = 1620;
+export const TOWN_DX = (MAP_W - TOWN_W) / 2;   // 640 — forest band width E/W
+export const TOWN_DY = (MAP_H - TOWN_H) / 2;   // 630 — forest band width N/S
+export const TOWN = { x0: TOWN_DX, y0: TOWN_DY, x1: TOWN_DX + TOWN_W, y1: TOWN_DY + TOWN_H };
+export const inWoods = (x: number, y: number) =>
+  x < TOWN.x0 || x > TOWN.x1 || y < TOWN.y0 || y > TOWN.y1;
 
 // roads: world-space bands (asphalt), with 32px sidewalks each side.
-// ROAD_H spans the full width; two vertical avenues cross it.
-export const ROAD_H = { y0: 768, y1: 896 };
-export const ROAD_V = { x0: 1408, x1: 1536 };
-export const ROAD_V2 = { x0: 3560, x1: 3688 };   // medical district avenue
+// ROAD_H spans the full width (piercing the woods, dead-ending at the map
+// edge); two vertical avenues cross it.
+export const ROAD_H = { y0: 768 + TOWN_DY, y1: 896 + TOWN_DY };
+export const ROAD_V = { x0: 1408 + TOWN_DX, x1: 1536 + TOWN_DX };
+export const ROAD_V2 = { x0: 3560 + TOWN_DX, x1: 3688 + TOWN_DX };   // medical district avenue
 export const WALK = 32;
 
 export type LootType = 'medkit' | 'snack' | 'bat' | 'machete';
@@ -39,7 +53,7 @@ export interface LootItem {
 
 export interface WallRect { x: number; y: number; hx: number; hy: number }
 
-export const POIS: Poi[] = [
+const POIS_T: Poi[] = [
   { name: 'PHARMACY', x: 560,  y: 608,  w: 160, h: 256, doors: [{ side: 's', t: 0.625 }, { side: 'e', t: 0.55, breach: true }], loot: ['medkit', 'medkit', 'medkit', 'snack'] },
   { name: 'DINER',    x: 1900, y: 560,  w: 224, h: 352, doors: [{ side: 's', t: 0.34 }, { side: 's', t: 0.625 }],               loot: ['snack', 'snack', 'snack', 'medkit'] },
   { name: 'HARDWARE', x: 2380, y: 1072, w: 256, h: 288, doors: [{ side: 's', t: 0.54 }, { side: 'w', t: 0.45, breach: true }],  loot: ['bat', 'machete', 'snack'] },
@@ -53,7 +67,7 @@ export const POIS: Poi[] = [
   { name: 'POLICE STATION', x: 4096, y: 1232, w: 672, h: 576, doors: [{ side: 'n', t: 0.5, breach: true }, { side: 's', t: 0.47 }, { side: 'w', t: 0.35, breach: true }], loot: ['bat', 'bat', 'medkit'] },
 ];
 
-export const OUTDOOR_LOOT: { x: number; y: number; type: LootType }[] = [
+const OUTDOOR_LOOT_T: { x: number; y: number; type: LootType; at?: string }[] = [
   { x: 1440, y: 520,  type: 'snack' },
   { x: 960,  y: 700,  type: 'bat' },
   { x: 1750, y: 980,  type: 'medkit' },
@@ -71,7 +85,7 @@ export const OUTDOOR_LOOT: { x: number; y: number; type: LootType }[] = [
 
 // abandoned vehicles: cover / obstacles. Art keys resolve in townArt.ts.
 export interface Vehicle { key: string; x: number; y: number; hx: number; hy: number }
-export const VEHICLES: Vehicle[] = [
+const VEHICLES_T: Vehicle[] = [
   { key: 'car-left-1',  x: 1200, y: 864, hx: 52, hy: 24 },
   { key: 'car-right-5', x: 1700, y: 800, hx: 52, hy: 24 },
   { key: 'car-left-3',  x: 700,  y: 864, hx: 52, hy: 24 },
@@ -88,7 +102,7 @@ export const VEHICLES: Vehicle[] = [
 
 // set dressing; coll = optional physics box at the visual base
 export interface Prop { key: string; x: number; y: number; coll?: { hx: number; hy: number; dy?: number } }
-export const PROPS: Prop[] = [
+const PROPS_T: Prop[] = [
   // street lamps along the roads (bases collide)
   { key: 'lamp', x: 420,  y: 700, coll: { hx: 6, hy: 6, dy: 56 } },
   { key: 'lamp', x: 980,  y: 700, coll: { hx: 6, hy: 6, dy: 56 } },
@@ -166,7 +180,7 @@ export const PROPS: Prop[] = [
 // Cute SCKR set dressing (painterly, ~2-3x our pixel density — placed at
 // half apparent scale). Keys resolve to page crops in townArt.ts.
 // y = baseline (bottom edge); coll boxes are centered above the baseline.
-export const DRESSING: Prop[] = [
+const DRESSING_T: Prop[] = [
   // the signature pieces
   { key: 'sk-outbreak-sign', x: 1330, y: 952 },
   { key: 'sk-helpus-wall', x: 900, y: 966, coll: { hx: 110, hy: 12, dy: -14 } },
@@ -206,6 +220,117 @@ export const DRESSING: Prop[] = [
   { key: 'sk-crates', x: 4180, y: 640 },
   { key: 'sk-evac-signs', x: 2680, y: 940 },
 ];
+
+// ---- town-space -> world-space ----
+
+const shift = <A extends { x: number; y: number }>(a: A[]) =>
+  a.map(o => ({ ...o, x: o.x + TOWN_DX, y: o.y + TOWN_DY }));
+
+export const POIS: Poi[] = shift(POIS_T);
+export const OUTDOOR_LOOT = shift(OUTDOOR_LOOT_T);
+export const VEHICLES: Vehicle[] = shift(VEHICLES_T);
+export const PROPS: Prop[] = shift(PROPS_T);
+export const DRESSING: Prop[] = shift(DRESSING_T);
+// nice accident of the shift: the sk-barricade roadblocks that sealed the old
+// map edges now sit exactly on the town line where the roads enter the woods —
+// the quarantine line at the treeline.
+
+// ---- THE WILDS ----
+
+// named open-air places in the woods (no walls, so not POIs) — labels for the
+// booth/feed plus clearings the forest generator respects
+export interface Zone { name: string; x: number; y: number; r: number }
+export const ZONES: Zone[] = [];
+
+export function zoneAt(x: number, y: number): Zone | null {
+  for (const z of ZONES) {
+    if (Math.hypot(x - z.x, y - z.y) < z.r) return z;
+  }
+  return null;
+}
+
+// The forest ring. Generated, not hand-authored — but it MUST be seeded:
+// the sidecar builds tree colliders from the same array the browser draws
+// sprites from, and there is no wire sync for statics. Never Math.random here.
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// art keys resolve in townArt.ts (LimeZu Camping singles); coll boxes sit at
+// the trunk/base like the existing town trees
+const TREE_SPECS: { key: string; w: number; coll: { hx: number; hy: number; dy: number } }[] = [
+  { key: 'ftree-1', w: 20, coll: { hx: 10, hy: 7, dy: 34 } },  // teal pine 32x48
+  { key: 'ftree-2', w: 16, coll: { hx: 10, hy: 7, dy: 48 } },  // tall teal pine 32x64
+  { key: 'ftree-3', w: 16, coll: { hx: 10, hy: 7, dy: 48 } },  // dark pine 32x64
+  { key: 'ftree-4', w: 10, coll: { hx: 12, hy: 8, dy: 44 } },  // teal round 64x64
+  { key: 'ftree-5', w: 10, coll: { hx: 12, hy: 8, dy: 44 } },  // dark round 64x64
+  { key: 'ftree-6', w: 7,  coll: { hx: 12, hy: 8, dy: 44 } },  // green round 64x64
+  { key: 'ftree-7', w: 7,  coll: { hx: 9,  hy: 6, dy: 22 } },  // small clump 32x32
+  { key: 'ftree-8', w: 6,  coll: { hx: 10, hy: 7, dy: 34 } },  // olive pine 32x48
+  { key: 'fdead-1', w: 3,  coll: { hx: 8,  hy: 6, dy: 34 } },  // dead tree 48x48
+  { key: 'fdead-2', w: 3,  coll: { hx: 8,  hy: 6, dy: 34 } },
+  { key: 'frock-1', w: 3,  coll: { hx: 10, hy: 6, dy: 6 } },   // boulder 16x16
+  { key: 'frock-2', w: 3,  coll: { hx: 10, hy: 6, dy: 6 } },
+  { key: 'frock-3', w: 2,  coll: { hx: 10, hy: 6, dy: 6 } },
+];
+
+function genForest(): Prop[] {
+  const rng = mulberry32(0x0B57A11);
+  const total = TREE_SPECS.reduce((s, t) => s + t.w, 0);
+  const pick = () => {
+    let r = rng() * total;
+    for (const t of TREE_SPECS) { if ((r -= t.w) < 0) return t; }
+    return TREE_SPECS[0];
+  };
+  const out: Prop[] = [];
+  // agents steer by straight line + bump detours (no pathfinding) — keep the
+  // woods walkable: generous road clearance, min spacing, POI aprons
+  const blocked = (x: number, y: number, gap: number) => {
+    if (!inWoods(x, y)) return true;
+    if (y > ROAD_H.y0 - 90 && y < ROAD_H.y1 + 90) return true;
+    if (x > ROAD_V.x0 - 90 && x < ROAD_V.x1 + 90) return true;
+    if (x > ROAD_V2.x0 - 90 && x < ROAD_V2.x1 + 90) return true;
+    for (const p of POIS) {
+      if (Math.abs(x - p.x) < p.w / 2 + 70 && Math.abs(y - p.y) < p.h / 2 + 70) return true;
+    }
+    for (const z of ZONES) {
+      if (Math.hypot(x - z.x, y - z.y) < z.r + 60) return true;
+    }
+    return out.some(o => Math.hypot(o.x - x, o.y - y) < gap);
+  };
+  const put = (x: number, y: number) => {
+    const t = pick();
+    out.push({ key: t.key, x: Math.round(x), y: Math.round(y), coll: t.coll });
+  };
+  // treeline rows hugging the map border — hides the hard world edge
+  for (let x = 60; x < MAP_W - 50; x += 95 + rng() * 55) {
+    const yT = 46 + rng() * 30, yB = MAP_H - 46 - rng() * 30;
+    if (!blocked(x, yT, 70)) put(x, yT);
+    if (!blocked(x, yB, 70)) put(x, yB);
+  }
+  for (let y = 130; y < MAP_H - 120; y += 95 + rng() * 55) {
+    const xL = 46 + rng() * 30, xR = MAP_W - 46 - rng() * 30;
+    if (!blocked(xL, y, 70)) put(xL, y);
+    if (!blocked(xR, y, 70)) put(xR, y);
+  }
+  // the body of the woods
+  const target = out.length + 230;
+  let tries = 0;
+  while (out.length < target && tries < 9000) {
+    tries++;
+    const x = 60 + rng() * (MAP_W - 120);
+    const y = 84 + rng() * (MAP_H - 170);
+    if (!blocked(x, y, 115)) put(x, y);
+  }
+  return out;
+}
+
+export const FOREST: Prop[] = genForest();
 
 const DOOR_W = 56;
 const T = 12;  // wall thickness

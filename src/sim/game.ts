@@ -9,9 +9,10 @@ import {
   type b2WorldId, type b2BodyId,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import { MANAGERS, type Manager } from '../data/managers.ts';
-import { SCALE, RADIUS_PX, FIXED_DT, WALL, STALL_MS, ZOMBIE_CAP, rnd, clamp } from './const.ts';
+import { SCALE, RADIUS_PX, FIXED_DT, WALL, STALL_MS, SCENT_GRACE_MS, ZOMBIE_CAP, rnd, clamp } from './const.ts';
 import {
-  MAP_W, MAP_H, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, buildingWalls, poiAt,
+  MAP_W, MAP_H, TOWN, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, FOREST,
+  buildingWalls, poiAt, zoneAt, inWoods,
   type LootItem, type Poi,
 } from './town.ts';
 import type { SimAgent, SimZombie, SimFoe, NamedZombie, Noise, DeathCause } from './types.ts';
@@ -36,7 +37,9 @@ export class Game {
   simNow = 0;
   speedMult = 1;
   presentation: Presentation = { scale: 1, ceremonyActive: false };
-  lastDamage = 0;
+  // seeded so the first scent-convergence can't fire before SCENT_GRACE_MS —
+  // the opening walk-in from the treeline stays quiet
+  lastDamage = SCENT_GRACE_MS - STALL_MS;
   sirenOn = false;
   blackoutOn = false;
   ended = false;
@@ -61,11 +64,13 @@ export class Game {
     this.buildStatics();
     this.placeLoot();
 
-    // survivors scattered across town, walkers already shambling the outskirts
-    const spawns = this.scatterPoints(MANAGERS.length, 230, []);
+    // THE WILDS opening: survivors spread around the treeline ring and walk
+    // in; the outbreak is IN town, so that's where the horde starts
+    const spawns = this.perimeterSpawns(MANAGERS.length);
     this.agents = MANAGERS.map((def, i) => this.makeAgent(def, i, spawns[i].x, spawns[i].y));
+    const townRect = { x0: TOWN.x0 + 120, y0: TOWN.y0 + 110, x1: TOWN.x1 - 120, y1: TOWN.y1 - 110 };
     for (let i = 0; i < 16; i++) {
-      const p = this.scatterPoints(1, 0, this.agents.map(a => ({ x: a.x, y: a.y })), 450)[0];
+      const p = this.scatterPoints(1, 0, [], 0, townRect)[0];
       this.spawnZombieAt(p.x, p.y);
     }
   }
@@ -74,19 +79,54 @@ export class Game {
 
   // ---------- world construction ----------
 
-  private scatterPoints(n: number, minGap: number, avoid: { x: number; y: number }[], avoidR = 0) {
+  private scatterPoints(
+    n: number, minGap: number, avoid: { x: number; y: number }[], avoidR = 0,
+    rect = { x0: 150, y0: 130, x1: MAP_W - 150, y1: MAP_H - 130 },
+  ) {
     const pts: { x: number; y: number }[] = [];
+    const rand = () => ({
+      x: rect.x0 + Math.random() * (rect.x1 - rect.x0),
+      y: rect.y0 + Math.random() * (rect.y1 - rect.y0),
+    });
     let attempts = 0;
     while (pts.length < n && attempts < 3000) {
       attempts++;
       const gap = attempts > 800 ? minGap * 0.6 : minGap;
-      const p = { x: 150 + Math.random() * (MAP_W - 300), y: 130 + Math.random() * (MAP_H - 260) };
+      const p = rand();
       if (poiAt(p.x, p.y)) continue;
       if (pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < gap)) continue;
       if (avoid.some(q => Math.hypot(q.x - p.x, q.y - p.y) < avoidR)) continue;
       pts.push(p);
     }
-    while (pts.length < n) pts.push({ x: 150 + Math.random() * (MAP_W - 300), y: 130 + Math.random() * (MAP_H - 260) });
+    while (pts.length < n) pts.push(rand());
+    return pts;
+  }
+
+  // 14 spawn points around a rectangular ring in the woods — everyone walks in
+  // from the treeline (the DayZ opening). Equal arc spacing (~1060px apart) +
+  // jitter, random rotation each match, nudged along the ring off tree trunks.
+  private perimeterSpawns(n: number) {
+    const inset = 300;
+    const x0 = inset, y0 = inset, x1 = MAP_W - inset, y1 = MAP_H - inset;
+    const w = x1 - x0, h = y1 - y0, P = 2 * (w + h);
+    const at = (s: number) => {
+      s = ((s % P) + P) % P;
+      if (s < w) return { x: x0 + s, y: y0 };
+      if (s < w + h) return { x: x1, y: y0 + s - w };
+      if (s < 2 * w + h) return { x: x1 - (s - w - h), y: y1 };
+      return { x: x0, y: y1 - (s - 2 * w - h) };
+    };
+    const off = Math.random() * P;
+    const pts: { x: number; y: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      let s = off + (i + 0.5 + (Math.random() * 0.5 - 0.25)) * (P / n);
+      let p = at(s);
+      for (let k = 0; k < 8 && FOREST.some(f =>
+        Math.hypot(f.x - p.x, f.y + (f.coll?.dy ?? 0) - p.y) < 46); k++) {
+        s += 52; p = at(s);
+      }
+      pts.push(p);
+    }
     return pts;
   }
 
@@ -97,7 +137,7 @@ export class Game {
       { x: WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
       { x: MAP_W - WALL / 2, y: MAP_H / 2, hx: WALL / 2, hy: MAP_H / 2 },
       ...VEHICLES.map(v => ({ x: v.x, y: v.y, hx: v.hx, hy: v.hy })),
-      ...[...PROPS, ...DRESSING].filter(p => p.coll)
+      ...[...PROPS, ...DRESSING, ...FOREST].filter(p => p.coll)
         .map(p => ({ x: p.x, y: p.y + (p.coll!.dy ?? 0), hx: p.coll!.hx, hy: p.coll!.hy })),
     ];
     for (const p of POIS) solids.push(...buildingWalls(p));
@@ -119,7 +159,7 @@ export class Game {
       }
     }
     for (const o of OUTDOOR_LOOT) {
-      this.addLoot({ x: o.x, y: o.y, type: o.type, at: 'the street' });
+      this.addLoot({ x: o.x, y: o.y, type: o.type, at: o.at ?? 'the street' });
     }
   }
 
@@ -250,11 +290,18 @@ export class Game {
       x = clamp(cx + Math.cos(ang) * r, 40, MAP_W - 40);
       y = clamp(cy + Math.sin(ang) * r, 40, MAP_H - 40);
     } else {
-      // creep in from the map edges
+      // creep in from the treeline ringing town (not the far map edges — the
+      // deep woods stay sparse; reinforcements reach the action at the old rate)
       for (let i = 0; ; i++) {
         const side = Math.random() * 4 | 0;
-        x = side < 2 ? 40 + Math.random() * (MAP_W - 80) : side === 2 ? 40 : MAP_W - 40;
-        y = side >= 2 ? 40 + Math.random() * (MAP_H - 80) : side === 0 ? 40 : MAP_H - 40;
+        const d = 30 + Math.random() * 130;
+        if (side < 2) {
+          x = TOWN.x0 + Math.random() * (TOWN.x1 - TOWN.x0);
+          y = side === 0 ? TOWN.y0 - d : TOWN.y1 + d;
+        } else {
+          x = side === 2 ? TOWN.x0 - d : TOWN.x1 + d;
+          y = TOWN.y0 + Math.random() * (TOWN.y1 - TOWN.y0);
+        }
         if (i >= 8 || !alive.some(a => Math.hypot(a.x - x, a.y - y) < 320)) break;
       }
     }
@@ -326,7 +373,8 @@ export class Game {
   // the event backlog
   tableau(): string {
     const rows = this.livingSurvivors().map(a => {
-      const where = poiAt(a.x, a.y)?.name ?? 'the open';
+      const where = poiAt(a.x, a.y)?.name ?? zoneAt(a.x, a.y)?.name ??
+        (inWoods(a.x, a.y) ? 'the WOODS' : 'the open');
       const zn = this.zombiesNear(a.x, a.y, 200).length;
       let doing: string, rank = 0;
       if (a.state === 'down') { doing = 'DOWN and crawling'; rank = 3; }

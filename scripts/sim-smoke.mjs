@@ -4,12 +4,25 @@
 // and the Stage B acceptance that a match can run entirely server-side.
 // Usage: npm run sim:smoke  (SIM_SMOKE_RUNS=3 for repeats)
 import { Game } from '../src/sim/game.ts';
+import { inWoods } from '../src/sim/town.ts';
 
 const runs = Number(process.env.SIM_SMOKE_RUNS ?? 1);
 
 for (let run = 1; run <= runs; run++) {
   const game = new Game();
   game.speedMult = 4;                 // same fidelity as the browser's [3] key
+
+  const fail = (msg) => { console.error(`SMOKE FAIL (run ${run}): ${msg}`); process.exit(1); };
+
+  // Wilds opening: everyone starts spread around the treeline ring
+  for (const a of game.agents) {
+    if (!inWoods(a.x, a.y)) fail(`${a.name} spawned inside town (${a.x | 0},${a.y | 0})`);
+  }
+  let minPair = Infinity;
+  for (const a of game.agents) for (const b of game.agents) {
+    if (a.id < b.id) minPair = Math.min(minPair, Math.hypot(a.x - b.x, a.y - b.y));
+  }
+  if (minPair < 300) fail(`spawns bunched: closest pair ${minPair | 0}px`);
 
   const deaths = [];
   const events = { hit: 0, knockdown: 0, rise: 0, worldevent: 0, zspawn: 0 };
@@ -20,18 +33,32 @@ for (let run = 1; run <= runs; run++) {
 
   const t0 = performance.now();
   let steps = 0;
+  // the funnel-in: agents path to town by straight-line steering + bump
+  // detours; if the forest gen ever makes the woods unwalkable this catches it
+  const everInTown = new Set();
+  let funnelChecked = false;
   // 60 calls per wall-second at 4x => sim advances ~4s per 60 calls
   while (!game.ended && game.simNow < 60 * 60 * 1000) {
     game.step(1 / 60);
     steps++;
+    if (!funnelChecked) {
+      for (const a of game.livingSurvivors()) {
+        if (!inWoods(a.x, a.y)) everInTown.add(a.id);
+      }
+      if (game.simNow >= 180000) {
+        funnelChecked = true;
+        if (everInTown.size < 11) {
+          fail(`only ${everInTown.size}/14 agents reached town by 3 sim-min — woods may be unwalkable`);
+        }
+        console.log(`  funnel-in OK: ${everInTown.size}/14 reached town by 3 sim-min`);
+      }
+    }
     if (steps % 20000 === 0) {
       const alive = game.livingSurvivors().length;
       console.log(`  t+${(game.simNow / 1000 / 60).toFixed(1)}m alive=${alive} horde=${game.livingHorde()}`);
     }
   }
   const wallMs = performance.now() - t0;
-
-  const fail = (msg) => { console.error(`SMOKE FAIL (run ${run}): ${msg}`); process.exit(1); };
 
   if (!game.ended || !game.finale) fail(`no winner after ${(game.simNow / 60000).toFixed(1)} sim-minutes`);
   const finale = game.consumeFinale();

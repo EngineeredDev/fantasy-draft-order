@@ -3,7 +3,7 @@
 // ceremony holds the screen. This is the sim half — spawns, flags, noise;
 // the takeover cards, PA bulletins and flare visuals ride the events.
 import { rnd, clamp } from './const.ts';
-import { MAP_W, MAP_H, POIS, poiAt, type LootType } from './town.ts';
+import { MAP_W, MAP_H, TOWN, POIS, poiAt, type LootType } from './town.ts';
 import type { Game } from './game.ts';
 
 type Kind = 'supply' | 'breach' | 'blackout';
@@ -41,8 +41,12 @@ export class WorldEventsSys {
   private supplyDrop(g: Game, now: number) {
     let x = MAP_W / 2, y = MAP_H / 2;
     for (let i = 0; i < 40; i++) {
-      x = 260 + rnd(MAP_W - 520);
-      y = 220 + rnd(MAP_H - 440);
+      // mostly in town; the occasional flare in the trees pulls someone out
+      const R = rnd(1) < 0.7
+        ? { x0: TOWN.x0 + 120, y0: TOWN.y0 + 120, x1: TOWN.x1 - 120, y1: TOWN.y1 - 120 }
+        : { x0: 260, y0: 220, x1: MAP_W - 260, y1: MAP_H - 220 };
+      x = R.x0 + rnd(R.x1 - R.x0);
+      y = R.y0 + rnd(R.y1 - R.y0);
       if (!poiAt(x, y)) break;
     }
     const near = POIS.reduce((b, p) =>
@@ -80,11 +84,13 @@ export class WorldEventsSys {
   // ---- horde breach: a burst of walkers pours in from one side ----
 
   private breach(g: Game, now: number) {
+    // walkers pour out of the treeline at the town's edge, not the far map rim
+    const TW = TOWN.x1 - TOWN.x0, TH = TOWN.y1 - TOWN.y0;
     const sides = [
-      { name: 'WEST', x: 60, y: 200 + rnd(MAP_H - 400) },
-      { name: 'EAST', x: MAP_W - 60, y: 200 + rnd(MAP_H - 400) },
-      { name: 'NORTH', x: 200 + rnd(MAP_W - 400), y: 60 },
-      { name: 'SOUTH', x: 200 + rnd(MAP_W - 400), y: MAP_H - 60 },
+      { name: 'WEST', x: TOWN.x0 - 50, y: TOWN.y0 + 200 + rnd(TH - 400) },
+      { name: 'EAST', x: TOWN.x1 + 50, y: TOWN.y0 + 200 + rnd(TH - 400) },
+      { name: 'NORTH', x: TOWN.x0 + 200 + rnd(TW - 400), y: TOWN.y0 - 50 },
+      { name: 'SOUTH', x: TOWN.x0 + 200 + rnd(TW - 400), y: TOWN.y1 + 50 },
     ];
     const side = sides[rnd(4) | 0];
     const n = 7 + (rnd(4) | 0);
