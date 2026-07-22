@@ -21,6 +21,7 @@ import { Attention } from './attention.ts';
 import { ShowRunner } from './showRunner.ts';
 import { LIVE, MODEL } from './llm.ts';
 import { TTS_LIVE, ttsSpent } from './tts.ts';
+import { UsageMeter } from './usage.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
 const TURBO = process.env.TURBO === '1';
@@ -52,9 +53,13 @@ class Host {
   private locks: BoardLock[] = [];
   private winner: { id: number; allDead: boolean } | null = null;
   private lineId = 1;
+  // account balances for the producer HUD. Deliberately outside the msgLog:
+  // spend is a right-now number, not part of the delayed broadcast timeline.
+  private usage = new UsageMeter(u => this.broadcast({ t: 'usage', ...u }), log);
 
   constructor() {
     this.buildMatch(PREGAME);
+    this.usage.start();
     setInterval(() => this.tick(), 10);
     setInterval(() => this.broadcast(this.buildSnap()), 1000 / SNAP_HZ);
     setInterval(() => this.keyframe(), KEYFRAME_MS);
@@ -302,6 +307,9 @@ class Host {
       live: LIVE, tts: TTS_LIVE, model: MODEL,
       key: kf.state, keyStream: kf.stream, replay,
     } satisfies ServerMsg));
+    // balances aren't in the replay window — hand the joiner the latest poll
+    const u = this.usage.current;
+    if (u.or || u.el) c.ws.send(JSON.stringify({ t: 'usage', ...u } satisfies ServerMsg));
     log(`welcome ${c.role} (delay ${c.delayMs}ms, keyframe ${(this.streamMs - kf.stream) / 1000 | 0}s back, ${replay.length} replay msgs)`);
   }
 

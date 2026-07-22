@@ -6,7 +6,7 @@
 //
 // URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS
 import type {
-  ClientMsg, FullState, LineMsg, Role, ServerMsg, ShowEvent, SnapMsg,
+  ClientMsg, FullState, LineMsg, Role, ServerMsg, ShowEvent, SnapMsg, UsageInfo,
 } from '../sim/protocol.ts';
 import { ClientWorld } from './replica';
 
@@ -37,6 +37,10 @@ export class NetClient {
   renderClock = 0;
   liveStream = 0;
   welcomeKey: FullState | null = null;
+  // latest OpenRouter/ElevenLabs balances; a new object each poll, so the
+  // scene can cheaply spot a change by identity. Null until the first arrives
+  // (or forever, when the sidecar is running without either key).
+  usage: UsageInfo | null = null;
 
   private ws: WebSocket | null = null;
   private view: NetView | null = null;
@@ -147,6 +151,11 @@ export class NetClient {
       }
       case 'line-drop': {
         this.booth?.dropLines(msg.ids);
+        break;
+      }
+      case 'usage': {
+        const { t, ...u } = msg;
+        this.usage = u;
         break;
       }
       case 'pause': {

@@ -19,6 +19,7 @@ import { Jukebox, type Cue } from '../broadcast/Jukebox';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { Booth } from '../broadcast/Booth';
+import { renderCostMeter } from '../broadcast/CostMeter';
 import { AgentView, ZombieView, railTint } from '../render/views';
 
 const VIEW_W = 960, VIEW_H = 540;
@@ -402,6 +403,9 @@ export class OutbreakScene extends Phaser.Scene {
     const realDt = Math.min(deltaMs, 50) / 1000;
     this.realNow += realDt * 1000;
     net.update(realDt * 1000);
+    // cheap identity check — the balances only change when a poll lands, and
+    // this runs even before the match is built (and survives scene restarts)
+    renderCostMeter(net.usage);
     if (!this.built) return;
     const w = this.sim;
 

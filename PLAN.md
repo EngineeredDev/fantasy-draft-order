@@ -509,6 +509,28 @@ we rethink before investing further.
         risk since agents path by straight-line + detours, no pathfinding);
         checks + both smokes + FULL=1 + fix-probe; playwright screenshot of
         the wide shot + minimap for Matt's eyeball pass. All mock/TTS_OFF.
+- [x] **Spend meter — OpenRouter + ElevenLabs balances in the HUD (2026-07-22;
+      Matt: "track it at a glance", balance is enough if consumption is hard).
+      Shipped both.** `sidecar/usage.ts` polls every 30s (free GETs, keys stay
+      server-side): OpenRouter `/api/v1/credits` for the account balance +
+      `/api/v1/key` for what THIS key burned (the account has other projects
+      on it, so key usage is the honest per-show number), ElevenLabs
+      `/v1/user/subscription` for cycle credits + reset date. Session spend is
+      measured as a delta against the first poll rather than counted locally —
+      cached TTS renders cost 0 and Flash bills at half rate, so tallying
+      characters in-process overstates it. Rides the ws as an out-of-band
+      `usage` message (never msgLog'd: spend is a right-now number, not part
+      of the delayed timeline) + sent to each joiner after `welcome`.
+      HUD = second row of the status panel (`#meter`, `src/broadcast/CostMeter.ts`),
+      colour-banded green/amber/red — ElevenLabs bands are "shows left" at
+      ≈25k credits per show. **Producer view only** (balances are production
+      chrome, not broadcast content); `?cost=1` forces it on any view,
+      `?cost=0` off. Sidecar also logs the summary line on change. Verified
+      live: HUD read `OPENROUTER $11.49 · ELEVENLABS 49.5k ↻8/19`, then the
+      booth's own OpenRouter calls moved it to `$11.47 −$0.02` → `$11.44
+      −$0.06` across polls; obs view hidden, `?cost=1` shown; checks green.
+      ElevenLabs spend this session: 0 (ran TTS_OFF), which also confirmed the
+      EL delta tracks real renders rather than local character counting.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

@@ -31,6 +31,13 @@
     #status { top: 16px; right: 16px; text-align: right; font-size: 13px; color: var(--dim);
       background: var(--panel); border: 1px solid var(--line); padding: 6px 10px; border-radius: 2px; letter-spacing: .1em; }
     #status b { color: var(--toxic); font-weight: 400; }
+    /* spend readout — second row of the status panel, producer view only */
+    #meter { display: none; margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line);
+      font-size: 11px; letter-spacing: .08em; color: #5c6b54; }
+    #meter.on { display: block; }
+    #meter.stale { opacity: .45; }
+    #meter b { font-weight: 400; }
+    #meter i { color: var(--dim); font-style: normal; }
 
     #banner { top: 34%; left: 0; right: 0; text-align: center; display: none; }
     #banner .win {
@@ -139,7 +146,7 @@
     <div id="feed" class="hud"></div>
     <div id="bigboard" class="hud"></div>
     <div id="ceremony" class="hud"><div id="obit"></div></div>
-    <div id="status" class="hud">ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span> · BUF <span id="buf">–</span> · 🎙 <span id="booth" style="color:#5c6b54">OFF</span></div>
+    <div id="status" class="hud"><div>ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span> · BUF <span id="buf">–</span> · 🎙 <span id="booth" style="color:#5c6b54">OFF</span></div><div id="meter"></div></div>
     <div id="captions" class="hud"></div>
     <div id="audio-arm">🔊 CLICK ANYWHERE TO ARM AUDIO — voices &amp; music are waiting</div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
