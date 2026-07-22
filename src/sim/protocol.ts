@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -79,6 +79,7 @@ export interface FullState {
   winner: { id: number; allDead: boolean } | null;
   card: CardState | null;             // takeover card currently on screen
   pregame: boolean;
+  lobby: boolean;                     // armed and waiting — START begins the show
   sim: number;                        // simMs at capture
 }
 
@@ -113,6 +114,29 @@ export type ShowEvent =
   | { t: 'hot'; simMs: number; kind: 'mauled' | 'brawl' | 'down'; id: number; text: string }
   | { t: 'pregame'; simMs: number; on: boolean };
 
+// ---------- account meters ----------
+
+// What the show is burning at the two paid services. Measured in the sidecar
+// (the API keys live there and stay there) and pushed to the producer HUD
+// out-of-band — these numbers are about right now, not about the delayed
+// picture on screen, so they never ride the msgLog or the delay buffer.
+export interface UsageInfo {
+  or: {
+    balance: number;      // USD left on the OpenRouter account
+    spent: number;        // USD this key has burned since the sidecar came up
+    keyTotal: number;     // USD this key has burned all-time
+  } | null;
+  el: {
+    left: number;         // ElevenLabs credits left in the cycle
+    limit: number;        // credits the cycle started with
+    spent: number;        // credits burned since the sidecar came up
+    resetUnix: number;    // when the cycle rolls over
+    tier: string;
+  } | null;
+  stale: boolean;         // last poll failed — these are the last good numbers
+}
+export interface UsageMsg extends UsageInfo { t: 'usage' }
+
 // ---------- wire messages ----------
 
 export interface LineMsg {
@@ -141,8 +165,11 @@ export type ServerMsg =
   | LineMsg
   | { t: 'line-drop'; ids: number[] }
   | { t: 'pause'; on: boolean; stream: number }
+  | UsageMsg
   | { t: 'reset' };                     // new match — a fresh welcome follows
 
 export type ClientMsg =
   | { t: 'join'; role: Role; delayMs: number }
-  | { t: 'cmd'; cmd: 'pause' | 'resume' | 'speed' | 'restart' | 'skip'; n?: number; pregame?: boolean };
+  // start: lobby → live, from ANY view (the whole rig is localhost); pregame
+  // picks the hype tapes. Everything else stays producer-only.
+  | { t: 'cmd'; cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip'; n?: number; pregame?: boolean };
