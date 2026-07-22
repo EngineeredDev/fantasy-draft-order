@@ -19,6 +19,7 @@ import { Jukebox, type Cue } from '../broadcast/Jukebox';
 import { Ceremony } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { Booth } from '../broadcast/Booth';
+import { showStandby, hideStandby } from '../broadcast/Standby';
 import { renderCostMeter } from '../broadcast/CostMeter';
 import { AgentView, ZombieView, railTint } from '../render/views';
 
@@ -167,6 +168,7 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
     document.getElementById('lobby')!.classList.remove('on');
+    hideStandby();
     document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
     this.ceremony = new Ceremony(this);
     this.bigBoard = new BigBoard();
@@ -206,7 +208,12 @@ export class OutbreakScene extends Phaser.Scene {
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
 
     if (this.sim.lobby) this.showLobby();
-    else if (this.sim.pregame) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
+    else if (this.sim.pregame) {
+      // the EBS test card covers the tape wait — unless we're rejoining with
+      // a hype card already up (the restored card outranks it)
+      if (!net.welcomeKey?.card) showStandby();
+      this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
+    }
     else if (this.sim.simNow < 2000 && !this.sim.ended) {
       this.feed('THE OUTBREAK BEGINS — 14 managers at the treeline, walking in. Last one standing takes pick №1', 'event');
     }
@@ -401,6 +408,7 @@ export class OutbreakScene extends Phaser.Scene {
         break;
       }
       case 'card-open': {
+        hideStandby();                  // the tapes are rolling
         this.pendingEstablishAt = 0;
         this.booth.cardOpened(e.card.tag);
         this.ceremony.open(e.card);
@@ -426,7 +434,7 @@ export class OutbreakScene extends Phaser.Scene {
         this.hotBeat = { agent: w.agents[e.id], kind: e.kind, realAt: this.realNow };
         break;
       case 'pregame':
-        if (!e.on) this.feed('🧟 THE OUTBREAK BEGINS', 'event');
+        if (!e.on) { hideStandby(); this.feed('🧟 THE OUTBREAK BEGINS', 'event'); }
         break;
     }
   }

@@ -4,13 +4,14 @@
 // scheduler hangs off the same clock. Reloading the page is just a viewer
 // rejoining — the server replays enough stream to refill the buffer.
 //
-// URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS
+// URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS ·
+// ?ws=PORT (dev: point at a BOOTH_PORT sidecar without disturbing the rig on 7777)
 import type {
   ClientMsg, FullState, LineMsg, Role, ServerMsg, ShowEvent, SnapMsg, UsageInfo,
 } from '../sim/protocol.ts';
 import { ClientWorld } from './replica';
 
-const BOOTH_URL = 'ws://localhost:7777';
+const BOOTH_URL = `ws://localhost:${new URLSearchParams(location.search).get('ws') ?? '7777'}`;
 // the real broadcast delay: viewers trail the live edge by 15s (URL ?delay=
 // overrides); the producer view rides at 0
 const DEFAULT_OBS_DELAY_S = 15;

@@ -128,6 +128,61 @@
     .lb-btn.quick:hover { color: var(--bone); border-color: var(--dim); }
     .lb-btn:disabled { opacity: .4; cursor: default; }
 
+    /* standby: the Township's EBS test card. Covers the hype-tape wait —
+       START (tapes path) until the first card opens — so nobody stares at a
+       frozen world while the booth writes and voices 14 tapes. Sits under
+       the ceremony veil so the first card lands on top of it. */
+    #standby { inset: 0; z-index: 45; display: none; overflow: hidden; background: #050705;
+      align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+    #standby.on { display: flex; }
+    .sb-ring { position: relative; width: 148px; height: 148px; border-radius: 50%;
+      border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
+      background: repeating-conic-gradient(rgba(143,226,63,.13) 0deg 1.5deg, transparent 1.5deg 30deg); }
+    .sb-ring::after { content: ''; position: absolute; inset: 6px; border-radius: 50%;
+      background: conic-gradient(transparent 0deg 318deg, rgba(143,226,63,.35) 356deg, transparent 360deg);
+      animation: sb-sweep 4s linear infinite; }
+    .sb-bio { font-size: 60px; line-height: 1; color: var(--toxic);
+      text-shadow: 0 0 22px rgba(143,226,63,.55); animation: sb-throb 2.6s ease-in-out infinite; }
+    .sb-kicker { margin-top: 26px; font-size: 12px; color: var(--toxic); letter-spacing: .35em; }
+    .sb-title { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 74px;
+      letter-spacing: .07em; color: var(--bone); text-shadow: 0 4px 0 #000; margin-top: 4px;
+      animation: sb-flicker 7s infinite; }
+    .sb-sub { font-size: 13px; color: var(--dim); letter-spacing: .16em; margin-top: 8px; }
+    .sb-status { margin-top: 26px; font-size: 12px; letter-spacing: .28em; color: var(--amber);
+      background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 10px 20px; }
+    .sb-status i { font-style: normal; animation: sb-dot 1.3s infinite; }
+    .sb-status i:nth-of-type(2) { animation-delay: .22s; }
+    .sb-status i:nth-of-type(3) { animation-delay: .44s; }
+    .sb-stamp { position: absolute; right: 14px; bottom: 50px; font-size: 10px;
+      color: #5c6b54; letter-spacing: .22em; }
+    /* the muted quarantine-feed color bars */
+    .sb-bars { position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+      display: flex; opacity: .45; }
+    .sb-bars i { flex: 1 1 0; }
+    .sb-bars i:nth-child(1) { background: var(--bone); }
+    .sb-bars i:nth-child(2) { background: var(--amber); }
+    .sb-bars i:nth-child(3) { background: var(--toxic); }
+    .sb-bars i:nth-child(4) { background: var(--dim); }
+    .sb-bars i:nth-child(5) { background: #9a8ee0; }
+    .sb-bars i:nth-child(6) { background: var(--blood); }
+    .sb-bars i:nth-child(7) { background: var(--line); }
+    /* CRT chrome: vertical-hold roll, scanlines, live static */
+    .sb-roll { position: absolute; left: 0; right: 0; top: -160px; height: 140px;
+      background: linear-gradient(transparent, rgba(233,229,211,.05), transparent);
+      animation: sb-roll 6.5s linear infinite; }
+    .sb-scan { position: absolute; inset: 0;
+      background: repeating-linear-gradient(rgba(0,0,0,.3) 0 1px, transparent 1px 3px); }
+    .sb-noise { position: absolute; inset: -120px; opacity: .08;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='220' height='220' fill='%23e9e5d3' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: sb-jitter .4s steps(2) infinite; }
+    @keyframes sb-sweep { to { transform: rotate(360deg); } }
+    @keyframes sb-throb { 50% { opacity: .68; } }
+    @keyframes sb-flicker { 0%, 90.5%, 93%, 100% { opacity: 1; } 91.5% { opacity: .3; } 92.5% { opacity: .85; } }
+    @keyframes sb-dot { 0%, 55%, 100% { opacity: .15; } 25% { opacity: 1; } }
+    @keyframes sb-roll { to { transform: translateY(calc(100vh + 300px)); } }
+    @keyframes sb-jitter { 0% { transform: translate(0, 0); } 33% { transform: translate(-60px, 40px); }
+      66% { transform: translate(45px, -55px); } 100% { transform: translate(0, 0); } }
+
     /* booth captions: lower-third above the rail, above the ceremony veil */
     #captions { bottom: 118px; left: 50%; transform: translateX(-50%);
       width: 660px; max-width: 86vw; text-align: center; display: none; z-index: 60; }
@@ -194,6 +249,18 @@
       <button class="lb-btn" id="lobby-start">▶ START THE SHOW — HYPE TAPES, THEN THE OUTBREAK</button>
       <button class="lb-btn quick" id="lobby-quick">SKIP THE TAPES — STRAIGHT TO THE OUTBREAK</button>
     </div></div>
+    <div id="standby" class="hud">
+      <div class="sb-ring"><span class="sb-bio">☣</span></div>
+      <div class="sb-kicker">TOMS RIVER EMERGENCY BROADCAST SYSTEM</div>
+      <div class="sb-title">PLEASE STAND BY</div>
+      <div class="sb-sub">THE TALE OF THE TAPE — 14 MANAGERS · MOMENTS AWAY</div>
+      <div class="sb-status"><span id="sb-msg">WARMING UP THE BOOTH</span> <i>·</i><i>·</i><i>·</i></div>
+      <div class="sb-stamp">EBS-TR · CH 14 · TEST PATTERN</div>
+      <div class="sb-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sb-roll"></div>
+      <div class="sb-scan"></div>
+      <div class="sb-noise"></div>
+    </div>
     <div id="status" class="hud"><div>ALIVE <b id="alive">14</b> · HORDE <span id="horde" style="color:var(--blood)">0</span> · SPEED <span id="speed">1×</span> · T+<span id="clock">0:00</span> · BUF <span id="buf">–</span> · 🎙 <span id="booth" style="color:#5c6b54">OFF</span></div><div id="meter"></div></div>
     <div id="captions" class="hud"></div>
     <div id="audio-arm">🔊 CLICK ANYWHERE TO ARM AUDIO — voices &amp; music are waiting</div>
