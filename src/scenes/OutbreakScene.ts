@@ -11,7 +11,7 @@ import { preloadHC, registerHC, faceURI, zomFaceURI } from '../hcSprites';
 import { net } from '../net/client';
 import { ClientWorld, type RepAgent } from '../net/replica';
 import type { ShowEvent } from '../sim/protocol.ts';
-import { MAP_W, MAP_H, POIS } from '../sim/town.ts';
+import { MAP_W, MAP_H, TOWN, POIS } from '../sim/town.ts';
 import { TownArt, preloadTownArt } from '../world/townArt';
 import { NightLight } from '../world/NightLight';
 import { SoundKit } from '../SoundKit';
@@ -202,7 +202,7 @@ export class OutbreakScene extends Phaser.Scene {
 
     if (this.sim.pregame) this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
     else if (this.sim.simNow < 2000 && !this.sim.ended) {
-      this.feed('THE OUTBREAK BEGINS — 14 managers scattered across town. Last one standing takes pick №1', 'event');
+      this.feed('THE OUTBREAK BEGINS — 14 managers at the treeline, walking in. Last one standing takes pick №1', 'event');
     }
     if (this.sim.ended && this.sim.winner) this.showEndState();
     this.built = true;
@@ -637,6 +637,10 @@ export class OutbreakScene extends Phaser.Scene {
     g.clear();
     g.fillStyle(0x070907, 0.82).fillRect(-4, -4, 188, MAP_H * s + 8);
     g.lineStyle(1, 0x2a3626).strokeRect(-4, -4, 188, MAP_H * s + 8);
+    // the woods band reads dark green; the town floor sits slightly lifted
+    g.fillStyle(0x141f0c, 0.9).fillRect(0, 0, 180, MAP_H * s);
+    g.fillStyle(0x0a0d08, 1).fillRect(TOWN.x0 * s, TOWN.y0 * s,
+      (TOWN.x1 - TOWN.x0) * s, (TOWN.y1 - TOWN.y0) * s);
     g.fillStyle(0x2a3626, 1);
     for (const p of POIS) g.fillRect((p.x - p.w / 2) * s, (p.y - p.h / 2) * s, p.w * s, p.h * s);
     for (const z of this.sim.zombies) {

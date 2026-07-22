@@ -72,4 +72,4 @@ export function boothTextFor(e: SimEvent): BoothEv | null {
 }
 
 export const START_TEXT =
-  'The outbreak begins: 14 managers scattered across town. Last one standing takes pick 1.';
+  'The outbreak begins: 14 managers at the treeline around town, walking in. Last one standing takes pick 1.';

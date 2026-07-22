@@ -125,9 +125,9 @@ const CANNED_BANTER: Line[][] = [
   [{ s: 'brick', t: 'Every manager still breathing is one bad corner away from pick fourteen.' }],
 ];
 const CANNED_OPEN: Line[][] = [
-  [{ s: 'brick', t: 'And there it is, folks — the quarantine is DOWN, fourteen managers are loose in Toms River, and every walker in Ocean County heard the announcement.' },
-   { s: 'howie', t: 'Draft order on the line, Brick. Last one standing picks first — and I have already seen three of them try to hide in the same shed.' }],
-  [{ s: 'brick', t: 'The siren fades, the streetlights hum, and fourteen fantasy managers just realized the waiver wire cannot save them now.' },
+  [{ s: 'brick', t: 'And there it is, folks — fourteen managers stepping out of the treeline all around Toms River, with a long dark walk between them and the first medkit.' },
+   { s: 'howie', t: 'Draft order on the line, Brick. Last one standing picks first — and the woods are the SAFE part of this town. That should tell you everything.' }],
+  [{ s: 'brick', t: 'The siren fades, the streetlights hum, and fourteen fantasy managers start the longest walk of their lives — out of the woods, into a town that is already chewing.' },
    { s: 'howie', t: 'Thirteen of these people are about to be somebody’s cautionary tale, Brick. My money says the first one falls before the coffee’s cold.' }],
 ];
 
@@ -186,11 +186,13 @@ export class Director {
     this.lastBanterAt = authored;                  // the opener counts as banter
     const now = this.deps.state();
     const user = `COLD OPEN. The outbreak JUST began — the start-of-match PA is finishing as you come on air. `
-      + `Sim clock ${mmss(now.simSec)}, ${now.alive} managers scattering, ${now.horde} walkers already inside.\n`
+      + `Sim clock ${mmss(now.simSec)}, ${now.alive} managers just stepped out of the treeline ringing the town, `
+      + `${now.horde} walkers already inside the quarantine line.\n`
       + `RIGHT NOW ON SCREEN (most interesting first):\n${now.tableau}\n${this.stateBlock()}\n`
       + `\nSet the scene like a broadcast cold open: the stakes (14 managers, last one standing takes `
-      + `draft pick №1, everyone else picks in the order they die), the town, the night ahead. `
-      + `Present tense, big energy, then hand it to the action. Exactly 2 lines: brick then howie.`;
+      + `draft pick №1, everyone else picks in the order they die), the dark woods, the long walk into a `
+      + `town that is already crawling. Present tense, big energy, then hand it to the action. `
+      + `Exactly 2 lines: brick then howie.`;
     try {
       const lines = await this.gen(user, 300);
       await voiceLines(lines, this.deps.log, false, true);   // fast lane — the top of the show can't wait

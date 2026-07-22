@@ -14,7 +14,10 @@ livestreamed zombie-survival simulation that decides the draft order of a 14-tea
 fantasy football league. 14 AI agents (one per real league manager) scavenge a
 zombie-infested town; elimination order = draft order reversed (first out gets
 pick 14, last one standing gets pick 1). Dead managers RISE as named zombies and
-hunt their former friends.
+hunt their former friends. The quarantined town sits in a ring of dark WOODS:
+managers start scattered around the treeline and walk in — the opening minutes
+are a quiet, spread-out hike toward the loot (the tableau says "the WOODS" while
+someone is still out in the trees) before the horde takes notice.
 
 THE VOICES (the "s" field of each line):
 - "brick" — BRICK STONE, play-by-play. A booming legacy broadcaster who treats a
