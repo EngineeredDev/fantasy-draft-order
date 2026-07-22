@@ -258,6 +258,7 @@ class Host {
       a: g.agents.map(a => ({
         i: a.id, x: r1(a.x), y: r1(a.y), st: a.state, hp: r1(a.hp), sta: r1(a.stamina),
         wpn: a.weapon, mk: a.medkits, fc: a.facing, ht: r1(a.heat), rs: a.risen ? 1 as const : 0 as const,
+        al: a.allyId ?? -1,
         tg: a.target ? [a.target.kind === 'survivor' ? 'a' as const : 'z' as const, a.target.id] as ['a' | 'z', number] : 0 as const,
       })),
       z: g.zombies.filter(z => z.state !== 'dead')

@@ -40,6 +40,7 @@ export interface AgentSnap {
   i: number; x: number; y: number;
   st: AgentState; hp: number; sta: number;
   wpn: Weapon; mk: number; fc: number; ht: number; rs: 0 | 1;
+  al: number;               // current ally's agent id, -1 when unallied
   // camera framing: what they're locked onto ('a' survivor / 'z' zombie)
   tg: ['a' | 'z', number] | 0;
 }

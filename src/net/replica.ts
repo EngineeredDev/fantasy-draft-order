@@ -19,6 +19,7 @@ export interface RepAgent {
   risen: boolean;
   deathCause: DeathCause | null;
   kills: number; zKills: number;
+  allyId: number | null;                 // live pact partner (from snaps)
   target: RepAgent | RepZombie | null;   // camera framing
 }
 
@@ -56,6 +57,7 @@ export class ClientWorld {
       x: a.x, y: a.y, hp: a.hp, stamina: a.stamina, state: a.state,
       weapon: a.weapon, medkits: a.medkits, facing: a.facing, heat: a.heat,
       risen: a.risen, deathCause: a.deathCause, kills: a.kills, zKills: a.zKills,
+      allyId: null,                      // first snap in the replay window fills it
       target: null,
     }));
     this.zombies = [];
@@ -105,6 +107,7 @@ export class ClientWorld {
       a.weapon = sa.wpn; a.medkits = sa.mk;
       a.facing = sa.fc; a.heat = sa.ht;
       a.risen = !!sa.rs;
+      a.allyId = sa.al >= 0 ? sa.al : null;
       a.target = this.resolveTarget(sa);
     }
 

@@ -48,7 +48,8 @@ export class OutbreakScene extends Phaser.Scene {
   minimapG!: Phaser.GameObjects.Graphics;
   feedEl!: HTMLElement;
   railChips!: { hpEl: HTMLElement; itEl: HTMLElement; root: HTMLElement;
-    faceEl: HTMLImageElement; lastHp: number; lastTint: string; lastItems: string }[];
+    faceEl: HTMLImageElement; alyEl: HTMLElement;
+    lastHp: number; lastTint: string; lastItems: string; lastAlly: number }[];
 
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
@@ -289,11 +290,13 @@ export class OutbreakScene extends Phaser.Scene {
         break;
       case 'pact':
         this.feed(`🤝 <b>${MANAGERS[e.aId].name}</b> + <b>${MANAGERS[e.bId].name}</b> — alliance formed`, 'good');
+        if (!catchUp) { this.chipFlash(e.aId, 'pactflash'); this.chipFlash(e.bId, 'pactflash'); }
         break;
       case 'pact-end':
         if (e.betrayal) {
           const victim = e.byId === e.aId ? e.bId : e.aId;
           this.feed(`🔪 BETRAYAL — <b>${MANAGERS[e.byId!].name}</b> turns on <b>${MANAGERS[victim].name}</b>`, 'kill');
+          if (!catchUp) { this.chipFlash(e.aId, 'betray'); this.chipFlash(e.bId, 'betray'); }
         } else {
           this.feed(`the <b>${MANAGERS[e.aId].name}</b> + <b>${MANAGERS[e.bId].name}</b> alliance dissolves`, 'event');
         }
@@ -755,14 +758,16 @@ export class OutbreakScene extends Phaser.Scene {
       chip.innerHTML =
         `<div class="tp"><img class="fc" src="${faceURI(this, a.id, 2)}" alt="">` +
         `<span class="nm" style="color:${hex}">${a.name}</span></div>` +
-        `<div class="hpb"><i style="width:100%"></i></div><span class="it"></span>`;
+        `<div class="hpb"><i style="width:100%"></i></div><span class="it"></span>` +
+        `<span class="aly"></span>`;
       rail.appendChild(chip);
       return {
         root: chip,
         faceEl: chip.querySelector('.fc') as HTMLImageElement,
         hpEl: chip.querySelector('.hpb i') as HTMLElement,
         itEl: chip.querySelector('.it') as HTMLElement,
-        lastHp: 100, lastTint: '', lastItems: '',
+        alyEl: chip.querySelector('.aly') as HTMLElement,
+        lastHp: 100, lastTint: '', lastItems: '', lastAlly: -1,
       };
     });
     // fit AFTER all chips exist — flex widths settle only once the row is
@@ -776,6 +781,17 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   private railFitHooked = false;
+
+  // one-shot chip pulse for alliance beats; restartable if the same chip
+  // fires twice inside an animation
+  private chipFlash(id: number, cls: 'pactflash' | 'betray') {
+    const root = this.railChips?.[id]?.root;
+    if (!root) return;
+    root.classList.remove(cls);
+    void root.offsetWidth;
+    root.classList.add(cls);
+    this.time.delayedCall(1700, () => root.classList.remove(cls));
+  }
 
   private fitRailNames() {
     for (const nm of document.querySelectorAll<HTMLElement>('#rail .chip .nm')) {
@@ -812,6 +828,18 @@ export class OutbreakScene extends Phaser.Scene {
       if (items !== c.lastItems) {
         c.lastItems = items;
         c.itEl.innerHTML = items;
+      }
+      const ally = a.state === 'dead' ? -1 : a.allyId ?? -1;
+      if (ally !== c.lastAlly) {
+        c.lastAlly = ally;
+        if (ally >= 0) {
+          const hex = '#' + MANAGERS[ally].c1.toString(16).padStart(6, '0');
+          c.alyEl.innerHTML =
+            `<img src="${faceURI(this, ally, 2)}" style="border-color:${hex}" alt="">🤝`;
+          c.alyEl.classList.add('on');
+        } else {
+          c.alyEl.classList.remove('on');
+        }
       }
     }
   }
