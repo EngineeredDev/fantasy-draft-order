@@ -6,7 +6,7 @@
 import { MANAGERS } from '../data/managers';
 import type { CardPayload } from '../sim/protocol.ts';
 import type { DeathCause } from '../sim/types.ts';
-import { faceURI } from '../hcSprites';
+import { faceURI, zomFaceURI } from '../hcSprites';
 import type Phaser from 'phaser';
 
 const CAUSE_TEXT: Record<DeathCause, string> = {
@@ -44,6 +44,7 @@ export class Ceremony {
   private countLeft = 0;
   private countTotal = 0;
   private lastCount = -1;
+  private turnTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private scene: Phaser.Scene) {}
 
@@ -56,7 +57,8 @@ export class Ceremony {
     this.currentTag = p.tag;
     this.countLeft = 0;
     this.lastCount = -1;
-    this.card.classList.remove('evt', 'hype');
+    if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
+    this.card.classList.remove('evt', 'mem', 'turned');
     if (p.kind === 'hype') {
       // hype tapes take the full-bleed saga stage, not the card veil
       this.currentKind = 'hype';
@@ -83,6 +85,7 @@ export class Ceremony {
     if (this.currentTag !== tag) return;
     this.currentTag = null;
     this.currentKind = null;
+    if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
     this.veil.style.display = 'none';
     this.saga.classList.remove('on', 'play');
   }
@@ -99,30 +102,54 @@ export class Ceremony {
     }
   }
 
+  // the memorial trading card: spins in alive in team colors, then TURNS —
+  // the payoff of the saga intro's zombie glitch. The .turned class (on a
+  // 1.5s timer) drives the whole transformation in CSS.
   private showObit(p: Extract<CardPayload, { kind: 'obit' }>) {
     const def = MANAGERS[p.id];
     const mm = `${p.simSec / 60 | 0}:${String(p.simSec % 60).padStart(2, '0')}`;
-    const stats = [`SURVIVED ${mm}`];
-    if (p.zKills) stats.push(`${p.zKills} WALKER${p.zKills > 1 ? 'S' : ''} DOWN`);
-    if (p.kills) stats.push(`${p.kills} PVP KILL${p.kills > 1 ? 'S' : ''}`);
-    if (p.weapon !== 'fists') stats.push(`DIED HOLDING THE ${p.weapon.toUpperCase()}`);
+    const cells = [`<div><b>${mm}</b>SURVIVED</div>`];
+    if (p.zKills) cells.push(`<div><b>${p.zKills}</b>WALKER${p.zKills > 1 ? 'S' : ''}</div>`);
+    if (p.kills) cells.push(`<div><b>${p.kills}</b>PVP</div>`);
+    if (p.weapon !== 'fists') cells.push(`<div><b>${p.weapon.toUpperCase()}</b>IN HAND</div>`);
 
-    let img = '';
-    try {
-      // eyes closed — they're gone
-      img = `<img src="${faceURI(this.scene, p.id, 1)}" alt="">`;
-    } catch { /* portrait is optional */ }
+    // living portrait fades out at the turn; zombie flickers in over it.
+    // Generated jpgs first, pixel faces (eyes closed / zombie) as fallbacks.
+    let livePixel = '', zomPixel = '';
+    try { livePixel = faceURI(this.scene, p.id, 1); } catch { /* optional */ }
+    try { zomPixel = zomFaceURI(this.scene); } catch { /* optional */ }
+    const fall = (px: string) =>
+      `this.onerror=null;${px ? `this.src='${px}';this.classList.add('pix2')` : `this.style.display='none'`}`;
 
     const hex = '#' + def.c1.toString(16).padStart(6, '0');
+    this.card.classList.add('mem');
     this.card.innerHTML =
-      `<div class="obit-elim">ELIMINATION №${String(p.elimNo).padStart(2, '0')}</div>` +
-      img +
-      `<div class="obit-name" style="color:${hex}">${def.name}</div>` +
-      `<div class="obit-cause">${CAUSE_TEXT[p.cause]}${p.byLabel ? ` — BY <b>${p.byLabel}</b>` : ''}</div>` +
-      `<div class="obit-epitaph">“${p.epitaph}”</div>` +
-      `<div class="obit-stats">${stats.join(' · ')}</div>` +
-      `<div class="obit-pick">PICK №${p.pickNo} <b>LOCKED</b></div>` +
-      `<div class="obit-count" id="obit-count"></div>`;
+      `<div class="mem-card" style="--mc:${hex}">` +
+        `<div class="mem-face">` +
+          `<div class="mem-inner">` +
+            `<div class="mem-set"><span>OUTBREAK NIGHT '26 · <b>IN MEMORIAM</b></span>` +
+              `<span>ELIM №${String(p.elimNo).padStart(2, '0')}/${MANAGERS.length}</span></div>` +
+            `<div class="mem-port">` +
+              `<img class="ml" src="${portraitURL(def.name)}" onerror="${fall(livePixel)}" alt="">` +
+              `<img class="mz" src="${portraitURL(def.name, true)}" onerror="${fall(zomPixel)}" alt="">` +
+              `<div class="mem-flash"></div>` +
+            `</div>` +
+            `<div class="mem-name">${def.name}</div>` +
+            (def.tape ? `<div class="mem-tag">${def.tape.tag}</div>` : '') +
+            `<div class="mem-cause">${CAUSE_TEXT[p.cause]}${p.byLabel ? `<br>BY <b>${p.byLabel}</b>` : ''}</div>` +
+            `<div class="mem-stats">${cells.join('')}</div>` +
+            `<div class="mem-epitaph">“${p.epitaph}”</div>` +
+            `<div class="mem-pick">PICK №${p.pickNo} <b>LOCKED</b></div>` +
+            `<div class="mem-count" id="obit-count"></div>` +
+          `</div>` +
+          `<div class="mem-stamp">☠ TURNED</div>` +
+        `</div>` +
+        `<div class="mem-sheen"></div>` +
+      `</div>`;
+    this.turnTimer = setTimeout(() => {
+      this.turnTimer = null;
+      if (this.currentKind === 'obit') this.card.classList.add('turned');
+    }, 1500);
   }
 
   private showEvent(p: Extract<CardPayload, { kind: 'event' | 'hype' }>) {

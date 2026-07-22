@@ -649,8 +649,18 @@ we rethink before investing further.
   zombie prompt is Saturday-morning-monster register instead. Re-run after Phase 6
   recasting (STEVE's placeholder sprite is canonically a red-haired woman in an HPD cap —
   the portraits follow the sprite). Wire: EventCardP gains optional stats/tagline/lore,
-  PROTOCOL_VERSION 4; obit/event cards untouched. Mockups (all three directions, for the
+  PROTOCOL_VERSION 4; event cards untouched. Mockups (all three directions, for the
   record): https://claude.ai/code/artifact/156a2836-c9d4-450b-a36b-db243aea26b9
+  **Follow-up same day: eulogy = MEMORIAL CARD** (Matt: use the zombie portraits; take
+  from the football-card mock). The obituary is now direction C inverted for a funeral —
+  a 5:7 trading card spins in ALIVE (team-color frame, living hype portrait, tape tag),
+  then at +1.5s it **TURNS**: glitch flash, zombie portrait takes over, frame bleeds
+  blood-red, ☠ TURNED stamp slams on — paying off the saga intro's end-glitch tease.
+  Card carries cause/killer, SURVIVED/WALKERS/PVP/weapon stat cells, epitaph, PICK №N
+  LOCKED, and the 3-2-1 count. Pixel-face fallbacks (eyes-closed / generic zomface) if
+  jpgs are missing. Client-only (Ceremony.showObit + #obit.mem CSS); wire untouched.
+  GOTCHA: the legacy `#obit img { width:72px }` ID selector silently beat `.mem-port img`
+  — memorial portrait rules are scoped `#obit.mem .mem-port img` to out-rank it.
 
 - **2026-07-18 (league history seeding)** — Before Phase 5, Matt wanted real league data to
   fuel the lore. The old tinker.fail repo supplied the Yahoo developer app + `yahoo-fantasy`
