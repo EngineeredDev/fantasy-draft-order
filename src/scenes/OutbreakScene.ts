@@ -16,7 +16,7 @@ import { TownArt, preloadTownArt } from '../world/townArt';
 import { NightLight } from '../world/NightLight';
 import { SoundKit } from '../SoundKit';
 import { Jukebox, type Cue } from '../broadcast/Jukebox';
-import { Ceremony } from '../broadcast/Ceremony';
+import { Ceremony, prefetchSagaPortraits } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { Booth } from '../broadcast/Booth';
 import { showStandby, hideStandby } from '../broadcast/Standby';
@@ -167,6 +167,7 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
+    document.getElementById('saga')!.classList.remove('on', 'play');
     document.getElementById('lobby')!.classList.remove('on');
     hideStandby();
     document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
@@ -207,10 +208,13 @@ export class OutbreakScene extends Phaser.Scene {
     this.input.on('wheel',
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
 
-    if (this.sim.lobby) this.showLobby();
-    else if (this.sim.pregame) {
+    if (this.sim.lobby) {
+      prefetchSagaPortraits();
+      this.showLobby();
+    } else if (this.sim.pregame) {
       // the EBS test card covers the tape wait — unless we're rejoining with
       // a hype card already up (the restored card outranks it)
+      prefetchSagaPortraits();
       if (!net.welcomeKey?.card) showStandby();
       this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
     }

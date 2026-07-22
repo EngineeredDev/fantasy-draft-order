@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -99,6 +99,11 @@ export interface EventCardP {
   header?: string;
   portraitIndex?: number;
   titleColor?: string;
+  // hype (saga-intro) extras: full stat block for the bars, the epithet line,
+  // and the career-lore line (from managers.ts tape entries)
+  stats?: { agg: number; loy: number; lck: number; cwd: number };
+  tagline?: string;
+  lore?: string;
 }
 export type CardPayload = ObitCard | EventCardP;
 export interface CardState { card: CardPayload; openedAt: number }

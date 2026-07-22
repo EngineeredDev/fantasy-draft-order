@@ -148,7 +148,11 @@ class Host {
           name => MANAGERS.findIndex(m => m.name === name),
           i => {
             const m = MANAGERS[i];
-            return m ? { agg: m.agg, lck: m.lck, cwd: m.cwd, color: '#' + m.c1.toString(16).padStart(6, '0') } : null;
+            return m ? {
+              agg: m.agg, loy: m.loy, lck: m.lck, cwd: m.cwd,
+              color: '#' + m.c1.toString(16).padStart(6, '0'),
+              tag: m.tape?.tag, lore: m.tape?.lore,
+            } : null;
           });
       });
     }

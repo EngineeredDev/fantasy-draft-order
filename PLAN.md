@@ -631,6 +631,27 @@ we rethink before investing further.
 
 ## Decision log
 
+- **2026-07-22 (pregame presentation: standby screen + saga hype cards)** — Matt: the
+  hype-tape wait showed a lame frozen world, and hype cards looked like every other card.
+  Shipped two pieces. (1) **"PLEASE STAND BY" EBS test card** (client-only): covers from
+  START-with-tapes until the first card opens — CRT scanlines/static/roll, radar-sweep ☣
+  ring, rotating league-flavored status lines. (2) **Hype cards v2 = full-bleed "saga
+  intro"** (Matt picked direction A from three animated mockups): DBZ-style AI-generated
+  anime portrait punches in over a speed-line burst, name slams in the manager's color,
+  full-word stat bars (AGGRESSION/LOYALTY/LUCK/COWARDICE — Matt's call over abbreviations)
+  with count-ups, ⟨POWER LEVEL⟩ total gag, career-lore line (new `tape:{tag,lore}` per
+  manager in managers.ts — facts from the dossiers, Matt hand-tunes like quips), Howie's
+  jab as a lower third, and an end-beat glitch flicker of the manager's ZOMBIE portrait.
+  **Portrait pipeline:** `scripts/art/generate-hype-portraits.mjs` → 14 hype + 14 zombie
+  portraits via OpenRouter `google/gemini-2.5-flash-image` (~4¢ each, ~$1.40 all-in this
+  session incl. re-rolls) into gitignored `assets/hype-portraits/` (pixel-face fallback if
+  missing); prompts need the NO-TEXT guard, and gore words trip Google's IMAGE_SAFETY —
+  zombie prompt is Saturday-morning-monster register instead. Re-run after Phase 6
+  recasting (STEVE's placeholder sprite is canonically a red-haired woman in an HPD cap —
+  the portraits follow the sprite). Wire: EventCardP gains optional stats/tagline/lore,
+  PROTOCOL_VERSION 4; obit/event cards untouched. Mockups (all three directions, for the
+  record): https://claude.ai/code/artifact/156a2836-c9d4-450b-a36b-db243aea26b9
+
 - **2026-07-18 (league history seeding)** — Before Phase 5, Matt wanted real league data to
   fuel the lore. The old tinker.fail repo supplied the Yahoo developer app + `yahoo-fantasy`
   SDK patterns; league history is one continuous Yahoo league (renewed yearly), so the

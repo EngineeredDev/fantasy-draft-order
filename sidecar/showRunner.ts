@@ -169,10 +169,11 @@ export class ShowRunner {
     });
   }
 
-  // pregame hype tapes as a run of takeover cards; resolves when queued
+  // pregame hype tapes as a run of saga-intro takeover cards; resolves when queued
   enqueueHype(tapes: { name: string; lines: Line[] }[],
               managerIndex: (name: string) => number,
-              managerMeta: (i: number) => { agg: number; lck: number; cwd: number; color: string } | null) {
+              managerMeta: (i: number) => { agg: number; loy: number; lck: number; cwd: number;
+                color: string; tag?: string; lore?: string } | null) {
     tapes.forEach((tape, i) => {
       const idx = managerIndex(tape.name);
       const meta = idx >= 0 ? managerMeta(idx) : null;
@@ -184,6 +185,9 @@ export class ShowRunner {
         header: `THE TALE OF THE TAPE — ${i + 1} OF ${tapes.length}`,
         portraitIndex: idx >= 0 ? idx : undefined,
         titleColor: meta?.color,
+        stats: meta ? { agg: meta.agg, loy: meta.loy, lck: meta.lck, cwd: meta.cwd } : undefined,
+        tagline: meta?.tag,
+        lore: meta?.lore,
       };
       this.queue.push({
         payload, killcamId: null, minMs: this.T.event, capMs: 30000, count: false,
