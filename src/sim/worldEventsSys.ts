@@ -4,6 +4,7 @@
 // the takeover cards, PA bulletins and flare visuals ride the events.
 import { rnd, clamp } from './const.ts';
 import { MAP_W, MAP_H, TOWN, POIS, poiAt, type LootType } from './town.ts';
+import { say } from './speech.ts';
 import type { Game } from './game.ts';
 
 type Kind = 'supply' | 'breach' | 'blackout';
@@ -117,5 +118,6 @@ export class WorldEventsSys {
       t: 'worldevent', simMs: now, kind: 'blackout',
       tag: `evt-blackout-${now | 0}`,
     });
+    for (const s of g.livingSurvivors()) say(g, s, 'blackout', now, { p: 18 });
   }
 }

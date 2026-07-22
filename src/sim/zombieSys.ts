@@ -9,6 +9,7 @@ import { MAP_W, MAP_H } from './town.ts';
 import type { SimAgent, SimZombie } from './types.ts';
 import type { Game } from './game.ts';
 import { agentTakeHit } from './agentSys.ts';
+import { say } from './speech.ts';
 
 export function updateZombie(g: Game, z: SimZombie, dt: number, now: number) {
   if (z.state === 'dead' || !z.bodyId) return;
@@ -129,6 +130,7 @@ function die(g: Game, z: SimZombie, by: SimAgent, now: number) {
 
   by.zKills++;
   by.heat += z.named ? 5 : 1;
+  if (by.zKills % 5 === 0) say(g, by, 'zMilestone', now, { p: 55 });
   g.emit({
     t: 'zkill', simMs: now, zid: z.id, x: z.x, y: z.y,
     named: z.named?.name ?? null, byId: by.id, byZKills: by.zKills,

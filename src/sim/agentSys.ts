@@ -1,13 +1,16 @@
-// Survivor behavior: steering, scavenging, combat, knockdown/bleed-out.
-// Ported 1:1 from the old Phaser Agent class — same numbers, same decisions —
-// but operating on SimAgent structs and emitting events instead of touching
-// sprites, the booth, or the DOM.
+// Survivor behavior: steering, scavenging, combat, knockdown/bleed-out,
+// alliances. The tuned numbers from the original Phaser Agent class are
+// unchanged; think() is a decision LADDER — ordered rules sharing one
+// perception pass, first rule that acts wins the tick. New behaviors are one
+// rule each, slotted by urgency, instead of another arm on an if-chain.
 import {
   b2Vec2, b2Body_GetPosition, b2Body_SetLinearVelocity, b2Body_ApplyLinearImpulseToCenter,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import { SCALE, SPEED, ATTACK_RANGE, KNOCKBACK, WEAPON_MULT, rnd } from './const.ts';
-import { poiAt, doorPoints, type LootItem, type Poi } from './town.ts';
-import type { SimAgent, SimFoe, DeathCause } from './types.ts';
+import { MAP_W, MAP_H, poiAt, doorPoints, type LootItem, type Poi } from './town.ts';
+import { roadRoute } from './roads.ts';
+import { say } from './speech.ts';
+import type { SimAgent, SimZombie, SimFoe, DeathCause } from './types.ts';
 import type { Game } from './game.ts';
 import { zombieTakeHit } from './zombieSys.ts';
 
@@ -56,25 +59,29 @@ export function updateAgent(g: Game, a: SimAgent, dt: number, now: number) {
       }
     }
   } else if (a.state === 'flee') {
-    let ang = fleeAngle(g, a, now);
+    let ang = fleeHeading(g, a, now);
     if (now < a.detourUntil) ang = a.detourAngle;
     sprinting = a.stamina > 4;
     const spd = sprinting ? SPEED.sprint : SPEED.jog;
     vx = Math.cos(ang) * spd; vy = Math.sin(ang) * spd;
     stuckCheck(a, now, ang);
     if (now > a.fleeUntil && !g.zombiesNear(a.x, a.y, 260).length) {
-      a.state = 'roam'; a.dest = null;
+      a.state = 'roam'; clearDest(a);
     }
   } else if (a.state === 'roam') {
     if (!a.dest) pickDestination(g, a);
     if (a.dest) {
-      const wp = routePoint(a);
+      // consume road waypoints on the way; the final leg steers via doors
+      if (a.route?.length && Math.hypot(a.route[0].x - a.x, a.route[0].y - a.y) < 26) {
+        a.route.shift();
+      }
+      const wp = routePoint(a, a.route?.[0] ?? a.dest);
       const d = Math.hypot(a.dest.x - a.x, a.dest.y - a.y);
       if (d < 18) {
         if (a.destLoot && !a.destLoot.taken) {
           a.state = 'loot';
           a.lootUntil = now + 1100;
-        } else { a.dest = null; a.destLoot = null; }
+        } else clearDest(a);
       } else {
         let ang = Math.atan2(wp.y - a.y, wp.x - a.x);
         if (now < a.detourUntil) ang = a.detourAngle;
@@ -96,9 +103,14 @@ export function updateAgent(g: Game, a: SimAgent, dt: number, now: number) {
   }
 }
 
-// steer to a door first when the path crosses a building wall
-function routePoint(a: SimAgent): { x: number; y: number } {
-  const d = a.dest!;
+function clearDest(a: SimAgent) {
+  a.dest = null;
+  a.destLoot = null;
+  a.route = null;
+}
+
+// steer to a door first when the path to the target crosses a building wall
+function routePoint(a: SimAgent, d: { x: number; y: number }): { x: number; y: number } {
   const inP = poiAt(a.x, a.y);
   const destP = poiAt(d.x, d.y);
   if (inP === destP) return d;
@@ -111,6 +123,17 @@ function routePoint(a: SimAgent): { x: number; y: number } {
   return bd > 20 ? best : d;
 }
 
+// commit to the road network when it barely costs extra distance — agents
+// filing down the highway reads purposeful; a 2x detour does not
+function planRoute(g: Game, a: SimAgent) {
+  a.route = null;
+  if (!a.dest) return;
+  const direct = Math.hypot(a.dest.x - a.x, a.dest.y - a.y);
+  if (direct < 640) return;
+  const r = roadRoute(a, a.dest);
+  if (r.len <= direct * 1.35) a.route = r.pts;
+}
+
 function stuckCheck(a: SimAgent, now: number, desired: number) {
   if (now - a.navAt < 800) return;
   if (Math.hypot(a.x - a.navX, a.y - a.navY) < 14) {
@@ -120,15 +143,31 @@ function stuckCheck(a: SimAgent, now: number, desired: number) {
   a.navX = a.x; a.navY = a.y; a.navAt = now;
 }
 
-function fleeAngle(g: Game, a: SimAgent, now: number): number {
-  const zeds = g.zombiesNear(a.x, a.y, 280);
-  if (zeds.length) {
-    let cx = 0, cy = 0;
-    for (const z of zeds) { cx += z.x; cy += z.y; }
-    cx /= zeds.length; cy /= zeds.length;
-    a.wanderAngle = Math.atan2(a.y - cy, a.x - cx);
-  } else if (a.lastAttacker && a.lastAttacker.state !== 'dead') {
-    a.wanderAngle = Math.atan2(a.y - a.lastAttacker.y, a.x - a.lastAttacker.x);
+// flee direction: away from the pack, then danger-field-corrected — commit to
+// a heading for ~450ms (no per-frame jitter), run toward quiet ground instead
+// of blindly away into the next horde
+function fleeHeading(g: Game, a: SimAgent, now: number): number {
+  if (now >= a.fleeAngUntil) {
+    a.fleeAngUntil = now + 450;
+    const zeds = g.zombiesNear(a.x, a.y, 280);
+    let base = a.wanderAngle;
+    if (zeds.length) {
+      let cx = 0, cy = 0;
+      for (const z of zeds) { cx += z.x; cy += z.y; }
+      base = Math.atan2(a.y - cy / zeds.length, a.x - cx / zeds.length);
+    } else if (a.lastAttacker && a.lastAttacker.state !== 'dead') {
+      base = Math.atan2(a.y - a.lastAttacker.y, a.x - a.lastAttacker.x);
+    }
+    const look = 240 + a.def.cwd * 1.2;   // the cowardly look farther ahead
+    let best = base, bestScore = Infinity;
+    for (let k = -3; k <= 3; k++) {
+      const ang = base + k * (Math.PI / 6);
+      const px = a.x + Math.cos(ang) * look, py = a.y + Math.sin(ang) * look;
+      let s = g.dangerAt(px, py) + Math.abs(k) * 0.22;  // prefer straight away
+      if (px < 60 || px > MAP_W - 60 || py < 60 || py > MAP_H - 60) s += 4;
+      if (s < bestScore) { bestScore = s; best = ang; }
+    }
+    a.wanderAngle = best;
   }
   return a.wanderAngle + Math.sin(now / 300) * 0.4;
 }
@@ -148,84 +187,228 @@ function updateDown(g: Game, a: SimAgent, now: number) {
   }
 }
 
-// ---------- thinking ----------
+// ---------- thinking: the decision ladder ----------
+// One shared perception pass, then ordered rules — first to act wins the
+// tick. Order = urgency: staying alive, then commitments (flee/fight), then
+// people (allies, grudges, prey), then upkeep (hide, regroup, reroute, talk).
 
 function think(g: Game, a: SimAgent, now: number) {
   const zNear = g.zombiesNear(a.x, a.y, 240);
+  const ally = allyOf(g, a);
+
+  if (surviveHorde(g, a, zNear, now)) return;
+  if (fleeUpkeep(g, a, zNear, now)) return;
+  if (fightUpkeep(g, a, zNear, now)) return;
+  if (aidOrBetrayAlly(g, a, ally, zNear, now)) return;
+  if (heal(g, a, now)) return;
+  if (avenge(g, a, now)) return;
+  if (prey(g, a, zNear, now)) return;
+  if (formPact(g, a, ally, zNear, now)) return;
+  if (shelter(g, a, zNear, now)) return;
+  if (regroup(g, a, ally, now)) return;
+  if (rerouteOnDanger(g, a, zNear, now)) return;
+  chatter(g, a, zNear, now);
+  if (a.state === 'roam' && a.destLoot?.taken) clearDest(a);
+}
+
+function allyOf(g: Game, a: SimAgent): SimAgent | null {
+  if (a.allyId === null) return null;
+  const p = g.agents[a.allyId];
+  return p && p.allyId === a.id && p.state !== 'dead' ? p : null;
+}
+
+// immediate horde danger: stand and swing, or run
+function surviveHorde(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
   const nearestZ = zNear[0] ?? null;
   const zDist = nearestZ ? Math.hypot(nearestZ.x - a.x, nearestZ.y - a.y) : Infinity;
-
-  // immediate horde danger: stand and swing, or run
-  if (nearestZ && (zDist < 150 || zNear.length >= 3)) {
-    const cornered = zDist < 42;
-    const canFight = zNear.length <= 2 && a.hp > 40;
-    const bold = rnd(100) < a.def.agg * 0.6 + (a.weapon !== 'fists' ? 22 : 0) - zNear.length * 12;
-    if (cornered || (canFight && bold)) {
-      a.state = 'fight'; a.target = nearestZ;
-    } else startFlee(a, now);
-    return;
+  if (!nearestZ || !(zDist < 150 || zNear.length >= 3)) return false;
+  const cornered = zDist < 42;
+  const canFight = zNear.length <= 2 && a.hp > 40;
+  const bold = rnd(100) < a.def.agg * 0.6 + (a.weapon !== 'fists' ? 22 : 0) - zNear.length * 12;
+  if (cornered || (canFight && bold)) {
+    a.state = 'fight'; a.target = nearestZ;
+    if (cornered) say(g, a, 'cornered', now, { p: 40 });
+  } else {
+    startFlee(a, now);
+    if (zNear.length >= 2) say(g, a, 'fleeHorde', now, { p: 30 });
   }
+  return true;
+}
 
-  if (a.state === 'flee') {
-    if (now > a.fleeUntil && !zNear.length) { a.state = 'roam'; a.dest = null; }
-    return;
-  }
+function fleeUpkeep(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
+  if (a.state !== 'flee') return false;
+  if (now > a.fleeUntil && !zNear.length) { a.state = 'roam'; clearDest(a); }
+  return true;
+}
 
-  if (a.state === 'fight' && a.target) {
-    const t = a.target;
-    if (!validFoe(a, t)) { a.state = 'roam'; a.target = null; return; }
-    const d = Math.hypot(t.x - a.x, t.y - a.y);
-    if (t.kind === 'zombie') {
-      // don't stand and trade while the rest of the horde converges on the noise
-      if (zNear.length >= 3 && zDist >= 42) { startFlee(a, now); return; }
-      if (d > 200) { a.state = 'roam'; a.target = null; a.dest = null; }
-    } else {
-      // pvp: give up on runners, save your own skin, mercy from the gentle
-      if (d > 220) { a.state = 'roam'; a.target = null; return; }
-      if (a.hp < 35 && rnd(100) < a.def.cwd) { startFlee(a, now); return; }
-      if (t.state === 'down' && a.def.agg < 50 && Math.random() < 0.6) {
-        a.state = 'roam'; a.target = null;
-      }
+function fightUpkeep(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
+  if (a.state !== 'fight' || !a.target) return false;
+  const t = a.target;
+  if (!validFoe(a, t)) { a.state = 'roam'; a.target = null; return true; }
+  const d = Math.hypot(t.x - a.x, t.y - a.y);
+  const nearestZ = zNear[0] ?? null;
+  const zDist = nearestZ ? Math.hypot(nearestZ.x - a.x, nearestZ.y - a.y) : Infinity;
+  if (t.kind === 'zombie') {
+    // don't stand and trade while the rest of the horde converges on the noise
+    if (zNear.length >= 3 && zDist >= 42) { startFlee(a, now); return true; }
+    if (d > 200) { a.state = 'roam'; a.target = null; clearDest(a); }
+  } else {
+    // pvp: give up on runners, save your own skin, mercy from the gentle
+    if (d > 220) { a.state = 'roam'; a.target = null; return true; }
+    if (a.hp < 35 && rnd(100) < a.def.cwd) { startFlee(a, now); return true; }
+    if (t.state === 'down' && a.def.agg < 50 && Math.random() < 0.6) {
+      a.state = 'roam'; a.target = null;
     }
-    return;
+  }
+  return true;
+}
+
+// an ally in real trouble pulls you in — protection, or the rarest and
+// coldest kind of opportunity
+function aidOrBetrayAlly(g: Game, a: SimAgent, ally: SimAgent | null, zNear: SimZombie[], now: number): boolean {
+  if (!ally) return false;
+  const d = Math.hypot(ally.x - a.x, ally.y - a.y);
+  if (d > 420) return false;
+
+  // the dark path: a downed friend can't stop what happens next
+  if (ally.state === 'down' && d < 300 &&
+      a.def.loy < 45 && a.def.agg > 55 && rnd(1000) < 4) {
+    a.allyId = null; ally.allyId = null;
+    a.exAllyId = ally.id; ally.exAllyId = a.id;
+    a.noPactUntil = ally.noPactUntil = Number.MAX_SAFE_INTEGER;
+    a.state = 'fight'; a.target = ally;
+    a.heat += 8;
+    g.emit({
+      t: 'pact-end', simMs: now, aId: a.id, bId: ally.id,
+      betrayal: true, byId: a.id, aliveLeft: g.livingSurvivors().length,
+    });
+    say(g, a, 'betrayer', now, { priority: true });
+    return true;
   }
 
-  // patch up when it's quiet
-  if (a.hp < 50 && a.medkits > 0) { useMedkit(g, a, now); return; }
+  const pvp = ally.lastAttacker;
+  const pvpThreat = !!(pvp && pvp !== a && pvp.state !== 'dead' && pvp.state !== 'down' &&
+    Math.hypot(pvp.x - a.x, pvp.y - a.y) < 320);
+  const zOnAlly = g.zombiesNear(ally.x, ally.y, 200);
+  const inTrouble = ally.state === 'down' ||
+    (ally.state === 'fight' && (ally.hp < 55 || zOnAlly.length >= 2)) || pvpThreat;
+  if (!inTrouble) return false;
+  if (a.hp < 30 || zNear.length > 3) return false;   // no heroics on fumes
+  if (rnd(100) >= 30 + a.def.loy * 0.5) return false;
 
-  // pvp is rare and personal: grace period first, then grudges
+  if (pvpThreat) {
+    a.state = 'fight'; a.target = pvp!;
+  } else {
+    const z = zOnAlly[0] ?? g.zombiesNear(ally.x, ally.y, 260)[0];
+    if (z) { a.state = 'fight'; a.target = z; }
+    else if (d > 120) {
+      clearDest(a);
+      a.dest = { x: ally.x + rnd(80) - 40, y: ally.y + rnd(80) - 40 };
+    } else return false;
+  }
+  say(g, a, 'defend', now, { p: 45 });
+  return true;
+}
+
+// patch up when it's quiet
+function heal(g: Game, a: SimAgent, now: number): boolean {
+  if (a.hp < 50 && a.medkits > 0) { useMedkit(g, a, now); return true; }
+  return false;
+}
+
+// pvp is rare and personal: grace period first, then grudges
+function avenge(g: Game, a: SimAgent, now: number): boolean {
   const pvpRamp = Math.min(1, now / 90000);
   const grudge = (a.lastAttacker && a.lastAttacker.state !== 'dead' &&
                   a.lastAttacker.state !== 'down') ? a.lastAttacker : null;
   if (grudge && Math.hypot(grudge.x - a.x, grudge.y - a.y) < 300 &&
       rnd(100) < (8 + a.def.agg * 0.1) * pvpRamp) {
     a.state = 'fight'; a.target = grudge;
-    return;
+    return true;
   }
-  // ...then loot disputes and the occasional cold-blooded ambush
+  return false;
+}
+
+// ...then loot disputes and the occasional cold-blooded ambush
+function prey(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
+  const pvpRamp = Math.min(1, now / 90000);
   const rival = g.nearestSurvivor(a, 120);
-  if (rival && !zNear.length) {
+  if (rival && rival.id !== a.allyId && !zNear.length) {
     const contesting = !!a.destLoot && rival.destLoot === a.destLoot;
     const p = (contesting ? 6 : 0.5) * (a.def.agg / 100) * g.escalation() * pvpRamp;
     if (rnd(100) < p) {
       a.state = 'fight'; a.target = rival;
       a.heat += 2;
-      return;
+      return true;
     }
   }
+  return false;
+}
 
-  // hole up when hurt, cowardly, and indoors
+// two managers, no walkers around, enough loyalty in the room: a pact
+function formPact(g: Game, a: SimAgent, ally: SimAgent | null, zNear: SimZombie[], now: number): boolean {
+  if (ally || zNear.length) return false;
+  if (g.pactsDissolved || now < a.noPactUntil || now < 60000) return false;
+  if (g.livingSurvivors().length <= 6) return false;
+  const r = g.nearestSurvivor(a, 220);
+  if (!r || r.allyId !== null || now < r.noPactUntil) return false;
+  if (r.state === 'fight' || r.state === 'flee') return false;
+  if (r === a.lastAttacker || a === r.lastAttacker) return false;
+  const avgLoy = (a.def.loy + r.def.loy) / 2;
+  if (rnd(100) >= avgLoy * 0.055) return false;
+  a.allyId = r.id; r.allyId = a.id;
+  a.heat += 3; r.heat += 3;
+  g.emit({
+    t: 'pact', simMs: now, aId: a.id, bId: r.id,
+    x: (a.x + r.x) / 2, y: (a.y + r.y) / 2,
+  });
+  say(g, a, 'pactForm', now, { priority: true });
+  say(g, r, 'pactReply', now, { priority: true });
+  return true;
+}
+
+// hole up when hurt, cowardly, and indoors
+function shelter(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
   if (a.state === 'hide') {
-    if (a.hp >= 72 || zNear.length) { a.state = 'roam'; a.dest = null; }
-    return;
+    if (a.hp >= 72 || zNear.length) { a.state = 'roam'; clearDest(a); }
+    return true;
   }
   if (a.hp < 55 && a.def.cwd > 55 && poiAt(a.x, a.y) && !zNear.length) {
     a.state = 'hide';
     if (a.bodyId) b2Body_SetLinearVelocity(a.bodyId, new b2Vec2(0, 0));
-    return;
+    say(g, a, 'hide', now, { p: 45 });
+    return true;
   }
+  return false;
+}
 
-  if (a.state === 'roam' && a.destLoot?.taken) { a.dest = null; a.destLoot = null; }
+// drifted apart from the ally: wander back toward them
+function regroup(g: Game, a: SimAgent, ally: SimAgent | null, now: number): boolean {
+  if (!ally || a.state !== 'roam') return false;
+  if (Math.hypot(ally.x - a.x, ally.y - a.y) < 600) return false;
+  if (rnd(100) >= 1.2 + a.def.loy * 0.02) return false;
+  clearDest(a);
+  a.dest = { x: ally.x + rnd(120) - 60, y: ally.y + rnd(120) - 60 };
+  planRoute(g, a);
+  return true;
+}
+
+// reads the street ahead and turns around instead of strolling into a horde
+function rerouteOnDanger(g: Game, a: SimAgent, zNear: SimZombie[], now: number): boolean {
+  if (a.state !== 'roam' || !a.dest || zNear.length) return false;
+  const wp = a.route?.[0] ?? a.dest;
+  const ang = Math.atan2(wp.y - a.y, wp.x - a.x);
+  if (g.dangerAt(a.x + Math.cos(ang) * 230, a.y + Math.sin(ang) * 230) < 2.6) return false;
+  if (rnd(100) >= 40) return false;
+  clearDest(a);
+  say(g, a, 'reroute', now, { p: 25 });
+  return true;
+}
+
+// idle small talk, personality-flavored, rare by design
+function chatter(g: Game, a: SimAgent, zNear: SimZombie[], now: number) {
+  if (zNear.length || (a.state !== 'roam' && a.state !== 'loot')) return;
+  if (rnd(1000) < 2) say(g, a, 'chatter', now);
 }
 
 function validFoe(a: SimAgent, f: SimFoe | null): boolean {
@@ -235,8 +418,8 @@ function validFoe(a: SimAgent, f: SimFoe | null): boolean {
 function startFlee(a: SimAgent, now: number) {
   a.state = 'flee';
   a.target = null;
-  a.dest = null;
-  a.destLoot = null;
+  clearDest(a);
+  a.fleeAngUntil = 0;   // pick a fresh heading immediately
   a.fleeUntil = now + 2000 + rnd(2000);
 }
 
@@ -245,9 +428,9 @@ export function backAwayFrom(a: SimAgent, x: number, y: number, now: number) {
   if (a.state === 'dead' || a.state === 'down') return;
   a.state = 'flee';
   a.target = null;
-  a.dest = null;
-  a.destLoot = null;
+  clearDest(a);
   a.wanderAngle = Math.atan2(a.y - y, a.x - x);
+  a.fleeAngUntil = now + 1200;   // commit to leaving the scene first
   a.fleeUntil = now + 2600 + rnd(1400);
 }
 
@@ -259,6 +442,7 @@ function pickDestination(g: Game, a: SimAgent) {
     const p = g.randomPoi();
     a.dest = { x: p.x + rnd(60) - 30, y: p.y + rnd(40) - 20 };
     a.destLoot = null;
+    planRoute(g, a);
     return;
   }
   const need = (t: LootItem['type']) => {
@@ -269,20 +453,30 @@ function pickDestination(g: Game, a: SimAgent) {
       case 'machete': return a.weapon !== 'machete' ? 1.8 : 0;
     }
   };
+  const ally = allyOf(g, a);
+  const dWeight = 0.3 + a.def.cwd * 0.006;   // cowards mind the crowd more
   const scored = items
-    .map(L => ({ L, s: need(L.type) / (100 + Math.hypot(L.x - a.x, L.y - a.y)) }))
+    .map(L => {
+      let s = need(L.type) / (100 + Math.hypot(L.x - a.x, L.y - a.y));
+      s /= 1 + g.dangerAt(L.x, L.y) * dWeight;   // contested ground scores low
+      if (ally) {   // gentle gravity toward loot near the ally
+        const ad = Math.hypot(L.x - ally.x, L.y - ally.y);
+        s *= 1 + Math.max(0, 1 - ad / 900) * (a.def.loy / 250);
+      }
+      return { L, s };
+    })
     .sort((x, y) => y.s - x.s);
   const top = scored.slice(0, 3);
   const pickItem = top[rnd(top.length) | 0].L;
   a.dest = { x: pickItem.x, y: pickItem.y };
   a.destLoot = pickItem;
+  planRoute(g, a);
 }
 
 function collectLoot(g: Game, a: SimAgent, now: number) {
   const L = a.destLoot;
   a.state = 'roam';
-  a.dest = null;
-  a.destLoot = null;
+  clearDest(a);
   if (!L || L.taken) return;
   L.taken = true;
   switch (L.type) {
@@ -295,6 +489,9 @@ function collectLoot(g: Game, a: SimAgent, now: number) {
     case 'machete': a.weapon = 'machete'; break;
   }
   a.heat += L.type === 'machete' ? 4 : 1;
+  if (L.type === 'machete') say(g, a, 'gotWeapon', now, { priority: true });
+  else if (L.type === 'bat') say(g, a, 'gotWeapon', now, { p: 45 });
+  else say(g, a, 'gotMeds', now, { p: 22 });
   g.emitNoise(a.x, a.y, 110, now);
   g.emit({ t: 'loot', simMs: now, id: a.id, lootId: L.id, type: L.type, at: L.at, x: L.x, y: L.y });
 }
@@ -302,6 +499,7 @@ function collectLoot(g: Game, a: SimAgent, now: number) {
 function useMedkit(g: Game, a: SimAgent, now: number) {
   a.medkits--;
   a.hp = Math.min(100, a.hp + 45);
+  say(g, a, 'healed', now, { p: 35 });
   g.emitNoise(a.x, a.y, 70, now);
   g.emit({ t: 'medkit', simMs: now, id: a.id });
 }
@@ -385,6 +583,7 @@ function knockdown(g: Game, a: SimAgent, from: SimFoe, now: number) {
   a.downUntil = now + 6000 + rnd(6000);
   a.heat += 9;
   if (from.kind === 'survivor') from.knockdowns++;
+  say(g, a, 'downed', now, { priority: true });
   g.emit({
     t: 'knockdown', simMs: now, id: a.id, x: a.x, y: a.y,
     byKind: from.kind, byId: from.id,
@@ -398,6 +597,7 @@ function recover(g: Game, a: SimAgent, now: number) {
   a.state = 'flee';
   a.fleeUntil = now + 2500;
   a.heat += 4;
+  say(g, a, 'recovered', now, { priority: true });
   g.emit({ t: 'recover', simMs: now, id: a.id });
 }
 
@@ -409,7 +609,11 @@ export function killAgent(g: Game, a: SimAgent, by: SimFoe | null, cause: DeathC
   if (a.bodyId) g.releaseBody(a.bodyId);
   a.bodyId = null;
 
-  if (by && by.kind === 'survivor') { by.kills++; backAwayFrom(by, a.x, a.y, now); }
+  if (by && by.kind === 'survivor') {
+    by.kills++;
+    say(g, by, 'finishedRival', now, { priority: true });
+    backAwayFrom(by, a.x, a.y, now);
+  }
   if (by && by.kind === 'zombie') by.revengeKills++;
   g.onAgentDeath(a, by, cause, now);
 }

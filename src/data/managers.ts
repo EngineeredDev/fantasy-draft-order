@@ -3,13 +3,15 @@
 // dossier in data/dossiers/ (managers-seed.json has the raw numbers).
 // Stats are 0-100, derived from 14 seasons of history (formulas in the seed
 // JSON) and drive the agent state machine — hand-tune freely before the show:
-//   agg — how eagerly they pick fights        loy — unused until alliances (deferred)
+//   agg — how eagerly they pick fights        loy — pact formation, defense, betrayal
 //   lck — dodge/crit/recovery rolls           cwd — how readily they flee when hurt
 // hc — Horror City character number 1-32 (avoid 31/32: no face art). Casting
 // and colors are STILL placeholders; Matt reassigns looks in Phase 6 via
 // assets/hc-picker.html. The two real-life Nicks: NEVANS (Yahoo "Nick", the
 // Jets fan) and NIZ (Yahoo "nick", Martin's Italy travel buddy) — names per
 // Matt, 2026-07-19.
+import type { QuipTrigger } from '../sim/speech.ts';
+
 export interface Manager {
   name: string;
   yahoo: string;  // exact Yahoo nickname = dossier key
@@ -20,6 +22,10 @@ export interface Manager {
   loy: number;
   lck: number;
   cwd: number;
+  // optional per-manager speech-bubble lines (≤ ~24 chars), merged into the
+  // shared pools at double weight — Matt's Phase 6 lore pass fills these
+  // (see src/sim/speech.ts for the trigger list)
+  quips?: Partial<Record<QuipTrigger, string[]>>;
 }
 
 export const MANAGERS: Manager[] = [

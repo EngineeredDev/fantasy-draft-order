@@ -40,6 +40,7 @@ export class OutbreakScene extends Phaser.Scene {
   views!: AgentView[];
   zViews!: Map<number, ZombieView>;
   lootSprites!: Map<number, Phaser.GameObjects.Image>;
+  bubbles = new Map<number, { box: Phaser.GameObjects.Container; born: number; dur: number }>();
   built = false;
 
   decals!: Phaser.GameObjects.RenderTexture;
@@ -160,6 +161,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
 
     this.feedEl.innerHTML = '';
+    this.bubbles.clear();   // scene restart: the old objects died with the scene
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
@@ -284,6 +286,20 @@ export class OutbreakScene extends Phaser.Scene {
       }
       case 'medkit':
         this.feed(`<b>${MANAGERS[e.id].name}</b> patched up with a med kit`, 'good');
+        break;
+      case 'pact':
+        this.feed(`🤝 <b>${MANAGERS[e.aId].name}</b> + <b>${MANAGERS[e.bId].name}</b> — alliance formed`, 'good');
+        break;
+      case 'pact-end':
+        if (e.betrayal) {
+          const victim = e.byId === e.aId ? e.bId : e.aId;
+          this.feed(`🔪 BETRAYAL — <b>${MANAGERS[e.byId!].name}</b> turns on <b>${MANAGERS[victim].name}</b>`, 'kill');
+        } else {
+          this.feed(`the <b>${MANAGERS[e.aId].name}</b> + <b>${MANAGERS[e.bId].name}</b> alliance dissolves`, 'event');
+        }
+        break;
+      case 'speech':
+        if (!catchUp) this.showBubble(e.id, e.text, e.mood);
         break;
       case 'zkill': {
         if (!catchUp) this.sfx.squelch(this.sfxGain(e.x, e.y));
@@ -474,8 +490,51 @@ export class OutbreakScene extends Phaser.Scene {
     this.labelScale = Math.max(1, 0.9 / this.cameras.main.zoom);
     for (const v of this.views) v.sync(w.simNow, this.labelScale);
     for (const v of this.zViews.values()) v.sync(w.simNow, this.labelScale);
+    this.updateBubbles();
     this.drawMinimap();
     this.updateRail();
+  }
+
+  // ---------- speech bubbles ----------
+
+  private showBubble(id: number, text: string, mood: string) {
+    this.bubbles.get(id)?.box.destroy();
+    this.bubbles.delete(id);
+    const a = this.sim.agents[id];
+    if (!a || a.state === 'dead' || a.risen) return;
+    const edges: Record<string, number> = {
+      panic: 0xe2422c, boast: 0x8fe23f, grim: 0x8fa084, chat: 0xd8d4c2,
+    };
+    const edge = edges[mood] ?? 0xd8d4c2;
+    const t = this.add.text(0, -4, text, {
+      fontFamily: 'Menlo, monospace', fontSize: '9px', color: '#e9e5d3',
+      wordWrap: { width: 130 },
+    }).setResolution(3).setOrigin(0.5, 1);
+    const bw = t.width + 10, bh = t.height + 7;
+    const gfx = this.add.graphics();
+    gfx.fillStyle(0x0d120c, 0.88);
+    gfx.fillRoundedRect(-bw / 2, -bh, bw, bh, 3);
+    gfx.fillTriangle(-4, -1, 4, -1, 0, 5);   // tail down toward the speaker
+    gfx.lineStyle(1, edge, 0.9);
+    gfx.strokeRoundedRect(-bw / 2, -bh, bw, bh, 3);
+    const box = this.add.container(a.x, a.y - 56, [gfx, t]).setDepth(3200);
+    this.bubbles.set(id, { box, born: this.realNow, dur: 2400 + text.length * 45 });
+  }
+
+  private updateBubbles() {
+    const ls = this.labelScale;
+    for (const [id, b] of this.bubbles) {
+      const a = this.sim.agents[id];
+      const age = this.realNow - b.born;
+      if (age > b.dur || !a || a.state === 'dead' || a.risen) {
+        b.box.destroy();
+        this.bubbles.delete(id);
+        continue;
+      }
+      // ride above the name tag, which counter-scales against the zoom
+      b.box.setPosition(a.x, a.y - 56 - 16 * (ls - 1)).setScale(ls);
+      b.box.setAlpha(age < 120 ? age / 120 : age > b.dur - 350 ? (b.dur - age) / 350 : 1);
+    }
   }
 
   // distance falloff for positional SFX: full near the camera, faint far away

@@ -8,6 +8,7 @@ import type { DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 
 export type WorldEventKind = 'supply' | 'breach' | 'blackout';
+export type SpeechMood = 'panic' | 'grim' | 'boast' | 'chat';
 
 export type SimEvent =
   // combat — drives blood/tint/sfx/shake and the attention tracker
@@ -23,6 +24,7 @@ export type SimEvent =
   | { t: 'death'; simMs: number; id: number; x: number; y: number; cause: DeathCause;
       byKind: 'survivor' | 'zombie' | null; byId: number | null;
       byLabel: string | null;                   // "☠ DAVE" / killer name, obit-card ready
+      betrayal: boolean;                        // finished by their own ex-ally
       elimNo: number; pickNo: number; simSec: number;
       zKills: number; kills: number; weapon: Weapon;
       aliveLeft: number }
@@ -34,6 +36,13 @@ export type SimEvent =
   | { t: 'loot'; simMs: number; id: number; lootId: number; type: LootType; at: string;
       x: number; y: number }
   | { t: 'medkit'; simMs: number; id: number }
+  // alliances — pacts form in the mid-game, dissolve (or turn) near the end
+  | { t: 'pact'; simMs: number; aId: number; bId: number; x: number; y: number }
+  | { t: 'pact-end'; simMs: number; aId: number; bId: number;
+      betrayal: boolean; byId: number | null;   // who turned, if anyone
+      aliveLeft: number }
+  // speech bubbles — a sight gag, never read by the booth
+  | { t: 'speech'; simMs: number; id: number; text: string; mood: SpeechMood }
   // population
   | { t: 'zspawn'; simMs: number; zid: number; x: number; y: number;
       named: NamedZombie | null; skinSeed: number }

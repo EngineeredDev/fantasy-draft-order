@@ -37,8 +37,18 @@ export function boothTextFor(e: SimEvent): BoothEv | null {
     }
     case 'death': {
       const byText = e.cause === 'revenge' ? ` by zombie ${e.byLabel}`
+        : e.cause === 'finished' && e.betrayal ? ` by ${e.byLabel} — their own ALLY, a full betrayal`
         : e.cause === 'finished' ? ` by ${e.byLabel}` : '';
       return { kind: 'death', text: `${name(e.id)} was ELIMINATED (№${e.elimNo} of 14, cause: ${e.cause}${byText}) — pick №${e.pickNo} locked.` };
+    }
+    case 'pact':
+      return { kind: 'pact', text: `ALLIANCE — ${name(e.aId)} and ${name(e.bId)} just teamed up, watching each other's backs... for now.` };
+    case 'pact-end': {
+      if (e.betrayal) {
+        const victim = e.byId === e.aId ? e.bId : e.aId;
+        return { kind: 'betrayal', text: `BETRAYAL! With ${e.aliveLeft} left, ${name(e.byId!)} just turned on their own ally ${name(victim)}!` };
+      }
+      return { kind: 'pact-end', text: `With ${e.aliveLeft} left, the ${name(e.aId)}–${name(e.bId)} alliance is OVER — every manager for themselves now.` };
     }
     case 'siren':
       return { kind: 'siren', text: `FINAL SIREN — only ${e.alive.length} managers left (${e.alive.join(', ')}) and the ENTIRE horde is converging on them.` };

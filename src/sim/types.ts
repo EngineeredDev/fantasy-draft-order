@@ -36,14 +36,21 @@ export interface SimAgent {
   medkits: number;
   weapon: Weapon;
 
+  allyId: number | null;    // mutual pact partner (manager index)
+  exAllyId: number | null;  // who they betrayed / were betrayed by
+  noPactUntil: number;      // cooldown after a pact ends
+
   dest: { x: number; y: number } | null;
   destLoot: LootItem | null;
+  route: { x: number; y: number }[] | null;   // road waypoints toward dest
   lootUntil: number;
 
   nextDecision: number;
   nextAttack: number;
   stunUntil: number;
   fleeUntil: number;
+  fleeAngUntil: number;     // cached danger-aware flee heading expires then
+  nextQuip: number;         // speech-bubble per-agent cooldown
   downUntil: number;
   finishHits: number;
   wanderAngle: number;

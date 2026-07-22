@@ -20,6 +20,8 @@ import { EventBus, type SimEvent } from './events.ts';
 import { updateAgent } from './agentSys.ts';
 import { updateZombie } from './zombieSys.ts';
 import { WorldEventsSys } from './worldEventsSys.ts';
+import { DangerField } from './danger.ts';
+import { say } from './speech.ts';
 
 // what the presentation layer is doing to time: killcam slow-mo, frozen cards,
 // pregame hold. The sim multiplies it in; world events also check the flag so
@@ -46,12 +48,16 @@ export class Game {
   elimOrder: SimAgent[] = [];
   finale: { winner: SimAgent; allDead: boolean } | null = null;
   flare: { x: number; y: number; until: number } | null = null;
+  pactsDissolved = false;   // endgame: alliances are over, for good
+  lastQuipAt = 0;           // global speech-bubble spacing (see speech.ts)
 
   readonly bus = new EventBus();
+  readonly danger = new DangerField();
 
   private deadBodies: b2BodyId[] = [];
   private worldEvents = new WorldEventsSys();
   private lastScentMsg = 0;
+  private nextDangerAt = 0;
   private nextZombieAt = 8000;
   private nextZid = 0;
   private nextLootId = 0;
@@ -200,8 +206,10 @@ export class Game {
       target: null, lastAttacker: null,
       kills: 0, zKills: 0, knockdowns: 0, deathCause: null, risen: false, heat: 0,
       medkits: 0, weapon: 'fists',
-      dest: null, destLoot: null, lootUntil: 0,
+      allyId: null, exAllyId: null, noPactUntil: 0,
+      dest: null, destLoot: null, route: null, lootUntil: 0,
       nextDecision: rnd(400), nextAttack: 0, stunUntil: 0, fleeUntil: 0, downUntil: 0,
+      fleeAngUntil: 0, nextQuip: 15000 + rnd(20000),
       finishHits: 0, wanderAngle: rnd(Math.PI * 2), facing: 0,
       navX: 0, navY: 0, navAt: 0, detourUntil: 0, detourAngle: 0,
       bodyId: this.makeBody(x, y),
@@ -240,17 +248,28 @@ export class Game {
     this.simNow += dt * 1000;
     const now = this.simNow;
 
-    if (!this.ended && now - this.lastDamage > STALL_MS) {
-      // anti-stall: the horde catches a scent and converges
+    // anti-stall: the horde catches a scent and converges. Danger-aware
+    // survivors can keep out of sight range indefinitely, so the scent must
+    // be a real cross-map pursuit: the target itself drops past 420px on the
+    // next zombie think, but the noise beacon at the survivor's position
+    // keeps the walker traveling there. Endgame lulls get a shorter fuse.
+    const stallMs = this.agents.length - this.elimOrder.length <= 4 ? 12000 : STALL_MS;
+    if (!this.ended && now - this.lastDamage > stallMs) {
       this.lastDamage = now;
       for (const z of this.zombies) {
         if (z.state !== 'dead' && !z.target) {
-          z.target = this.nearestSurvivorTo(z.x, z.y, 1e5);
+          const s = this.nearestSurvivorTo(z.x, z.y, 1e5);
+          if (s) { z.target = s; z.noiseX = s.x; z.noiseY = s.y; }
         }
       }
       const announce = now - this.lastScentMsg > 30000;
       if (announce) this.lastScentMsg = now;
       this.emit({ t: 'scent', simMs: now, announce });
+    }
+
+    if (now >= this.nextDangerAt) {
+      this.nextDangerAt = now + 400;
+      this.danger.update(this.zombies);
     }
 
     for (const a of this.agents) updateAgent(this, a, dt, now);
@@ -294,13 +313,14 @@ export class Game {
     const alive = this.livingSurvivors();
     let x = 40, y = 40;
     if (alive.length > 0 && alive.length <= 4) {
-      // endgame: spawn on a ring around the survivors and squeeze
-      const cx = alive.reduce((s, a) => s + a.x, 0) / alive.length;
-      const cy = alive.reduce((s, a) => s + a.y, 0) / alive.length;
+      // endgame: ring a random survivor and squeeze. The centroid of four
+      // spread survivors is empty ground — pressure has to land on SOMEONE,
+      // including the ones camping the quiet woods.
+      const anchor = alive[rnd(alive.length) | 0];
       const ang = Math.random() * Math.PI * 2;
       const r = 600 + Math.random() * 300;
-      x = clamp(cx + Math.cos(ang) * r, 40, MAP_W - 40);
-      y = clamp(cy + Math.sin(ang) * r, 40, MAP_H - 40);
+      x = clamp(anchor.x + Math.cos(ang) * r, 40, MAP_W - 40);
+      y = clamp(anchor.y + Math.sin(ang) * r, 40, MAP_H - 40);
     } else {
       // creep in from the treeline ringing town (not the far map edges — the
       // deep woods stay sparse; reinforcements reach the action at the old rate)
@@ -324,7 +344,10 @@ export class Game {
     a.risen = true;   // the body got up — the renderer hides the corpse
     const z = this.spawnZombieAt(a.x, a.y, { index: a.id, name: a.name });
     const near = this.nearestSurvivorTo(a.x, a.y, 400);
-    if (near) near.heat += 5;
+    if (near) {
+      near.heat += 5;
+      say(this, near, 'riseSeen', now, { priority: true, name: a.name });
+    }
     this.emit({ t: 'rise', simMs: now, id: a.id, zid: z.id, x: a.x, y: a.y });
   }
 
@@ -336,14 +359,59 @@ export class Game {
     const byLabel = cause === 'revenge' && by?.kind === 'zombie' && by.named ? '☠ ' + by.named.name
       : cause === 'finished' && by?.kind === 'survivor' ? by.name : null;
 
+    // the pact dies with them; the survivor remembers who did this
+    if (a.allyId !== null) {
+      const partner = this.agents[a.allyId];
+      a.allyId = null;
+      if (partner && partner.allyId === a.id) {
+        partner.allyId = null;
+        partner.heat += 4;
+        if (by && by.kind === 'survivor' && by !== partner) partner.lastAttacker = by;
+        if (partner.state !== 'dead' && partner.state !== 'down') {
+          say(this, partner, 'allyDown', now, { priority: true });
+        }
+      }
+    }
+
     const alive = this.agents.filter(x => x.state !== 'dead');
     this.emit({
       t: 'death', simMs: now, id: a.id, x: a.x, y: a.y, cause,
       byKind: by?.kind ?? null, byId: by?.id ?? null, byLabel,
+      betrayal: cause === 'finished' && by?.kind === 'survivor' && a.exAllyId === by.id,
       elimNo, pickNo: 15 - elimNo, simSec: now / 1000 | 0,
       zKills: a.zKills, kills: a.kills, weapon: a.weapon,
       aliveLeft: alive.length,
     });
+
+    // endgame: pacts don't survive the stretch run — they dissolve, or turn
+    if (!this.pactsDissolved && alive.length <= 5 && alive.length > 1) {
+      this.pactsDissolved = true;
+      for (const s of alive) {
+        if (s.allyId === null) continue;
+        const partner = this.agents[s.allyId];
+        if (!partner || partner.allyId !== s.id) { s.allyId = null; continue; }
+        s.allyId = partner.allyId = null;
+        s.noPactUntil = partner.noPactUntil = Number.MAX_SAFE_INTEGER;
+        const [lo, hi] = s.def.loy <= partner.def.loy ? [s, partner] : [partner, s];
+        const close = Math.hypot(lo.x - hi.x, lo.y - hi.y) < 520;
+        if (close && rnd(100) < (100 - lo.def.loy) * 0.5) {
+          lo.exAllyId = hi.id; hi.exAllyId = lo.id;
+          lo.state = 'fight'; lo.target = hi; lo.heat += 9;
+          hi.lastAttacker = lo;
+          this.emit({
+            t: 'pact-end', simMs: now, aId: s.id, bId: partner.id,
+            betrayal: true, byId: lo.id, aliveLeft: alive.length,
+          });
+          say(this, lo, 'betrayer', now, { priority: true });
+          say(this, hi, 'betrayed', now, { priority: true });
+        } else {
+          this.emit({
+            t: 'pact-end', simMs: now, aId: s.id, bId: partner.id,
+            betrayal: false, byId: null, aliveLeft: alive.length,
+          });
+        }
+      }
+    }
 
     // the dead don't rise right away — the fever needs time to finish its work,
     // and the killer needs time to clear the scene
@@ -352,6 +420,7 @@ export class Game {
     if (!this.sirenOn && alive.length <= 3 && alive.length > 1) {
       this.sirenOn = true;
       this.emit({ t: 'siren', simMs: now, alive: alive.map(x => x.name) });
+      for (const s of alive) say(this, s, 'siren', now, { p: 45 });
     }
     if (alive.length <= 1 && !this.ended) {
       // freeze the hunt now; the winner banner waits for the last ceremony
@@ -396,6 +465,11 @@ export class Game {
       else if (a.state === 'hide') doing = 'holed up';
       else if (a.state === 'loot') doing = 'scavenging';
       else doing = 'on the move';
+      const mate = a.allyId !== null ? this.agents[a.allyId] : null;
+      if (rank === 0 && mate && mate.state !== 'dead' &&
+          Math.hypot(mate.x - a.x, mate.y - a.y) < 420) {
+        doing += ` alongside ally ${mate.name}`;
+      }
       if (a.hp <= 40) rank++;
       return { rank, s: `${a.name}: ${doing} at ${where}${a.hp <= 50 ? ` (hp ${a.hp | 0})` : ''}` };
     }).sort((x, y) => y.rank - x.rank);
@@ -451,6 +525,12 @@ export class Game {
 
   emitNoise(x: number, y: number, r: number, now: number) {
     this.noises.push({ x, y, r, until: now + 2500 });
+  }
+
+  // horde density around a point (see DangerField) — flee steering, loot
+  // scoring and the roam reroute rule all read this
+  dangerAt(x: number, y: number): number {
+    return this.danger.at(x, y);
   }
 
   noiseFor(x: number, y: number, now: number): Noise | null {

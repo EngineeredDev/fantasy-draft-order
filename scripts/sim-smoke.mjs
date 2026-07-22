@@ -25,9 +25,12 @@ for (let run = 1; run <= runs; run++) {
   if (minPair < 300) fail(`spawns bunched: closest pair ${minPair | 0}px`);
 
   const deaths = [];
-  const events = { hit: 0, knockdown: 0, rise: 0, worldevent: 0, zspawn: 0 };
+  const events = { hit: 0, knockdown: 0, rise: 0, worldevent: 0, zspawn: 0,
+    pact: 0, 'pact-end': 0, speech: 0 };
+  let betrayals = 0;
   game.bus.on(e => {
     if (e.t === 'death') deaths.push(e);
+    if (e.t === 'pact-end' && e.betrayal) betrayals++;
     if (e.t in events) events[e.t]++;
   });
 
@@ -74,10 +77,24 @@ for (let run = 1; run <= runs; run++) {
     }
   }
   if (events.hit === 0 || events.zspawn === 0) fail('suspiciously quiet match');
+  if (events.speech === 0) fail('nobody said anything — speech system dead');
+  if (events.speech > (game.simNow / 60000) * 25) {
+    fail(`speech spam: ${events.speech} bubbles in ${(game.simNow / 60000).toFixed(1)} min`);
+  }
+  // every pact must be resolved by match end (dissolution or a partner death)
+  for (const a of game.agents) {
+    if (a.allyId !== null) fail(`${a.name} still allied at match end`);
+  }
+  if (events['pact-end'] > events.pact) fail('more pact-ends than pacts');
+  // pacing guard: alliances/defense must not stretch the show past its band
+  if (game.simNow > 28 * 60 * 1000) {
+    fail(`match ran ${(game.simNow / 60000).toFixed(1)} sim-min — pacing regression`);
+  }
 
   console.log(`SMOKE OK (run ${run}): winner=${finale.winner.name}${finale.allDead ? ' (fell last)' : ''} ` +
     `in ${(game.simNow / 60000).toFixed(1)} sim-min · ${deaths.length} elims · ` +
     `hits=${events.hit} downs=${events.knockdown} rises=${events.rise} worldevents=${events.worldevent} ` +
+    `· pacts=${events.pact} betrayals=${betrayals} quips=${events.speech} ` +
     `· ${(wallMs / 1000).toFixed(1)}s wall`);
   game.destroy();
 }
