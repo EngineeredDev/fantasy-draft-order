@@ -552,6 +552,50 @@ we rethink before investing further.
       FULL match; browser pass confirmed producer + plain-obs start, [R]
       round-trip, pregame tapes, and the delayed view's "on air in Ns"
       countdown after a lobby start.
+- [x] **Agent AI v2 — universal smarts + alliances + speech bubbles (SHIPPED
+      2026-07-22; Matt picked items 1/2/4/5 from the expansion exploration —
+      item/zombie/specials ideas parked in `ideas.md`).** Four universal AI
+      upgrades plus a sight gag, all pure-sim:
+      (1) *Decision ladder* — think() is now ordered rules over one shared
+      perception pass (survive → flee/fight upkeep → ally aid → heal → grudge
+      → prey → pact → shelter → regroup → reroute → chatter); tuned numbers
+      unchanged, new behaviors are one rule each.
+      (2) *Danger awareness* — `DangerField` (320px cell grid of living
+      walkers, 400ms cadence, bilinear-sampled): flee headings pick quiet
+      ground from 7 candidates (cowards look farther), loot scoring divides
+      by local danger (cwd-weighted), roam reroutes away from hordes ahead.
+      (3) *Alliances & betrayal* — the dormant `loy` stat finally drives play:
+      mid-game pacts (mutual `allyId`, 60s grace, window closes ≤6 alive),
+      travel-together loot gravity + regroup, ally defense (joins fights vs
+      swarms and pvp attackers), auto-dissolution at ≤5 alive with
+      loyalty-rolled BETRAYAL (lower-loy partner turns if close), rare
+      finish-a-downed-ally dark path (loy<45 agg>55), ally-death grudges;
+      `pact`/`pact-end` events → booth lines + feed, death event gained
+      `betrayal` flag, tableau says "alongside ally X".
+      (4) *Road travel* — closed-form routing over the 3-band road network
+      (highway + two avenues), taken only when ≤1.35× direct distance; woods
+      walk-ins file down the highway past the checkpoints.
+      (5) *Speech bubbles* — authored quip bank (`speech.ts`, 21 triggers,
+      personality-split chatter, `Manager.quips` hook for Matt's Phase 6
+      lines), sim-side rate limits (per-agent 12–20s + 2.8s global; story
+      beats bypass), `speech` events → renderer bubbles (mood-colored border,
+      counter-scaled with labels, replaced-per-agent, fade). Booth never
+      reads them.
+      PACING: first build stalled endgames at alive=4 (danger-smart agents
+      orbited the empty quiet); fixed by ringing a RANDOM survivor (not the
+      centroid), giving scent convergence real cross-map pursuit via noise
+      beacons, and a 12s endgame stall fuse. Measured vs baseline: runtime
+      10–17 sim-min (was 7–11, band intact), death mix unchanged (~27% pvp
+      vs 23% baseline), pacts 4–7/match, betrayal ~1 in 3 matches, quips
+      ~12/min. sim-smoke now asserts speech alive + spam cap + no dangling
+      pacts + ≤28min pacing guard. Verified: checks green, 6× sim-smoke,
+      broadcast-smoke + FULL (13 deaths/21 cards/14 locks with pact+speech
+      events on the wire), live browser pass (mock sidecar, zero credits):
+      bubble render, 🤝 alliance feed line, cards/killcams unaffected.
+      NOTE: quick (non-FULL) broadcast-smoke's 75s window is now marginal —
+      first blood lands 0.8–2.9 sim-min, so a slow open can miss it; FULL is
+      authoritative. Speech cadence knobs: `GLOBAL_GAP_MS`/per-agent cooldown
+      in speech.ts, per-trigger `p` at call sites.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)
@@ -567,7 +611,9 @@ we rethink before investing further.
 ## Deferred backlog (good ideas, later years)
 
 - Purgatory pit — first 3–4 eliminated fight in a side arena for the order of picks 11–14
-- Alliances & betrayal — pacts, guaranteed endgame breaks, grudge memory
+- ~~Alliances & betrayal~~ — SHIPPED 2026-07-22 (Agent AI v2, above)
+- Expanded loot / zombie variants / specials-as-world-events — full designs in `ideas.md`
+  (guns approved-in-spirit, runner/screamer/brute/glower variants, escalation acts)
 - AI director camera — interest-scored auto camera, split-screen for simultaneous fights
 - Betting-influenced nudges (NBA-lottery flavor) — prop winnings buy tiny odds tweaks, only if the league opts in
 - Persistent cross-year lore — rivalry records, hall of fame, championship banners in the map
