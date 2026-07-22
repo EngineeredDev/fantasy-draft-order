@@ -138,6 +138,17 @@ export class Booth {
   update(renderClock: number) {
     this.rc = renderClock;
 
+    // a due hot line owns this moment: untagged chatter scheduled BEFORE the
+    // beat that is still pending slid past it (the server only retracts lines
+    // scheduled AFTER a beat, and the mid-word cut only stops the line that's
+    // playing) — drop it, so the stinger hands straight to the live call
+    // instead of to leftover banter
+    let beatAt = -Infinity;
+    for (const L of this.lines) if (L.hot && L.airAt <= this.rc && L.airAt > beatAt) beatAt = L.airAt;
+    if (beatAt > -Infinity) {
+      this.lines = this.lines.filter(L => L.hot || L.tag || L.s === 'pa' || L.airAt > beatAt);
+    }
+
     // a due cut line interrupts playing banter at exactly its moment
     if (this.speaking && !this.speaking.tag) {
       const cutter = this.lines.find(L => L.cut && L.airAt <= this.rc);

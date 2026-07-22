@@ -399,6 +399,31 @@ we rethink before investing further.
         4) ElevenLabs read "NIZ" as N-I-Z — TTS-only respell table in
         `sidecar/tts.ts` (`NIZ`→"Nizz", applied to render text + cache key,
         never captions; phoneme tags unsupported on v3/Flash-2.5).
+  - [x] Backlog pass (Matt's 2nd viewing, 2026-07-22): three leaks behind
+        "booth trips over itself in dense action" — 1) cutaway live call had
+        no staleness guard and re-stamped its own airAt (`max(callAt, now)`),
+        so a slow hot-lane render aired a "RIGHT NOW" call up to 15s late and
+        `who` dragged the camera back to the old subject; now >6s
+        (CUT_STALE_MS) past the beat → `cutFizzled()`: drop, hand ev to the
+        banter buffer (past tense), rewind lastCutAt (+15s not full 45s gap)
+        and lastBanterAt (~8s) so the air refills. 2) banter that SLID past a
+        cutaway beat escaped both nets (server retracts only post-beat airAt;
+        client cut only stops the PLAYING line) and aired right after the
+        stinger — Booth.update() now purges pending untagged non-hot/pa lines
+        scheduled at or before any due hot line's airAt. 3) banter buffer
+        re-served covered/stale events — deaths now clear the buffer and never
+        enter it (the ceremony IS the coverage); hot/knockdown items older
+        than 25 sim-sec age out at banter time. Plus voice-shape variety:
+        eulogies pick shapes (marquee deaths — first blood, PvP, elimNo≥11,
+        kills≥2 — get the full mort/brick/howie/brick; mid-pack rolls
+        45% mort+brick, 35% mort+howie, 20% full; howie's roast now reacts to
+        Brick's line, not the death), world-event reactions are mostly solo
+        (35% brick / 25% howie / 40% exchange where the 2nd line answers the
+        1st), banter prompt asks one voice to carry with replies not
+        re-takes. Verified: 16-assertion synthetic suite (fake-clock Director
+        + DOM-stub Booth), checks, both smokes, full-match run, probe (cards
+        still 400ms-anchored, cold open intact). Zero TTS credits spent; the
+        real-voice dress rehearsal is still owed.
 - [ ] **Phase 5 — Betting & companion site**
   - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
   - [ ] Magic-link identity; pregame prediction form (rank all 14)

@@ -35,6 +35,7 @@ export interface Tape { name: string; lines: Line[] }
 const BANTER_GAP_MS = 30000;      // min stream ms between play-by-play calls — dead air is a feature
 const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
 const CUT_GAP_MS = 45000;         // min stream ms between mid-sentence cutaways — rare enough to land
+const CUT_STALE_MS = 6000;        // a "RIGHT NOW" call older than this is tape delay, not live
 
 const pick = <T,>(a: T[]): T => a[Math.random() * a.length | 0];
 // unambiguous duration for LLM prompts — "1:12" once got read as one HOUR twelve
@@ -274,6 +275,12 @@ export class Director {
     if (ev.kind === 'death') {
       const m = this.managers.find(x => ev.text.includes(x.name) && !this.dead.has(x.name));
       if (m) this.dead.set(m.name, 15 - this.dead.size - 1);
+      // the ceremony IS the coverage: killcam + obit card retell this death,
+      // and everything buffered before it is ancient news by the time the
+      // card closes. Deaths never reach the banter buffer — after the
+      // ceremony the booth moves forward, not back.
+      this.buffer = [];
+      return;
     }
     if (ev.kind === 'rise') {
       const m = this.managers.find(x => ev.text.includes(x.name));
@@ -299,9 +306,13 @@ export class Director {
     if (now < this.lastAirEnd + 1500) return;      // someone is still talking
     const gap = this.buffer.length ? BANTER_GAP_MS : BANTER_GAP_MS * 2;
     if (now - this.lastBanterAt < gap) return;
-    const events = this.buffer.splice(0);
+    const state = this.deps.state();
+    // present-tense action beats age badly — a "getting swarmed" from 40s ago
+    // reads as live. Old hot/knockdown items fall out; the rest is context.
+    const events = this.buffer.splice(0).filter(e =>
+      (e.kind !== 'hot' && e.kind !== 'knockdown') || state.simSec - e.simSec <= 25);
     this.lastBanterAt = now;
-    void this.banter(events, this.deps.state());
+    void this.banter(events, state);
   }
 
   // ---- generation ----
@@ -369,7 +380,9 @@ export class Director {
         : '\n(quiet stretch — no new incidents)\n')
       + `\nYou are live NOW. Lead with what is on screen this second, present tense. `
       + `Recent happenings get past tense, and only if they earn it. A quiet stretch `
-      + `gets one line of color or lore, not manufactured panic. 1-2 lines total.`;
+      + `gets one line of color or lore, not manufactured panic. 1-2 lines total. `
+      + `Usually ONE voice carries a segment — vary who leads. If you write two lines, `
+      + `the second answers the first, never a second take on the same subject.`;
     const authored = this.deps.streamNow();
     try {
       const lines = await this.gen(user, 300);
@@ -430,20 +443,43 @@ export class Director {
       await voiceLines(lines, this.deps.log, true, true);
       // the beat led straight to a kill — the obit card owns the air now
       if (this.eulogies > 0) { this.deps.log('cutaway call dropped — a death intervened'); return; }
+      if (this.deps.streamNow() - beat.streamAt > CUT_STALE_MS) { this.cutFizzled(ev, 'went stale in render'); return; }
       this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true, who });
     } catch (err) {
       this.deps.log(`cutaway call failed (${err}) — speaking the raw event`);
       if (this.eulogies > 0) return;
+      if (this.deps.streamNow() - beat.streamAt > CUT_STALE_MS) { this.cutFizzled(ev, 'failed too late to replace'); return; }
       const lines = await voiceLines([{ s: 'brick' as Speaker, t: ev.text }], this.deps.log, true, true);
       this.schedule(lines, Math.max(callAt, this.deps.streamNow()), { hot: true, who });
     }
   }
 
+  // a cutaway whose call rendered too slowly would air as tape delay — a
+  // "happening RIGHT NOW" line seconds after its moment, with the camera
+  // dragged back to an old subject. Drop it, hand the news to banter (which
+  // speaks in past tense), and don't burn the full cut gap on a fizzle.
+  private cutFizzled(ev: Ev, why: string) {
+    this.deps.log(`cutaway call ${why} — dropped, banter carries it`);
+    this.buffer.push(ev);
+    if (this.buffer.length > 14) this.buffer.shift();
+    const now = this.deps.streamNow();
+    this.lastCutAt = now - CUT_GAP_MS + 15000;
+    this.lastBanterAt = Math.min(this.lastBanterAt, now - BANTER_GAP_MS + 8000);
+  }
+
   // world-event reaction: returned to the ShowRunner to ride the amber card
   async reactTagged(ev: Ev): Promise<Line[]> {
+    // no duet obligation: most events get one voice; sometimes an exchange
+    // where the second line answers the first, not the event
+    const roll = Math.random();
+    const ask = roll < 0.35
+      ? `React to THIS event. Exactly 1 line: brick. Howie sits this one out.`
+      : roll < 0.6
+      ? `React to THIS event. Exactly 1 line: howie. Brick sits this one out.`
+      : `React to THIS event — exactly 2 lines. One voice calls it; the OTHER responds to that `
+        + `line, not to the event. Either voice may lead.`;
     const user = `WORLD EVENT just hit at ${mmss(ev.simSec)} (${ev.alive} alive, ${ev.horde} walkers):\n`
-      + `${ev.text}\n${this.stateBlock()}\n\nThe emergency PA has already made its announcement over the card. `
-      + `React to THIS event. Exactly 2 lines: brick then howie.`;
+      + `${ev.text}\n${this.stateBlock()}\n\nThe emergency PA has already made its announcement over the card. ${ask}`;
     try {
       const lines = await this.gen(user, 300);
       return await voiceLines(lines, this.deps.log, true);
@@ -461,18 +497,34 @@ export class Director {
   async eulogy(req: EulogyReq): Promise<Line[]> {
     const stats = [`survived ${mmss(req.simSec)}`, `${req.zKills} walker kills`, `${req.kills} PvP kills`,
       req.weapon !== 'fists' ? `died holding the ${req.weapon}` : 'died empty-handed'].join(', ');
+    // not every death is a two-man job. Marquee deaths (first blood, PvP,
+    // the final four, a manager who racked up kills) get the full ceremony;
+    // mid-pack horde deaths usually get mort plus ONE voice — variety, and
+    // when both talk, the second reacts to the first, not to the death again.
+    const marquee = req.elimNo === 1 || req.elimNo >= 11
+      || req.cause === 'revenge' || req.cause === 'finished' || req.kills >= 2;
+    const roll = Math.random();
+    const shape: 'full' | 'brick' | 'howie' =
+      marquee ? 'full' : roll < 0.45 ? 'brick' : roll < 0.8 ? 'howie' : 'full';
+    const mortLine = `mort — the In Memoriam narrator. One devastating, funeral-solemn sentence about the fallen. `
+      + `Dry as a headstone. Use their real lore or how they died. Under 20 words.`;
+    const ask = shape === 'full'
+      ? `Exactly 4 lines, in order:\n1. ${mortLine}\n`
+        + `2. brick — solemn sportscaster obituary, cite the night's stats.\n`
+        + `3. howie — the roast. React to what Brick JUST SAID — don't re-describe the death. Lore is the ammunition.\n`
+        + `4. brick — button it with the draft-pick stakes.`
+      : shape === 'brick'
+      ? `Exactly 2 lines, in order (Howie sits this one out):\n1. ${mortLine}\n`
+        + `2. brick — the sportscaster obituary in one breath: the stat that stings, then the pick-№ stakes.`
+      : `Exactly 2 lines, in order (Brick sits this one out):\n1. ${mortLine}\n`
+        + `2. howie — the roast, one line, lore as ammunition; the pick-№ stakes land as the punchline.`;
     const user = `ELIMINATION CEREMONY. The sim is frozen on the obituary card. Deliver the eulogy.\n`
       + `DEAD: ${req.name} — cause: ${req.cause}${req.byLabel ? ` (by ${req.byLabel})` : ''}\n`
       + `Elimination №${req.elimNo} of 14 → pick №${req.pickNo} LOCKED. Stats: ${stats}.\n`
-      + `${this.stateBlock()}\n\nExactly 4 lines, in order:\n`
-      + `1. mort — the In Memoriam narrator. One devastating, funeral-solemn sentence about the fallen. `
-      + `Dry as a headstone. Use their real lore or how they died. Under 20 words.\n`
-      + `2. brick — solemn sportscaster obituary, cite the night's stats.\n`
-      + `3. howie — the roast. Their lore is the ammunition.\n`
-      + `4. brick — button it with the draft-pick stakes.`;
+      + `${this.stateBlock()}\n\n${ask}`;
     this.eulogies++;
     try {
-      const lines = await this.gen(user, 400, ['mort', 'brick', 'howie']);
+      const lines = await this.gen(user, shape === 'full' ? 400 : 260, ['mort', 'brick', 'howie']);
       return await voiceLines(lines, this.deps.log, true);
     } catch (err) {
       this.deps.log(`eulogy failed (${err}), using canned`);
