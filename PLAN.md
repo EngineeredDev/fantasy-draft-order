@@ -631,6 +631,23 @@ we rethink before investing further.
 
 ## Decision log
 
+- **2026-07-22 (silent first hype tape: booth line custody across scene restarts)** — Matt:
+  tape №1 had no voiceover; suspected the 15s buffer. Real cause: every `welcome` triggers
+  `scene.restart()`, and `create()` builds a **new Booth** — but pending voice lines lived
+  only inside the old Booth instance, so anything the server sent between the welcome and
+  the new Booth attaching died with it. With pregen `data/hype-tapes.json` resolving
+  instantly, tape №1's line lands ~15ms after the welcome — mid-restart — every time. Same
+  hole ate the whole welcome **replay** (rejoin mid-eulogy = silent booth) and the match-open
+  quarantine PA. Fix: **NetClient owns line custody through restarts** — `restartPending`
+  set on reset/welcome buffers `line` msgs (replay included) into `pendingLines`; `attach()`
+  primes the new booth's clock (`booth.update(renderClock)` — its stale-line check runs
+  against a fresh rc) and flushes. Plus: keyframe-card reopen in create() now calls
+  `booth.cardOpened(tag)` so replayed tagged lines can air, and the un-swallowed START PA
+  turned out to collide with tape №1 — for pregame runs the **quarantine PA + cold open both
+  fire at pregame end** (last tape closes → outbreak begins), not at match build. Verified:
+  repro test (tape №1 captionless before, voiced at +0.4s after), 14-tape skip-through shows
+  the PA airing at the handoff, saga/obit suites + check + broadcast-smoke green.
+
 - **2026-07-22 (pregame presentation: standby screen + saga hype cards)** — Matt: the
   hype-tape wait showed a lame frozen world, and hype cards looked like every other card.
   Shipped two pieces. (1) **"PLEASE STAND BY" EBS test card** (client-only): covers from

@@ -178,7 +178,12 @@ export class OutbreakScene extends Phaser.Scene {
       const m = MANAGERS[lock.id];
       this.bigBoard.lock(lock.pick, m.name, lock.icon, m.c1);
     }
-    if (net.welcomeKey?.card) this.ceremony.open(net.welcomeKey.card.card);
+    if (net.welcomeKey?.card) {
+      // rejoin mid-card: the booth must know the card is up, or its replayed
+      // tagged lines wait for a card-open that already streamed by
+      this.ceremony.open(net.welcomeKey.card.card);
+      this.booth.cardOpened(net.welcomeKey.card.card.tag);
+    }
     this.buildRail();
     this.updateAliveCounter();
 

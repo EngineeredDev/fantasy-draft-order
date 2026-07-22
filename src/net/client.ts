@@ -51,6 +51,12 @@ export class NetClient {
   private ws: WebSocket | null = null;
   private view: NetView | null = null;
   private booth: BoothSink | null = null;
+  // welcome restarts the scene, which replaces the Booth — lines that arrive
+  // before the new one attaches (the welcome replay, or a live line racing
+  // the restart, like tape №1 of an instant pregen pregame) are held here so
+  // they don't die with the doomed instance
+  private pendingLines: LineMsg[] = [];
+  private restartPending = false;
   private snaps: SnapMsg[] = [];
   private events: { stream: number; e: ShowEvent }[] = [];
   private lastSnapLocal = 0;
@@ -94,6 +100,12 @@ export class NetClient {
   attach(view: NetView, booth: BoothSink) {
     this.view = view;
     this.booth = booth;
+    if (this.restartPending) {
+      this.restartPending = false;
+      booth.update(this.renderClock);   // prime its clock before the stale check
+      for (const L of this.pendingLines) booth.schedule(L);
+      this.pendingLines = [];
+    }
   }
 
   cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip',
@@ -138,6 +150,10 @@ export class NetClient {
         this.lastSnapLocal = performance.now();
         this.renderClock = Math.max(msg.keyStream, msg.stream - this.delayMs);
         this.paused = false;
+        // onWelcome() below restarts the scene — buffer lines for the booth
+        // that create() will attach (the replay right here included)
+        this.restartPending = true;
+        this.pendingLines = [];
         for (const m of msg.replay) this.onMessage(m);
         // events already behind the render clock apply as catch-up state
         this.drainEvents(true);
@@ -157,10 +173,15 @@ export class NetClient {
         break;
       }
       case 'line': {
-        this.booth?.schedule(msg);
+        if (this.restartPending) this.pendingLines.push(msg);
+        else this.booth?.schedule(msg);
         break;
       }
       case 'line-drop': {
+        if (this.restartPending) {
+          const drop = new Set(msg.ids);
+          this.pendingLines = this.pendingLines.filter(L => !drop.has(L.id));
+        }
         this.booth?.dropLines(msg.ids);
         break;
       }
@@ -176,8 +197,11 @@ export class NetClient {
         break;
       }
       case 'reset': {
-        // a fresh welcome follows and rebuilds everything
+        // a fresh welcome follows and rebuilds everything; lines the server
+        // sends while rebuilding already belong to the next scene's booth
         this.ready = false;
+        this.restartPending = true;
+        this.pendingLines = [];
         break;
       }
     }

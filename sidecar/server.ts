@@ -156,10 +156,13 @@ class Host {
           });
       });
     }
-    this.director.event(this.evMeta('start', START_TEXT));
-    // top of the show: scene-setting color right behind the PA, not 30s of
-    // dead air. Pregame runs fire it when the last hype card closes instead.
-    if (!pregame) void this.director.coldOpen();
+    // top of the show: the quarantine PA, then scene-setting color right
+    // behind it — not 30s of dead air. Pregame runs fire both when the last
+    // hype card closes instead, so the PA doesn't talk over tape №1.
+    if (!pregame) {
+      this.director.event(this.evMeta('start', START_TEXT));
+      void this.director.coldOpen();
+    }
     log(`match built${pregame ? ' (pregame)' : ''}${TURBO ? ' [turbo]' : ''}`);
   }
 
@@ -238,8 +241,12 @@ class Host {
 
   private emitShow(e: ShowEvent) {
     if (e.t === 'board-lock') this.locks.push({ pick: e.pick, id: e.id, icon: e.icon });
-    // the outbreak proper begins as the last hype card closes — cold open
-    if (e.t === 'pregame' && !e.on) void this.director.coldOpen();
+    // the outbreak proper begins as the last hype card closes — the
+    // quarantine PA and the cold open land here for pregame runs
+    if (e.t === 'pregame' && !e.on) {
+      this.director.event(this.evMeta('start', START_TEXT));
+      void this.director.coldOpen();
+    }
     this.broadcast({ t: 'evt', stream: this.streamMs, e });
   }
 
