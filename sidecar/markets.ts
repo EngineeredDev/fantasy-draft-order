@@ -36,8 +36,12 @@ interface OddsFile {
 
 // ---------- live market internals ----------
 
+// The book prefers quick-twitch bets ("run or pass"): frenzy and next-grab
+// resolve inside a minute or two, and every slow watch carries a deadline so
+// no market hogs the one-at-a-time slot while the next one waits.
 type LiveKind = 'next-out' | 'death-watch' | 'kill-counter' | 'pact-watch'
-              | 'supply-sprint' | 'blackout' | 'revenge-watch';
+              | 'supply-sprint' | 'blackout' | 'revenge-watch'
+              | 'frenzy' | 'next-grab';
 
 interface LiveMarket {
   m: MarketState;
@@ -80,6 +84,7 @@ export class Bookmaker {
   private liveSeq = 0;
   private deathsSeen = 0;
   private recentZkills = new Map<number, number[]>();
+  private hordeKills: number[] = [];   // stream times of ALL walker kills (frenzy trigger)
   private roastSeq = 0;
 
   private deps: BookmakerDeps;
@@ -422,13 +427,38 @@ export class Bookmaker {
           }, { subject: e.byId, goal, n: 0 });
         }
       }
+      // whole-lobby flurry → the quick book: settled 60s after lock, tops
+      this.hordeKills.push(stream);
+      while (this.hordeKills.length && this.hordeKills[0] < stream - 20_000) this.hordeKills.shift();
+      if (this.hordeKills.length >= 4 && this.canOpen('frenzy', 210_000)) {
+        const goal = 5;
+        this.open('frenzy', 15_000, {
+          title: 'FEEDING FRENZY', q: `Walkers are dropping everywhere — do the managers stack ${goal} more kills in the next 60 seconds? (counts from lock)`,
+          options: [
+            { id: 'y', label: 'YES', odds: offered(0.45) },
+            { id: 'n', label: 'NO', odds: offered(0.55) },
+          ],
+          progress: { n: 0, goal },
+        }, { goal, n: 0 });
+      }
     }
-    if (e.t === 'pact' && this.canOpen('pact-watch', 300_000)) {
-      this.open('pact-watch', 45_000, {
-        title: 'PACT WATCH', q: `${this.name(e.aId)} and ${this.name(e.bId)} just shook on it — does this pact end in betrayal?`,
+    // any pickup can open the coin-flip book on the NEXT one — quick to
+    // open, quick to settle, the "run or pass" of the outbreak
+    if (e.t === 'loot' && this.canOpen('next-grab', 210_000)) {
+      this.open('next-grab', 15_000, {
+        title: 'NEXT GRAB', q: 'Somebody’s always rummaging — the next thing scavenged by anyone: weapon or supplies? (first grab after lock)',
         options: [
-          { id: 'y', label: 'BETRAYAL', odds: offered(0.33) },
-          { id: 'n', label: 'CLEAN END', odds: offered(0.67) },
+          { id: 'w', label: 'A WEAPON', odds: offered(0.3) },
+          { id: 's', label: 'SUPPLIES', odds: offered(0.7) },
+        ],
+      }, { until: stream + 15_000 + 120_000 });
+    }
+    if (e.t === 'pact' && this.canOpen('pact-watch', 360_000)) {
+      this.open('pact-watch', 45_000, {
+        title: 'PACT WATCH', q: `${this.name(e.aId)} and ${this.name(e.bId)} just shook on it — does somebody turn on the deal in the next 3:00? (from lock)`,
+        options: [
+          { id: 'y', label: 'BETRAYAL', odds: offered(0.22) },
+          { id: 'n', label: 'THEY HOLD', odds: offered(0.78) },
         ],
       }, { pair: [e.aId, e.bId] });
     }
@@ -459,8 +489,8 @@ export class Bookmaker {
       const who = z?.named?.name;
       if (who) {
         this.open('revenge-watch', 30_000, {
-          title: 'REVENGE WATCH', q: `☠ ${who} just got up — do they take a former friend down before the next elimination?`,
-          options: this.yesNo(0.3, 'REVENGE', 'SHAMBLES OFF'),
+          title: 'REVENGE WATCH', q: `☠ ${who} just got up — do they drag a former friend down in the next 2:00? (from lock)`,
+          options: this.yesNo(0.2, 'REVENGE', 'SHAMBLES OFF'),
         }, { zName: who });
       }
     }
@@ -494,8 +524,14 @@ export class Bookmaker {
           if (e.t === 'blackout-end') poison('the lights came back during betting — refunded');
           break;
         case 'revenge-watch':
-          if (e.t === 'death') poison('the next elimination beat the window — refunded');
+          if (e.t === 'death' && e.byKind === 'zombie' && e.byLabel?.includes(L.zName!)) {
+            poison('the revenge landed during betting — refunded');
+          }
+          if (e.t === 'zkill' && e.named === L.zName) {
+            poison('somebody put the walker back down during betting — refunded');
+          }
           break;
+        // frenzy / next-grab have no premise to die: only post-lock events count
       }
     }
 
@@ -536,8 +572,23 @@ export class Bookmaker {
           if (e.t === 'blackout-end') this.resolveLive(L, 'n');
           break;
         case 'revenge-watch':
-          if (e.t === 'death') {
-            this.resolveLive(L, e.byKind === 'zombie' && e.byLabel?.includes(L.zName!) ? 'y' : 'n');
+          if (e.t === 'death' && e.byKind === 'zombie' && e.byLabel?.includes(L.zName!)) {
+            this.resolveLive(L, 'y');
+          }
+          // put down for good — no revenge coming; pay NO early
+          if (e.t === 'zkill' && e.named === L.zName) this.resolveLive(L, 'n');
+          break;
+        case 'frenzy':
+          if (e.t === 'zkill') {
+            L.n = (L.n ?? 0) + 1;
+            L.m.progress = { n: L.n, goal: L.goal! };
+            this.deps.send({ t: 'market-prog', stream, id: L.m.id, n: L.n });
+            if (L.n >= L.goal!) this.resolveLive(L, 'y');
+          }
+          break;
+        case 'next-grab':
+          if (e.t === 'loot') {
+            this.resolveLive(L, e.type === 'bat' || e.type === 'machete' ? 'w' : 's');
           }
           break;
       }
@@ -641,8 +692,23 @@ export class Bookmaker {
           if (L.until === undefined) L.until = L.m.locksAt! + 180_000;
           if (stream > L.until) this.resolveLive(L, 'n');
           break;
+        case 'frenzy':
+          if (L.until === undefined) L.until = L.m.locksAt! + 60_000;
+          if (stream > L.until) this.resolveLive(L, 'n');
+          break;
+        case 'pact-watch':
+          if (L.until === undefined) L.until = L.m.locksAt! + 180_000;
+          if (stream > L.until) this.resolveLive(L, 'n');
+          break;
+        case 'revenge-watch':
+          if (L.until === undefined) L.until = L.m.locksAt! + 120_000;
+          if (stream > L.until) this.resolveLive(L, 'n');
+          break;
         case 'supply-sprint':
           if (L.until !== undefined && stream > L.until) this.voidMarket(L.m, 'nobody wanted the crate — refunded');
+          break;
+        case 'next-grab':
+          if (L.until !== undefined && stream > L.until) this.voidMarket(L.m, 'nobody picked anything up — refunded');
           break;
       }
     }

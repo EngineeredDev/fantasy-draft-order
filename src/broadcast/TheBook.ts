@@ -1,5 +1,6 @@
 // The betting overlay: the live-bet card (open → locked/progress → result)
-// under the minimap, THE BOOK leaderboard panel above the rail, and toasts
+// sitting on the minimap's corner (the map yields while a card is up), THE
+// BOOK leaderboard panel above the rail, and toasts
 // for stash finds and reanimations. Pure DOM, pull-driven — each frame it
 // drains net.drainBook() (messages due at the render clock) so everything it
 // shows is exactly as delayed as the picture. Rebuilt every scene create();
@@ -30,6 +31,10 @@ export class TheBook {
   private resultUntil = 0;           // render-clock time to drop a result card
   private lastMover: { i: number; d: number; until: number } | null = null;
   private cardHtml = '';
+  private lastPlace = '';
+
+  // the minimap skips drawing while the card occupies its corner
+  get cardVisible() { return this.cardHtml !== ''; }
 
   constructor() {
     this.card = document.getElementById('betcard')!;
@@ -53,8 +58,26 @@ export class TheBook {
     this.showing = open ? open.id : null;
   }
 
+  // The card covers the minimap's spot with a little margin: CSS lays it out
+  // in canvas units (200×106+ at canvas 754,30 vs the map's 188×98 at 760,36)
+  // and a scale transform maps it through the same FIT scaling as the canvas,
+  // so it tracks the map at any window size, letterboxed or not.
+  private placeCard() {
+    const cv = document.querySelector('#game canvas');
+    if (!(cv instanceof HTMLCanvasElement)) return;
+    const r = cv.getBoundingClientRect();
+    const s = r.width / 960;
+    const key = `${Math.round(r.left)},${Math.round(r.top)},${s.toFixed(4)}`;
+    if (key === this.lastPlace) return;
+    this.lastPlace = key;
+    this.card.style.left = `${r.left + 754 * s}px`;
+    this.card.style.top = `${r.top + 30 * s}px`;
+    this.card.style.transform = `scale(${s})`;
+  }
+
   update() {
     const rc = net.renderClock;
+    this.placeCard();
     for (const msg of net.drainBook()) this.apply(msg, rc);
     if (this.showing) {
       const m = this.markets.get(this.showing);
@@ -170,11 +193,18 @@ export class TheBook {
       if (this.panel.innerHTML !== '') this.panel.innerHTML = '';
       return;
     }
-    const rows = this.balances.map((b, i) => ({ i, b })).sort((x, y) => y.b - x.b);
+    // no bets, no board — anyone who never placed one just didn't show up
+    const rows = this.balances.map((b, i) => ({ i, b }))
+      .filter(r => this.hasBet[r.i]).sort((x, y) => y.b - x.b);
+    if (!rows.length) {
+      if (this.panel.innerHTML !== '') this.panel.innerHTML = '';
+      return;
+    }
     const top = rows.slice(0, 4);
     const mover = this.lastMover && performance.now() < this.lastMover.until ? this.lastMover : null;
     if (mover && !top.some(r => r.i === mover.i)) {
-      top.push(rows.find(r => r.i === mover.i)!);
+      const row = rows.find(r => r.i === mover.i);
+      if (row) top.push(row);
     }
     const html = `<div class="bp-head">🧠 THE BOOK</div>` + top.map((r, k) => {
       const rank = rows.findIndex(x => x.i === r.i) + 1;

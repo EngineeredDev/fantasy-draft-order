@@ -744,6 +744,8 @@ export class OutbreakScene extends Phaser.Scene {
 
   private drawMinimap() {
     const g = this.minimapG;
+    // the live-bet card borrows this corner; the map yields while it's up
+    if (this.theBook?.cardVisible) { g.clear(); return; }
     const s = 180 / MAP_W;
     // scrollFactor(0) pins position but zoom still scales the object — counter it
     // so the minimap stays the same size at the same corner at any zoom
