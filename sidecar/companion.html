@@ -448,7 +448,7 @@ function render() {
   const personal = pre.filter(m => m.group === 'personal');
   const props = pre.filter(m => m.group === 'props');
   let html = '';
-  if (podium.length) html += `<h2>The podium — call your shots</h2>${podium.map(marketCard).join('')}`;
+  if (podium.length) html += `<h2>The headliners — call your shots</h2>${podium.map(marketCard).join('')}`;
   if (personal.length) html += `<h2>Your number</h2>${personal.map(marketCard).join('')}`;
   if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
   $('prebox').innerHTML = html;

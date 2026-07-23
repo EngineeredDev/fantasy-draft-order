@@ -15,7 +15,6 @@ import type { SimEvent } from '../src/sim/events.ts';
 import type {
   BankEntry, MarketOption, MarketState, ServerMsg, ShowEvent,
 } from '../src/sim/protocol.ts';
-import { poiAt } from '../src/sim/town.ts';
 import { Book, MIN_STAKE, STASH_BRAINS } from './book.ts';
 
 const MARGIN = 0.85;                  // house edge on fair odds
@@ -119,7 +118,6 @@ export class Bookmaker {
   private buildPreMarkets(): MarketState[] {
     const o = this.odds();
     const flat = () => this.deps.mgrs.map(() => 1 / 14);
-    const posP = (rank: number) => o ? o.pos.map(row => row[rank - 1]) : flat();
     const P = (k: string, dflt: number) => o?.props[k] ?? dflt;
     const pairP = (a: string, b: string, dflt = 0.5) =>
       o?.pairs.find(p => p.a === a && p.b === b)?.aOutlivesP ?? dflt;
@@ -128,21 +126,22 @@ export class Bookmaker {
     const M: MarketState[] = [
       { ...base, id: 'p-podium1', group: 'podium', title: '🥇 LAST BITE STANDING',
         q: 'Who wins the whole thing?', options: this.fieldOptions(o?.winner ?? flat()) },
-      { ...base, id: 'p-podium2', group: 'podium', title: '🥈 RUNNER-UP',
-        q: 'Second-to-last standing?', options: this.fieldOptions(posP(2)) },
-      { ...base, id: 'p-podium3', group: 'podium', title: '🥉 THIRD',
-        q: 'Third place on the podium?', options: this.fieldOptions(posP(3)) },
       { ...base, id: 'p-blood', group: 'podium', title: '🩸 FIRST BLOOD',
         q: 'Who dies first?', options: this.fieldOptions(o?.firstOut ?? flat()) },
       { ...base, id: 'p-feud', group: 'props', title: 'FAMILY FEUD',
-        q: 'Huntenburg v. Huntenburg — who outlives whom?',
+        q: 'Father vs son. Dad leads the series 9–7; the kid has three rings to his none. Who lasts longer tonight?',
         options: [
           { id: String(this.idx('BIG HUT')), label: 'BIG HUT', odds: offered(pairP('BIG HUT', 'ADAM')) },
           { id: String(this.idx('ADAM')), label: 'ADAM', odds: offered(1 - pairP('BIG HUT', 'ADAM')) },
         ] },
-      ...([['JOE', 'MATT'], ['ERIC', 'MARTIN'], ['STEVE', 'JOE']] as const).map(([a, b]) => ({
+      // rivalry blurbs come straight from the 14-season record book
+      ...([
+        ['JOE', 'MATT', 'JOE owns this one 12–4 lifetime. Who lasts longer tonight?'],
+        ['ERIC', 'MARTIN', 'ERIC is 12–1 against MARTIN. Twelve and one. Who lasts longer tonight?'],
+        ['STEVE', 'JOE', 'JOE has beaten STEVE 13 times in 15 tries. Who lasts longer tonight?'],
+      ] as const).map(([a, b, q]) => ({
         ...base, id: `p-bb-${a.toLowerCase()}${b.toLowerCase()}`, group: 'props' as const,
-        title: 'BAD BLOOD', q: `${a} vs ${b} — who outlives whom?`,
+        title: 'BAD BLOOD', q,
         options: [
           { id: String(this.idx(a)), label: a, odds: offered(pairP(a, b)) },
           { id: String(this.idx(b)), label: b, odds: offered(1 - pairP(a, b)) },
@@ -151,16 +150,13 @@ export class Bookmaker {
         q: 'MARTIN and NIZ both finish top half (7th or better)?',
         options: this.yesNo(P('italyBothTopHalf', 0.25)) },
       { ...base, id: 'p-revenge', group: 'props', title: 'REVENGE FROM THE GRAVE',
-        q: 'Does any risen manager kill a former friend?',
+        q: 'Turned managers hunt their old friends. Does one of them actually finish the job tonight?',
         options: this.yesNo(P('revengeKill', 0.5)) },
       { ...base, id: 'p-pacifist', group: 'props', title: 'PACIFIST RUN',
         q: 'Does anyone crack the top 5 without a single kill?',
         options: this.yesNo(P('pacifistTop5', 0.2)) },
-      { ...base, id: 'p-hospital', group: 'props', title: 'HAUNTED HOSPITAL',
-        q: 'Does someone die inside SHORE MEDICAL?',
-        options: this.yesNo(P('hospitalDeath', 0.35)) },
       { ...base, id: 'p-jarjar', group: 'props', title: 'THE JAR JAR LINE',
-        q: 'MARTIN first out? (He has worn the costume before.)',
+        q: 'MARTIN first out?',
         options: this.yesNo(P('jarjar', 1 / 14)) },
       { ...base, id: 'p-donation', group: 'props', title: 'THE ANNUAL DONATION',
         q: 'JON among the first three out?',
@@ -588,7 +584,6 @@ export class Bookmaker {
       if ((e.id === martin || e.id === niz) && pos > 7) this.settle(italy, 'n');
       else if (e.elimNo === 7) this.settle(italy, 'y');
     }
-    if (poiAt(e.x, e.y)?.name === 'HOSPITAL') S('p-hospital', 'y');
     if (e.byKind === 'zombie' && e.byLabel) S('p-revenge', 'y');
     // YOUR NUMBER settles the moment your position is known
     const num = this.pre.find(m => m.id === `p-num-${e.id}`);
@@ -596,8 +591,6 @@ export class Bookmaker {
       const line = Number(num.q.match(/under ([\d.]+)/)?.[1] ?? 7.5);
       this.settle(num, pos > line ? 'o' : 'u');
     }
-    if (e.elimNo === n - 2) S('p-podium3', String(e.id));
-    if (e.elimNo === n - 1) S('p-podium2', String(e.id));
   }
 
   private onGameOver(e: Extract<SimEvent, { t: 'gameover' }>) {
@@ -610,17 +603,12 @@ export class Bookmaker {
     const pos = Array(n).fill(1);
     e.order.forEach((o, i) => { pos[o.id] = n - i; });
     S('p-podium1', String(e.winnerId));
-    if (e.order.length >= n - 1) {
-      S('p-podium2', String(e.order[n - 2]?.id ?? e.winnerId));
-      S('p-podium3', String(e.order[n - 3]?.id));
-    }
     // pacifist: anyone top-5 with zero kills (winner's counts live on the agent)
     const kills = new Map(e.order.map(o => [o.id, o.kills + o.zKills]));
     const wA = this.deps.game.agents[e.winnerId];
     if (!kills.has(e.winnerId)) kills.set(e.winnerId, wA.kills + wA.zKills);
     const pacifist = [...kills.entries()].some(([id, k]) => pos[id] <= 5 && k === 0);
     S('p-pacifist', pacifist ? 'y' : 'n');
-    S('p-hospital', 'n');
     S('p-revenge', 'n');
     const italy = this.pre.find(m => m.id === 'p-italy');
     if (italy?.status === 'open') {
@@ -633,20 +621,6 @@ export class Bookmaker {
       if (L.m.status !== 'open') continue;
       if (L.kind === 'pact-watch') this.resolveLive(L, 'n');
       else this.voidMarket(L.m, 'the outbreak ended first — stakes refunded');
-    }
-    // the exact-podium bonus: nail all three in order, flat +300 on top
-    const podium = ['p-podium1', 'p-podium2', 'p-podium3']
-      .map(id => this.pre.find(m => m.id === id));
-    if (podium.every(m => m?.status === 'settled')) {
-      for (let mgr = 0; mgr < n; mgr++) {
-        const nailed = podium.every(m =>
-          this.deps.book.betsFor(mgr).some(b => b.mkt === m!.id && b.opt === m!.outcome));
-        if (nailed) {
-          const entry = this.deps.book.credit(mgr, 300, 'bonus', this.matchId);
-          this.deps.send({ t: 'bank', stream: this.deps.streamNow(), entries: [entry] });
-          this.deps.log(`book: ${this.name(mgr)} NAILED THE PODIUM (+300)`);
-        }
-      }
     }
     this.pity();
     this.completeMatch();
