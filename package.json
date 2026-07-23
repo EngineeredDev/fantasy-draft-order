@@ -12,6 +12,7 @@
     "odds:sim": "node scripts/odds/simulate.mjs",
     "book:links": "node scripts/betting/links.mjs",
     "book:reset": "node scripts/betting/reset.mjs",
+    "book:nuke": "node scripts/betting/nuke.mjs",
     "yahoo:auth": "node scripts/yahoo/auth.mjs",
     "yahoo:fetch": "node scripts/yahoo/fetch-history.mjs",
     "yahoo:distill": "node scripts/yahoo/distill.mjs"
