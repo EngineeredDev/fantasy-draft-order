@@ -156,8 +156,15 @@
 
   <div id="agentbox" class="hidden"></div>
 
-  <section id="tab-bets">
-    <div class="how" id="how">
+  <section id="tab-bets" class="hidden">
+    <div id="livebox"></div>
+    <div id="prebox"></div>
+  </section>
+  <section id="tab-open" class="hidden"><div id="openbox"></div></section>
+  <section id="tab-settled" class="hidden"><div id="resbox"></div></section>
+  <section id="tab-book" class="hidden"><div id="standbox"></div></section>
+  <section id="tab-info">
+    <div class="how">
       <div class="t">HOW THIS WORKS</div>
       <ul>
         <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
@@ -168,18 +175,14 @@
         <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
       </ul>
     </div>
-    <div id="livebox"></div>
-    <div id="prebox"></div>
   </section>
-  <section id="tab-open" class="hidden"><div id="openbox"></div></section>
-  <section id="tab-settled" class="hidden"><div id="resbox"></div></section>
-  <section id="tab-book" class="hidden"><div id="standbox"></div></section>
 </div>
 <nav id="tabs">
-  <button data-tab="bets" class="on">BETS<span class="bdg hidden" id="betsbdg"></span></button>
+  <button data-tab="bets">BETS<span class="bdg hidden" id="betsbdg"></span></button>
   <button data-tab="open">OPEN<span class="bdg q hidden" id="openbdg"></span></button>
   <button data-tab="settled">SETTLED</button>
   <button data-tab="book">THE BOOK</button>
+  <button data-tab="info" class="on">INFO</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -204,7 +207,7 @@ let settledSeq = new Map();    // mkt -> fold order, so newest settles list firs
 let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
 let slips = [];                // every slip on the book: {mkt, i, stake}
-let tab = 'bets';              // bets | open | settled | book
+let tab = 'info';              // bets | open | settled | book | info — rules first
 let agents = [];               // latest folded snap agents
 let elim = new Set();
 let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
@@ -502,7 +505,7 @@ function bettable(mk) {
 
 function switchTab(t2) {
   tab = t2;
-  for (const s of ['bets', 'open', 'settled', 'book']) {
+  for (const s of ['bets', 'open', 'settled', 'book', 'info']) {
     $('tab-' + s).classList.toggle('hidden', s !== t2);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
@@ -544,7 +547,6 @@ function renderBets() {
       : 'Nothing to bet right now. Live bets drop as the outbreak unfolds — the app pulls you back here when one opens.'}</div>`;
   }
   $('prebox').innerHTML = html;
-  $('how').classList.toggle('hidden', !lobby && !ended);
 }
 
 // OPEN — my unsettled slips: live rides on top, pre-event paper below
