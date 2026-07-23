@@ -342,6 +342,7 @@ class Host {
         balances: this.book.balances(MANAGERS.length),
         hasBet: this.book.hasBet(MANAGERS.length),
         markets: this.maker.marketsForState(),
+        bets: this.book.allBets().map(b => ({ mkt: b.mkt, i: b.mgr, stake: b.stake, opt: b.opt })),
       },
     };
   }

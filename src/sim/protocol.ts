@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -154,6 +154,9 @@ export interface BookState {
   balances: number[];       // by manager index
   hasBet: boolean[];        // placed ≥1 bet ever (the whammy-store gate)
   markets: MarketState[];   // pre-event slate + live markets still on screen
+  // every open slip on the book — bank msgs older than the replay window are
+  // pruned, so rejoiners need the full picture of who's riding what
+  bets: { mkt: string; i: number; stake: number; opt: string }[];
 }
 
 export type BankWhy = 'bet' | 'win' | 'refund' | 'stash' | 'pity' | 'bonus';

@@ -131,6 +131,10 @@ export class Book {
     return this.data.bets.filter(b => b.mkt === mkt);
   }
 
+  allBets(): PlacedBet[] {
+    return this.data.bets.slice();
+  }
+
   settledOutcome(mkt: string): string | null {
     return this.data.settled[mkt]?.outcome ?? null;
   }

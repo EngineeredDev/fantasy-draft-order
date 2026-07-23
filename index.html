@@ -88,20 +88,15 @@
     .bc-opts span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px;
       font-size: 10px; color: var(--bone); }
     .bc-opts b { color: var(--amber); font-weight: 700; margin-left: 5px; }
+    /* the action board: who's riding what once the window shuts */
+    .bc-bets { padding: 3px 0 6px; }
+    .bc-bet { display: flex; justify-content: space-between; gap: 8px; padding: 1px 9px;
+      font-size: 10px; }
+    .bc-bet b { color: var(--bone); font-weight: 400; }
+    .bc-bet span { color: var(--dim); }
+    .bc-more { padding: 1px 9px 0; font-size: 8px; letter-spacing: .1em; color: #5c6b54; }
 
-    /* ---- THE BOOK leaderboard panel (above the hint line) ---- */
-    #bookpanel { bottom: 122px; left: 16px; width: 168px; font-size: 11px; }
-    #bookpanel:not(:empty) { background: var(--panel); border: 1px solid #7a5c1e; border-radius: 3px; }
-    .bp-head { padding: 4px 9px; font-size: 9px; letter-spacing: .2em; color: var(--amber);
-      border-bottom: 1px solid rgba(122,92,30,.5); }
-    .bp-r { display: flex; gap: 7px; padding: 2px 9px; color: var(--bone); }
-    .bp-r em { font-style: normal; color: #5c6b54; width: 12px; }
-    .bp-r b { flex: 1; font-weight: 400; }
-    .bp-r span { color: var(--dim); }
-    .bp-r.up span { color: var(--toxic); }
-    .bp-r.re span { color: var(--blood); }
-
-    #booktoasts { bottom: 122px; left: 196px; display: flex; flex-direction: column; gap: 6px; }
+    #booktoasts { bottom: 122px; left: 16px; display: flex; flex-direction: column; gap: 6px; }
     .btoast { background: rgba(26,19,7,.92); border: 1px solid var(--amber); border-radius: 3px;
       color: var(--amber); font-size: 12px; padding: 6px 12px; max-width: 420px; }
 
@@ -480,7 +475,6 @@
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
     <div id="betcard" class="hud"></div>
-    <div id="bookpanel" class="hud"></div>
     <div id="booktoasts" class="hud"></div>
     <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [V] PULL BET &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] LOBBY</div>
     <div id="rail" class="hud"></div>

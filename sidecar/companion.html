@@ -249,6 +249,9 @@ function applyKey(key) {
   lobby = key.lobby; pregame = key.pregame; ended = key.ended;
   balances = key.book.balances.slice();
   hasBet = key.book.hasBet.slice();
+  // riding counts seed from the keyframe slips; bank deltas in the replay
+  // only cover bets placed after the keyframe was cut
+  for (const b of key.book.bets || []) riding.set(b.mkt, (riding.get(b.mkt) ?? 0) + 1);
   elim = new Set(key.elim);
   agents = key.agents.map(a => ({ i: a.id, hp: a.hp, st: a.state, rs: a.risen ? 1 : 0 }));
   for (const mk of key.book.markets) markets.set(mk.id, structuredClone(mk));
