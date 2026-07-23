@@ -407,7 +407,13 @@ class Host {
     }
     c.ws.send(JSON.stringify({
       t: 'welcome', stream: this.streamMs,
-      you: { role: c.role, delayMs: c.delayMs, mgr: c.mgr },
+      you: {
+        role: c.role, delayMs: c.delayMs, mgr: c.mgr,
+        // your open slips survive server restarts — the page rebuilds them
+        ...(c.mgr !== null ? {
+          bets: this.book.betsFor(c.mgr).map(b => ({ mkt: b.mkt, opt: b.opt, stake: b.stake, odds: b.odds })),
+        } : {}),
+      },
       live: LIVE, tts: TTS_LIVE, model: MODEL,
       key, keyStream: kf.stream, replay,
     } satisfies ServerMsg));
@@ -496,7 +502,7 @@ class Host {
   // ---------- companion HTTP (same port as the ws — one tunnel/deploy) ----------
 
   http(req: IncomingMessage, res: ServerResponse) {
-    const url = req.url ?? '/';
+    const url = (req.url ?? '/').split('?')[0];
     const bMatch = url.match(/^\/b\/([A-Za-z0-9_-]+)$/);
     if (bMatch) {
       // the page itself is identical for everyone — the token in the URL is

@@ -213,7 +213,8 @@ export interface LineMsg {
 
 export type ServerMsg =
   | { t: 'welcome'; stream: number;
-      you: { role: Role; delayMs: number; mgr: number | null };  // mgr from magic-link token
+      you: { role: Role; delayMs: number; mgr: number | null;    // mgr from magic-link token
+             bets?: { mkt: string; opt: string; stake: number; odds: number }[] };
       live: boolean; tts: boolean; model: string;
       key: FullState; keyStream: number;
       replay: ServerMsg[] }             // snaps/evts/lines since the keyframe

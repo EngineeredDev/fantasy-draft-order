@@ -227,6 +227,10 @@ export class Bookmaker {
     if (!m) return { ok: false, balance: bal(), err: 'no such market' };
     const option = m.options.find(op => op.id === opt);
     if (!option) return { ok: false, balance: bal(), err: 'no such option' };
+    // personal markets (YOUR NUMBER) belong to one manager alone
+    if (m.forIdx !== undefined && m.forIdx !== mgr) {
+      return { ok: false, balance: bal(), err: 'not your number' };
+    }
 
     if (m.kind === 'pre') {
       // the pre-event slate locks the moment the show starts

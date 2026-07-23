@@ -55,6 +55,53 @@
 
     #hint { bottom: 98px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
 
+    /* ---- the book: live-bet card (under the minimap) ---- */
+    #betcard { top: 150px; right: 16px; width: 252px; z-index: 12; }
+    #betcard:not(:empty) { background: linear-gradient(180deg, rgba(26,19,7,.92), var(--panel));
+      border: 1px solid #7a5c1e; border-radius: 3px; box-shadow: 0 0 24px rgba(232,178,60,.10);
+      font-size: 12px; color: var(--dim); }
+    #betcard.res:not(:empty) { background: linear-gradient(180deg, rgba(10,26,13,.92), var(--panel));
+      border-color: #2c4a2a; box-shadow: 0 0 24px rgba(143,226,63,.10); }
+    .bc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 9px; border-bottom: 1px solid rgba(122,92,30,.5); }
+    #betcard.res .bc-head { border-bottom-color: rgba(44,74,42,.7); }
+    .bc-title { font-size: 10px; letter-spacing: .18em; color: var(--amber); }
+    #betcard.res .bc-title { color: var(--toxic); }
+    .bc-lockin { font-size: 11px; color: #1a1206; background: var(--amber); border-radius: 3px;
+      padding: 0 6px; font-weight: 700; animation: bctick 1s steps(1) infinite; }
+    @keyframes bctick { 50% { opacity: .55; } }
+    .bc-locked { font-size: 9px; letter-spacing: .12em; color: var(--dim);
+      border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; white-space: nowrap; }
+    .bc-cash { font-size: 11px; color: var(--toxic); font-weight: 700; }
+    .bc-q { padding: 7px 9px 6px; font-size: 12px; color: var(--bone); }
+    .bc-roast { padding: 0 9px 8px; font-size: 11px; color: var(--blood); }
+    .bc-prog { position: relative; height: 13px; margin: 0 9px 6px; border: 1px solid var(--line);
+      border-radius: 3px; background: #0a0d09; overflow: hidden; }
+    .bc-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #2c5a1e, var(--toxic));
+      box-shadow: 0 0 10px rgba(143,226,63,.4); transition: width .6s; }
+    .bc-prog span { position: absolute; right: 5px; top: 0; font-size: 10px; line-height: 13px;
+      color: var(--bone); text-shadow: 0 0 4px #000; }
+    .bc-opts { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 9px 8px; }
+    .bc-opts span { border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px;
+      font-size: 11px; color: var(--bone); }
+    .bc-opts b { color: var(--amber); font-weight: 700; margin-left: 5px; }
+
+    /* ---- THE BOOK leaderboard panel (above the hint line) ---- */
+    #bookpanel { bottom: 122px; left: 16px; width: 168px; font-size: 11px; }
+    #bookpanel:not(:empty) { background: var(--panel); border: 1px solid #7a5c1e; border-radius: 3px; }
+    .bp-head { padding: 4px 9px; font-size: 9px; letter-spacing: .2em; color: var(--amber);
+      border-bottom: 1px solid rgba(122,92,30,.5); }
+    .bp-r { display: flex; gap: 7px; padding: 2px 9px; color: var(--bone); }
+    .bp-r em { font-style: normal; color: #5c6b54; width: 12px; }
+    .bp-r b { flex: 1; font-weight: 400; }
+    .bp-r span { color: var(--dim); }
+    .bp-r.up span { color: var(--toxic); }
+    .bp-r.re span { color: var(--blood); }
+
+    #booktoasts { bottom: 122px; left: 196px; display: flex; flex-direction: column; gap: 6px; }
+    .btoast { background: rgba(26,19,7,.92); border: 1px solid var(--amber); border-radius: 3px;
+      color: var(--amber); font-size: 12px; padding: 6px 12px; max-width: 420px; }
+
     #bigboard { top: 50%; transform: translateY(-50%); right: 16px; width: 148px; background: var(--panel);
       border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px;
       font-size: 12px; color: var(--dim); letter-spacing: .06em; }
@@ -429,7 +476,10 @@
     <div id="audio-arm">🔊 CLICK ANYWHERE TO ARM AUDIO — voices &amp; music are waiting</div>
     <div id="banner" class="hud"><div class="win" id="winner"></div><div class="sub">TAKES PICK №1</div></div>
     <div id="order" class="hud"></div>
-    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] LOBBY</div>
+    <div id="betcard" class="hud"></div>
+    <div id="bookpanel" class="hud"></div>
+    <div id="booktoasts" class="hud"></div>
+    <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [V] PULL BET &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] LOBBY</div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>

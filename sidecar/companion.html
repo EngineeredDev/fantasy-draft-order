@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>OUTBREAK NIGHT · TOMS RIVER MUTUAL</title>
+<style>
+  /* The show's grammar: amber owns betting, toxic green = living/wins,
+     blood red = losses only, swampy night neutrals everywhere else. */
+  :root{
+    --ink:#0a0e0b; --panel:#101710; --panel2:#151f15; --line:#243521;
+    --bone:#d3dcc8; --dim:#7f8c74; --faint:#55614d;
+    --toxic:#5aff7c; --amber:#ffb347; --amber-deep:#c97f1e; --blood:#ff4d42;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--bone);
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:14px;line-height:1.45}
+  .wrap{max-width:520px;margin:0 auto;padding:0 10px 90px}
+
+  header{position:sticky;top:0;z-index:10;background:var(--ink);border-bottom:1px solid var(--line);
+    padding:10px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .who{min-width:0}
+  .who .t{font-size:10px;letter-spacing:.2em;color:var(--amber)}
+  .who .n{font-weight:800;font-size:16px;letter-spacing:.04em;white-space:nowrap}
+  .bal{text-align:right}
+  .bal .v{font-weight:800;font-size:19px}
+  .bal .v small{font-size:11px;color:var(--faint);font-weight:400}
+  .bal .d{font-size:11px;height:14px}
+  .bal .d.up{color:var(--toxic)} .bal .d.dn{color:var(--blood)}
+  #status{font-size:10px;letter-spacing:.14em;color:var(--faint);padding:6px 2px}
+  #status b{color:var(--toxic);font-weight:400}
+
+  .how{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;margin:10px 0}
+  .how .t{font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:6px}
+  .how ul{margin:0;padding-left:16px;font-size:12px}
+  .how li{margin:3px 0}
+  .how li::marker{color:var(--amber)}
+
+  h2{font-size:11px;letter-spacing:.2em;color:var(--amber);margin:20px 2px 8px;
+    display:flex;align-items:center;gap:10px;text-transform:uppercase}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .mkt{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:11px 12px;margin:9px 0}
+  .mkt.live-mkt{border-color:var(--amber-deep);background:linear-gradient(180deg,#181207,#101710)}
+  .mkt .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mkt .title{font-size:11px;letter-spacing:.16em;color:var(--amber)}
+  .mkt .q{font-size:13px;margin:5px 0 9px}
+  .lockin{font-size:11px;color:var(--ink);background:var(--amber);border-radius:4px;
+    padding:1px 7px;font-weight:800;white-space:nowrap}
+  .tag{font-size:10px;letter-spacing:.12em;color:var(--faint);border:1px solid var(--line);
+    border-radius:4px;padding:1px 7px;white-space:nowrap;text-transform:uppercase}
+  .tag.won{color:var(--toxic);border-color:#1f4a2a}
+  .tag.lost{color:var(--blood);border-color:#4a1f1c}
+
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opt{border:1px solid var(--line);background:var(--ink);border-radius:5px;
+    padding:6px 10px;font-size:13px;color:var(--bone);cursor:pointer;user-select:none}
+  .opt .x{color:var(--amber);font-weight:700;margin-left:6px}
+  .opt.on{border-color:var(--toxic);color:var(--toxic);box-shadow:0 0 0 1px #5aff7c33}
+  .opt.win{border-color:var(--toxic);color:var(--toxic)}
+  .opt:active{transform:translateY(1px)}
+
+  .stakes{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  .stakes .k{font-size:10px;color:var(--faint);letter-spacing:.14em}
+  .chip{border:1px solid var(--line);border-radius:999px;background:none;color:var(--dim);
+    padding:3px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+  .chip.on{border-color:var(--amber);color:var(--amber)}
+  input.stake{width:74px;background:var(--ink);border:1px solid var(--line);border-radius:5px;
+    color:var(--bone);font-family:inherit;font-size:14px;padding:5px 8px}
+  input.stake:focus{outline:none;border-color:var(--amber)}
+
+  .calc{font-size:12px;color:var(--dim);margin-top:8px;min-height:16px}
+  .calc b{color:var(--toxic);font-weight:700}
+  .place{margin-top:9px;width:100%;background:var(--amber);color:#1a1206;font-weight:800;
+    border:0;border-radius:6px;padding:10px;font-family:inherit;font-size:13px;
+    letter-spacing:.08em;cursor:pointer}
+  .place:disabled{background:#3a3325;color:#7a6b4a}
+  .slip{margin-top:9px;border:1px dashed var(--amber-deep);border-radius:6px;padding:7px 10px;
+    font-size:12px;color:var(--amber)}
+  .slip b{color:var(--bone)}
+  .err{color:var(--blood);font-size:12px;margin-top:6px;min-height:14px}
+
+  .prog{margin:9px 0 2px;height:15px;border:1px solid var(--line);border-radius:4px;
+    background:var(--ink);position:relative;overflow:hidden}
+  .prog .fill{position:absolute;inset:0;background:linear-gradient(90deg,#1d5a2e,var(--toxic));
+    box-shadow:0 0 10px #5aff7c66;transition:width .6s}
+  .prog .n{position:absolute;right:6px;top:0;font-size:10px;line-height:15px;color:var(--bone);
+    text-shadow:0 0 4px #000}
+
+  .agent{display:flex;gap:8px;align-items:center;margin:10px 0;padding:8px 10px;
+    border:1px dashed var(--line);border-radius:8px;font-size:12px;color:var(--dim)}
+  .agent .dot{width:8px;height:8px;border-radius:50%;background:var(--toxic);box-shadow:0 0 8px var(--toxic)}
+  .agent .dot.dead{background:var(--blood);box-shadow:0 0 8px var(--blood)}
+  .agent b{color:var(--bone)}
+
+  .res{margin:7px 0;padding:8px 10px;border-radius:6px;font-size:12px;
+    background:#0e1f12;border:1px solid #1f4a2a}
+  .res.void{background:var(--panel);border-color:var(--line);color:var(--dim)}
+  .res .r1{display:flex;justify-content:space-between;gap:8px}
+  .res .out{color:var(--toxic);font-weight:700}
+  .res.void .out{color:var(--dim)}
+  .res .me{white-space:nowrap;font-weight:700}
+  .res .me.up{color:var(--toxic)} .res .me.dn{color:var(--blood)}
+  .res .roast{color:var(--faint);margin-top:3px;font-size:11px}
+
+  .stand{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+  .stand .r{display:flex;gap:8px;padding:5px 12px;font-size:13px;border-bottom:1px solid #17211573}
+  .stand .r:last-child{border-bottom:0}
+  .stand .r em{font-style:normal;color:var(--faint);width:22px}
+  .stand .r b{flex:1;font-weight:600}
+  .stand .r.me{background:#15200f}
+  .stand .r.me b{color:var(--toxic)}
+  .stand .r .pity{color:var(--blood);font-size:11px;margin-right:6px}
+
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;
+    background:#181207;border:1px solid var(--amber);border-radius:8px;color:var(--amber);
+    padding:9px 16px;font-size:13px;max-width:90vw;text-align:center;
+    box-shadow:0 8px 30px #000c;opacity:0;transition:opacity .25s}
+  .toast.show{opacity:1}
+  .dis{opacity:.55;pointer-events:none}
+  .hidden{display:none}
+  #spectate{border:1px dashed var(--line);border-radius:8px;color:var(--dim);
+    font-size:12px;padding:9px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="who"><div class="t">TOMS RIVER MUTUAL</div><div class="n" id="who">CONNECTING…</div></div>
+    <div class="bal"><div class="v"><span id="bal">–</span> <small>🧠</small></div><div class="d" id="bald"></div></div>
+  </header>
+  <div id="status">JOINING THE BROADCAST…</div>
+  <div id="spectate" class="hidden">Spectator view — this link has no betting rights. Managers got personal links; ask for yours.</div>
+
+  <div class="how" id="how">
+    <div class="t">HOW THIS WORKS</div>
+    <ul>
+      <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
+      <li>At the draft, brains buy <b>whammies</b> — double a shot, deflect a shot, worse. Cheapest is <b>150</b>.</li>
+      <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
+      <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
+      <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
+    </ul>
+  </div>
+
+  <div id="agentbox" class="hidden"></div>
+  <div id="livebox"></div>
+  <div id="prebox"></div>
+  <div id="resbox"></div>
+  <div id="standbox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ---------- identity + connection ----------
+const token = (location.pathname.match(/\/b\/([A-Za-z0-9_-]+)/) || [])[1] || '';
+const q = new URLSearchParams(location.search);
+const askDelay = q.has('delay') ? Number(q.get('delay')) * 1000 : -1;
+const WS = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host +
+  (location.port === '5173' ? ':7777' : '');   // dev nicety; normally same origin
+
+// ---------- state ----------
+let me = null;                 // manager index or null (spectator)
+let names = [];                // manager names by index (from markets' field options)
+let lobby = true, pregame = false, ended = false;
+let balances = [], hasBet = [];
+let markets = new Map();       // id -> MarketState (folded at render clock)
+let myBets = new Map();        // mkt -> {opt, stake, odds}
+let results = [];              // settled/void live+pre results, newest first
+let riding = new Map();        // mkt -> count of bettors
+let agents = [];               // latest folded snap agents
+let elim = new Set();
+let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
+let queue = [];                // stream-stamped msgs awaiting the render clock
+let ws = null, joined = false;
+let lastBal = null;
+// stakes already applied via bet-ack (instant) — skip their delayed bank
+// delta when it folds, or the deduction counts twice
+let ackedStakes = new Set();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function connect() {
+  ws = new WebSocket(WS);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ t: 'join', role: 'companion', delayMs: askDelay, token }));
+  };
+  ws.onmessage = ev => onMsg(JSON.parse(ev.data));
+  ws.onclose = () => {
+    joined = false;
+    $('status').textContent = 'DISCONNECTED — RETRYING…';
+    setTimeout(connect, 3000);
+  };
+  ws.onerror = () => ws.close();
+}
+
+function onMsg(m) {
+  switch (m.t) {
+    case 'welcome': {
+      me = m.you.mgr;
+      delayMs = m.you.delayMs;
+      liveStream = m.stream; lastLocal = performance.now();
+      renderClock = Math.max(m.keyStream, m.stream - delayMs);
+      queue = [];
+      markets = new Map();
+      riding = new Map();
+      results = [];
+      myBets = new Map((m.you.bets || []).map(b => [b.mkt, b]));
+      ackedStakes = new Set();
+      applyKey(m.key);
+      for (const r of m.replay) onMsg(r);
+      joined = true;
+      drain(true);
+      render();
+      break;
+    }
+    case 'snap':
+      liveStream = m.stream; lastLocal = performance.now();
+      queue.push(m);
+      break;
+    case 'evt': case 'market': case 'market-prog': case 'market-result': case 'bank':
+      queue.push(m);
+      break;
+    case 'pause':
+      liveStream = m.stream; lastLocal = performance.now();
+      break;
+    case 'bet-ack': {
+      const el = document.querySelector(`[data-err="${m.mkt}"]`);
+      if (!m.ok) { if (el) el.textContent = m.err || 'refused'; }
+      else if (!myBets.has(m.mkt)) {   // bank delta may have folded already at low delay
+        balances[me] = m.balance;
+        ackedStakes.add(m.mkt);
+        renderHeader();
+      }
+      break;
+    }
+    case 'reset':
+      joined = false;
+      $('status').textContent = 'NEW SHOW LOADING…';
+      break;
+  }
+}
+
+function applyKey(key) {
+  lobby = key.lobby; pregame = key.pregame; ended = key.ended;
+  balances = key.book.balances.slice();
+  hasBet = key.book.hasBet.slice();
+  elim = new Set(key.elim);
+  agents = key.agents.map(a => ({ i: a.id, hp: a.hp, st: a.state, rs: a.risen ? 1 : 0 }));
+  for (const mk of key.book.markets) markets.set(mk.id, structuredClone(mk));
+  // manager names come off any field market (option labels by index)
+  const field = key.book.markets.find(mk => mk.options.length >= 10);
+  if (field) for (const o of field.options) names[Number(o.id)] = o.label;
+}
+
+// ---------- the delayed clock ----------
+function tickClock() {
+  if (!joined) return;
+  const liveEst = liveStream + (performance.now() - lastLocal);
+  renderClock = Math.max(renderClock, liveEst - delayMs);
+  drain(false);
+}
+
+function drain(catchUp) {
+  queue.sort((a, b) => a.stream - b.stream);
+  let dirty = catchUp;
+  while (queue.length && queue[0].stream <= renderClock) {
+    const m = queue.shift();
+    dirty = apply(m) || dirty;
+  }
+  if (dirty) render();
+}
+
+function apply(m) {
+  switch (m.t) {
+    case 'snap':
+      agents = m.a.map(a => ({ i: a.i, hp: a.hp, st: a.st, rs: a.rs }));
+      renderAgent();
+      return false;
+    case 'evt':
+      if (m.e.t === 'death') { elim.add(m.e.id); renderAgent(); }
+      if (m.e.t === 'pregame') pregame = m.e.on;
+      if (m.e.t === 'gameover') ended = true;
+      return m.e.t === 'death' || m.e.t === 'gameover';
+    case 'market':
+      markets.set(m.m.id, structuredClone(m.m));
+      if (!lobby) toast('⚡ LIVE BET IS OPEN');
+      return true;
+    case 'market-prog': {
+      const mk = markets.get(m.id);
+      if (mk && mk.progress) mk.progress.n = m.n;
+      return true;
+    }
+    case 'market-result': {
+      const mk = markets.get(m.id);
+      if (mk) { mk.status = m.outcome === 'void' ? 'void' : 'settled'; mk.outcome = m.outcome; }
+      for (const e of m.deltas) balances[e.i] = (balances[e.i] ?? 100) + e.d;
+      const mine = m.deltas.find(e => e.i === me && e.why !== 'pity');
+      const myBet = myBets.get(m.id);
+      let myDelta = 0;
+      if (mine) myDelta = mine.d;
+      else if (myBet && m.outcome !== 'void' && myBet.opt !== m.outcome) myDelta = -myBet.stake;
+      results.unshift({ id: m.id, outcome: m.outcome, roast: m.roast, myDelta,
+        title: mk ? mk.title : m.id, label: labelFor(mk, m.outcome) });
+      results = results.slice(0, 12);
+      if (me !== null && myDelta > 0) toast(`✓ CASHED +${myDelta}`);
+      else if (me !== null && myDelta < 0 && m.outcome !== 'void') toast(`✗ BUSTED ${myDelta}`);
+      return true;
+    }
+    case 'bank': {
+      for (const e of m.entries) {
+        if (e.why === 'bet' && e.i === me && ackedStakes.has(e.mkt)) ackedStakes.delete(e.mkt);
+        else balances[e.i] = (balances[e.i] ?? 100) + e.d;
+        if (e.why === 'bet') {
+          hasBet[e.i] = true;
+          riding.set(e.mkt, (riding.get(e.mkt) ?? 0) + 1);
+          if (e.i === me && !myBets.has(e.mkt)) {
+            const mk = markets.get(e.mkt);
+            const opt = mk && mk.options.find(o => o.id === e.opt);
+            myBets.set(e.mkt, { opt: e.opt, stake: -e.d, odds: opt ? opt.odds : 0 });
+          }
+        }
+        if (e.why === 'stash') toast(`🧠 ${names[e.i] ?? '?'}’s agent found a BRAIN STASH (+${e.d})`);
+        if (e.why === 'pity' && e.i === me) toast('⚡ REANIMATED — the house tops you back to 20');
+        if (e.why === 'bonus') toast(`🏆 ${names[e.i] ?? '?'} NAILED THE PODIUM (+${e.d})`);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function labelFor(mk, outcome) {
+  if (!mk || outcome === 'void') return outcome === 'void' ? 'VOID — refunded' : '';
+  const o = mk.options.find(x => x.id === outcome);
+  return o ? o.label : outcome;
+}
+
+// ---------- rendering ----------
+let toastTimer = null;
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function renderHeader() {
+  $('who').textContent = me === null ? 'SPECTATOR' : (names[me] ?? `MANAGER ${me}`);
+  $('spectate').classList.toggle('hidden', me !== null || !joined);
+  if (me !== null && balances[me] !== undefined) {
+    const b = balances[me];
+    $('bal').textContent = b;
+    if (lastBal !== null && b !== lastBal) {
+      const d = b - lastBal;
+      const el = $('bald');
+      el.textContent = (d > 0 ? '▲ +' : '▼ ') + d;
+      el.className = 'd ' + (d > 0 ? 'up' : 'dn');
+      setTimeout(() => { el.textContent = ''; }, 5000);
+    }
+    lastBal = b;
+  } else if (me === null) $('bal').textContent = '–';
+  $('status').innerHTML = lobby
+    ? 'PRE-EVENT — the slate is <b>OPEN</b>. Locks when the show starts.'
+    : ended ? 'THE OUTBREAK IS OVER — final standings below.'
+    : pregame ? 'HYPE TAPES ROLLING — outbreak imminent. Slate is locked.'
+    : 'LIVE — watch the stream for markets. Delay-synced: no spoilers here.';
+}
+
+function optHtml(mk, o, sel) {
+  const cls = 'opt' + (sel === o.id ? ' on' : '') + (mk.status === 'settled' && mk.outcome === o.id ? ' win' : '');
+  return `<span class="${cls}" data-mkt="${mk.id}" data-opt="${o.id}">${esc(o.label)}<span class="x">${o.odds}×</span></span>`;
+}
+
+const picks = new Map();       // mkt -> {opt, stake}
+function calcLine(mk) {
+  const p = picks.get(mk.id);
+  if (!p || !p.opt) return 'pick a side, set your stake';
+  const o = mk.options.find(x => x.id === p.opt);
+  const st = Math.floor(p.stake) || 0;
+  if (!o || st < 5) return `min stake 5 — you have ${balances[me] ?? 0}`;
+  const ret = Math.round(st * o.odds);
+  return `${st} on ${esc(o.label)} @ ${o.odds}× returns <b>${ret}</b> (+${ret - st} profit)`;
+}
+
+function marketCard(mk) {
+  const my = myBets.get(mk.id);
+  const isLive = mk.kind === 'live';
+  const open = mk.status === 'open';
+  const locksIn = isLive && mk.locksAt !== null ? Math.ceil((mk.locksAt - renderClock) / 1000) : null;
+  const locked = isLive && locksIn !== null && locksIn <= 0;
+  let badge;
+  if (mk.status === 'void') badge = '<span class="tag">VOID</span>';
+  else if (mk.status === 'settled') {
+    badge = my ? (my.opt === mk.outcome ? '<span class="tag won">CASHED</span>' : '<span class="tag lost">BUSTED</span>')
+               : '<span class="tag">SETTLED</span>';
+  } else if (isLive) badge = locked ? `<span class="tag">LOCKED · ${riding.get(mk.id) ?? 0} riding</span>`
+                                    : `<span class="lockin">LOCKS :${String(Math.max(0, locksIn)).padStart(2, '0')}</span>`;
+  else badge = lobby ? '<span class="tag" style="color:var(--toxic);border-color:#1f4a2a">OPEN</span>' : '<span class="tag">LOCKED</span>';
+
+  const canBet = me !== null && !my && open && (isLive ? !locked : lobby);
+  const sel = picks.get(mk.id)?.opt;
+  let body = `<div class="opts">${mk.options.map(o => optHtml(mk, o, canBet ? sel : null)).join('')}</div>`;
+  if (mk.progress) {
+    const pct = Math.min(100, mk.progress.n / mk.progress.goal * 100);
+    body += `<div class="prog"><div class="fill" style="width:${pct}%"></div><span class="n">${mk.progress.n} / ${mk.progress.goal}</span></div>`;
+  }
+  if (my) {
+    const ret = Math.round(my.stake * my.odds);
+    const optL = mk.options.find(o => o.id === my.opt);
+    body += `<div class="slip">YOUR SLIP — <b>${my.stake}</b> on <b>${esc(optL ? optL.label : my.opt)}</b> @ ${my.odds}× → returns <b>${ret}</b></div>`;
+  } else if (canBet) {
+    const st = picks.get(mk.id)?.stake ?? '';
+    body += `
+      <div class="stakes"><span class="k">STAKE</span>
+        ${[5, 10, 25, 50].map(v => `<button class="chip${st === v ? ' on' : ''}" data-chip="${mk.id}" data-v="${v}">${v}</button>`).join('')}
+        <button class="chip${st === (balances[me] ?? 0) && st > 0 ? ' on' : ''}" data-chip="${mk.id}" data-v="all">ALL IN</button>
+        <input class="stake" data-stake="${mk.id}" type="number" min="5" step="1" inputmode="numeric"
+          placeholder="any" value="${st === '' ? '' : st}">
+      </div>
+      <div class="calc" data-calc="${mk.id}">${calcLine(mk)}</div>
+      <button class="place" data-place="${mk.id}">PLACE BET</button>
+      <div class="err" data-err="${mk.id}"></div>`;
+  }
+  return `<div class="mkt${isLive ? ' live-mkt' : ''}" data-card="${mk.id}">
+    <div class="head"><span class="title">${isLive ? '⚡ ' : ''}${esc(mk.title)}</span>${badge}</div>
+    <div class="q">${esc(mk.q)}</div>${body}</div>`;
+}
+
+function render() {
+  renderHeader();
+  const all = [...markets.values()];
+
+  // live markets: current open/locked first, on top while relevant
+  const liveM = all.filter(m => m.kind === 'live' && m.status === 'open')
+    .sort((a, b) => b.opensAt - a.opensAt);
+  $('livebox').innerHTML = liveM.length
+    ? `<h2>⚡ Live bet</h2>${liveM.map(marketCard).join('')}` : '';
+
+  // pre slate
+  const pre = all.filter(m => m.kind === 'pre' && (m.forIdx === undefined || m.forIdx === me));
+  const podium = pre.filter(m => m.group === 'podium');
+  const personal = pre.filter(m => m.group === 'personal');
+  const props = pre.filter(m => m.group === 'props');
+  let html = '';
+  if (podium.length) html += `<h2>The podium — call your shots</h2>${podium.map(marketCard).join('')}`;
+  if (personal.length) html += `<h2>Your number</h2>${personal.map(marketCard).join('')}`;
+  if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
+  $('prebox').innerHTML = html;
+  $('how').classList.toggle('hidden', !lobby && !ended);
+
+  // results feed
+  $('resbox').innerHTML = results.length
+    ? `<h2>Settled</h2>` + results.map(r => `
+      <div class="res${r.outcome === 'void' ? ' void' : ''}">
+        <div class="r1"><span><span class="out">${esc(r.title)}</span> — ${esc(r.label)}</span>
+        ${r.myDelta ? `<span class="me ${r.myDelta > 0 ? 'up' : 'dn'}">${r.myDelta > 0 ? '+' : ''}${r.myDelta}</span>` : ''}</div>
+        ${r.roast ? `<div class="roast">${esc(r.roast)}</div>` : ''}</div>`).join('')
+    : '';
+
+  // standings
+  if (balances.length) {
+    const rows = balances.map((b, i) => ({ i, b })).sort((x, y) => y.b - x.b);
+    $('standbox').innerHTML = `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
+      <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
+      ${r.b <= 20 && hasBet[r.i] ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>`;
+  }
+  renderAgent();
+}
+
+function renderAgent() {
+  if (me === null || lobby) { $('agentbox').classList.add('hidden'); return; }
+  const a = agents.find(x => x.i === me);
+  if (!a) return;
+  const dead = a.st === 'dead' || elim.has(me);
+  const doing = dead ? (a.rs ? 'RISEN — hunting former friends' : 'DOWN FOR GOOD')
+    : ({ roam: 'on the move', loot: 'scavenging', fight: 'FIGHTING', flee: 'RUNNING', hide: 'holed up', down: 'CRAWLING' })[a.st] ?? a.st;
+  $('agentbox').className = 'agent';
+  $('agentbox').innerHTML = `<span class="dot${dead ? ' dead' : ''}"></span>
+    <span>YOUR AGENT · ${dead ? '' : `<b>${Math.round(a.hp)} HP</b> · `}${esc(doing)}</span>`;
+}
+
+// ---------- interaction (event delegation) ----------
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-mkt],[data-chip],[data-place]');
+  if (!t) return;
+  if (t.dataset.mkt) {
+    const mk = markets.get(t.dataset.mkt);
+    if (!mk || myBets.has(mk.id)) return;
+    const p = picks.get(mk.id) ?? { opt: null, stake: '' };
+    p.opt = t.dataset.opt;
+    picks.set(mk.id, p);
+    refreshCard(mk.id);
+  } else if (t.dataset.chip) {
+    const id = t.dataset.chip;
+    const p = picks.get(id) ?? { opt: null, stake: '' };
+    p.stake = t.dataset.v === 'all' ? (balances[me] ?? 0) : Number(t.dataset.v);
+    picks.set(id, p);
+    refreshCard(id);
+  } else if (t.dataset.place) {
+    const id = t.dataset.place;
+    const p = picks.get(id);
+    const errEl = document.querySelector(`[data-err="${id}"]`);
+    if (!p || !p.opt) { if (errEl) errEl.textContent = 'pick a side first'; return; }
+    const stake = Math.floor(Number(p.stake));
+    if (!stake || stake < 5) { if (errEl) errEl.textContent = 'stake at least 5'; return; }
+    if (stake > (balances[me] ?? 0)) { if (errEl) errEl.textContent = 'not enough brains'; return; }
+    t.disabled = true;
+    ws.send(JSON.stringify({ t: 'bet', mkt: id, opt: p.opt, stake }));
+  }
+});
+document.addEventListener('input', ev => {
+  const id = ev.target.dataset && ev.target.dataset.stake;
+  if (!id) return;
+  const p = picks.get(id) ?? { opt: null, stake: '' };
+  p.stake = ev.target.value === '' ? '' : Number(ev.target.value);
+  picks.set(id, p);
+  const calc = document.querySelector(`[data-calc="${id}"]`);
+  if (calc) calc.innerHTML = calcLine(markets.get(id));
+  // reflect chip highlight without a full card rebuild (keeps input focus)
+  document.querySelectorAll(`[data-chip="${id}"]`).forEach(c => {
+    c.classList.toggle('on', Number(c.dataset.v) === p.stake || (c.dataset.v === 'all' && p.stake === balances[me]));
+  });
+});
+
+function refreshCard(id) {
+  const mk = markets.get(id);
+  const el = document.querySelector(`[data-card="${id}"]`);
+  if (mk && el) el.outerHTML = marketCard(mk);
+}
+
+// live countdown repaint + clock drain
+setInterval(() => {
+  tickClock();
+  // repaint countdown badges cheaply
+  document.querySelectorAll('.mkt.live-mkt').forEach(el => {
+    const mk = markets.get(el.dataset.card);
+    if (mk && mk.status === 'open' && mk.locksAt !== null) {
+      const s = Math.ceil((mk.locksAt - renderClock) / 1000);
+      const badge = el.querySelector('.lockin');
+      if (badge && s > 0) badge.textContent = 'LOCKS :' + String(s).padStart(2, '0');
+      if (badge && s <= 0) refreshCard(mk.id);
+    }
+  });
+}, 250);
+
+connect();
+</script>
+</body>
+</html>

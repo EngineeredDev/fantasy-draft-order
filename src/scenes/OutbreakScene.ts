@@ -19,6 +19,7 @@ import { Jukebox, type Cue } from '../broadcast/Jukebox';
 import { Ceremony, prefetchSagaPortraits } from '../broadcast/Ceremony';
 import { BigBoard } from '../broadcast/BigBoard';
 import { Booth } from '../broadcast/Booth';
+import { TheBook } from '../broadcast/TheBook';
 import { showStandby, hideStandby } from '../broadcast/Standby';
 import { renderCostMeter } from '../broadcast/CostMeter';
 import { AgentView, ZombieView, railTint } from '../render/views';
@@ -55,6 +56,7 @@ export class OutbreakScene extends Phaser.Scene {
   ceremony!: Ceremony;
   bigBoard!: BigBoard;
   booth!: Booth;
+  theBook!: TheBook;
   townArt!: TownArt;
   night!: NightLight;
   sfx!: SoundKit;
@@ -90,6 +92,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.built = false;
     this.feedEl = document.getElementById('feed')!;
     this.booth = new Booth(() => this.feed('🔊 audio armed — ElevenLabs voices live', 'good'));
+    this.theBook = new TheBook();
     net.attach({
       applyShowEvent: (e, catchUp) => this.applyShowEvent(e, catchUp),
       onWelcome: () => this.scene.restart(),
@@ -204,6 +207,7 @@ export class OutbreakScene extends Phaser.Scene {
       const el = document.getElementById('bigboard')!;
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
+    kb.on('keydown-V', () => net.cmd('void'));   // producer veto: pull the live bet
     kb.on('keydown-M', () => this.booth.toggleMute(msg => this.feed(msg, 'event')));
     kb.on('keydown-N', () => this.jukebox.setMuted(this.sfx.toggleMute()));
     kb.on('keydown-LEFT', () => this.cycleCam(-1));
@@ -467,6 +471,7 @@ export class OutbreakScene extends Phaser.Scene {
     // cheap identity check — the balances only change when a poll lands, and
     // this runs even before the match is built (and survives scene restarts)
     renderCostMeter(net.usage);
+    this.theBook.update();
     if (!this.built) return;
     const w = this.sim;
 

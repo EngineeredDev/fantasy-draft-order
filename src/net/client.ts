@@ -7,9 +7,12 @@
 // URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS ·
 // ?ws=PORT (dev: point at a BOOTH_PORT sidecar without disturbing the rig on 7777)
 import type {
-  ClientMsg, FullState, LineMsg, Role, ServerMsg, ShowEvent, SnapMsg, UsageInfo,
+  BankMsg, ClientMsg, FullState, LineMsg, MarketMsg, MarketProgMsg,
+  MarketResultMsg, Role, ServerMsg, ShowEvent, SnapMsg, UsageInfo,
 } from '../sim/protocol.ts';
 import { ClientWorld } from './replica';
+
+export type BookMsg = MarketMsg | MarketProgMsg | MarketResultMsg | BankMsg;
 
 const BOOTH_URL = `ws://localhost:${new URLSearchParams(location.search).get('ws') ?? '7777'}`;
 // the real broadcast delay: viewers trail the live edge by 15s (URL ?delay=
@@ -59,6 +62,10 @@ export class NetClient {
   private restartPending = false;
   private snaps: SnapMsg[] = [];
   private events: { stream: number; e: ShowEvent }[] = [];
+  // book traffic (markets/results/balances) buffered for pull-draining at the
+  // render clock — TheBook overlay re-seeds from welcomeKey.book on restart,
+  // then drains this, so nothing rides a doomed instance
+  private bookMsgs: BookMsg[] = [];
   private lastSnapLocal = 0;
   private paused = false;
   private effectiveDelayMs = 0;    // widens automatically if the buffer starves
@@ -108,7 +115,17 @@ export class NetClient {
     }
   }
 
-  cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip',
+  // book messages due at the render clock — pulled by TheBook each frame
+  drainBook(): BookMsg[] {
+    this.bookMsgs.sort((a, b) => a.stream - b.stream);
+    const due: BookMsg[] = [];
+    while (this.bookMsgs.length && this.bookMsgs[0].stream <= this.renderClock) {
+      due.push(this.bookMsgs.shift()!);
+    }
+    return due;
+  }
+
+  cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void',
       extra: { n?: number; pregame?: boolean } = {}) {
     // start is open to every view (the server enforces the same); the rest
     // of the deck stays producer-only
@@ -140,6 +157,7 @@ export class NetClient {
       case 'welcome': {
         this.snaps = [];
         this.events = [];
+        this.bookMsgs = [];
         this.booth?.reset();
         this.world.initFromKey(msg.key);
         this.welcomeKey = msg.key;
@@ -188,6 +206,10 @@ export class NetClient {
       case 'usage': {
         const { t, ...u } = msg;
         this.usage = u;
+        break;
+      }
+      case 'market': case 'market-prog': case 'market-result': case 'bank': {
+        this.bookMsgs.push(msg);
         break;
       }
       case 'pause': {
