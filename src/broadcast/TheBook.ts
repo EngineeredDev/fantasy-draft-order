@@ -58,10 +58,11 @@ export class TheBook {
     this.showing = open ? open.id : null;
   }
 
-  // The card covers the minimap's spot with a little margin: CSS lays it out
-  // in canvas units (200×106+ at canvas 754,30 vs the map's 188×98 at 760,36)
-  // and a scale transform maps it through the same FIT scaling as the canvas,
-  // so it tracks the map at any window size, letterboxed or not.
+  // The card takes the minimap's spot: CSS lays it out in canvas units
+  // (240×88+ at canvas 714,30 — wider and squatter than the map's 188×98 at
+  // 760,36, right edges aligned) and a scale transform maps it through the
+  // same FIT scaling as the canvas, so it tracks the map at any window size,
+  // letterboxed or not.
   private placeCard() {
     const cv = document.querySelector('#game canvas');
     if (!(cv instanceof HTMLCanvasElement)) return;
@@ -70,7 +71,7 @@ export class TheBook {
     const key = `${Math.round(r.left)},${Math.round(r.top)},${s.toFixed(4)}`;
     if (key === this.lastPlace) return;
     this.lastPlace = key;
-    this.card.style.left = `${r.left + 754 * s}px`;
+    this.card.style.left = `${r.left + 714 * s}px`;
     this.card.style.top = `${r.top + 30 * s}px`;
     this.card.style.transform = `scale(${s})`;
   }
