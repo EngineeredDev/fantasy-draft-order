@@ -6,6 +6,8 @@
 //
 // URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS ·
 // ?ws=PORT (dev: point at a BOOTH_PORT sidecar without disturbing the rig on 7777)
+// The sidecar host follows the page's own host, so a phone on the LAN
+// (vite --host, page at http://192.168.x.x:5173) reaches the same machine.
 import type {
   BankMsg, ClientMsg, FullState, LineMsg, MarketMsg, MarketProgMsg,
   MarketResultMsg, Role, ServerMsg, ShowEvent, SnapMsg, UsageInfo,
@@ -14,7 +16,7 @@ import { ClientWorld } from './replica';
 
 export type BookMsg = MarketMsg | MarketProgMsg | MarketResultMsg | BankMsg;
 
-const BOOTH_URL = `ws://localhost:${new URLSearchParams(location.search).get('ws') ?? '7777'}`;
+const BOOTH_URL = `ws://${location.hostname || 'localhost'}:${new URLSearchParams(location.search).get('ws') ?? '7777'}`;
 // the real broadcast delay: viewers trail the live edge by 15s (URL ?delay=
 // overrides); the producer view rides at 0
 const DEFAULT_OBS_DELAY_S = 15;

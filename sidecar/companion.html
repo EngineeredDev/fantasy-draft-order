@@ -159,8 +159,8 @@
 const token = (location.pathname.match(/\/b\/([A-Za-z0-9_-]+)/) || [])[1] || '';
 const q = new URLSearchParams(location.search);
 const askDelay = q.has('delay') ? Number(q.get('delay')) * 1000 : -1;
-const WS = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host +
-  (location.port === '5173' ? ':7777' : '');   // dev nicety; normally same origin
+const WS = (location.protocol === 'https:' ? 'wss://' : 'ws://') +
+  (location.port === '5173' ? location.hostname + ':7777' : location.host);   // dev nicety; normally same origin
 
 // ---------- state ----------
 let me = null;                 // manager index or null (spectator)

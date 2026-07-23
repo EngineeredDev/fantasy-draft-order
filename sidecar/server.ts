@@ -14,6 +14,7 @@
 //        TTS_OFF=1 (no ElevenLabs spend) · BOOTH_PORT (default 7777)
 import { WebSocketServer, type WebSocket } from 'ws';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { readFileSync } from 'node:fs';
 import { join as pathJoin, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -528,12 +529,22 @@ class Host {
     res.end('nothing here but walkers');
   }
 
-  logLinks(base: string) {
-    log('companion magic links:');
+  logLinks(base: string, title = 'companion magic links:') {
+    log(title);
     for (const { token, mgr } of this.book.tokens()) {
       log(`  ${MANAGERS[mgr].name.padEnd(8)} ${base}/b/${token}`);
     }
   }
+}
+
+// first non-internal IPv4 — the address phones on the same LAN can reach
+function lanIPv4(): string | null {
+  for (const addrs of Object.values(networkInterfaces())) {
+    for (const a of addrs ?? []) {
+      if (a.family === 'IPv4' && !a.internal) return a.address;
+    }
+  }
+  return null;
 }
 
 const host = new Host();
@@ -542,8 +553,10 @@ const wss = new WebSocketServer({ server: httpServer });
 wss.on('connection', ws => host.connect(ws));
 httpServer.listen(PORT);
 host.logLinks(`http://localhost:${PORT}`);
+const lan = lanIPv4();
+if (lan) host.logLinks(`http://${lan}:${PORT}`, 'phone links (same tokens, over the LAN — keep the port!):');
 
-console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT} (companion pages on http)`);
+console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT}${lan ? ` + ws://${lan}:${PORT}` : ''} (companion pages on http)`);
 console.log('[broadcast] LOBBY — waiting for the START button (any view) before the show rolls');
 console.log(LIVE
   ? `[broadcast] booth LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
