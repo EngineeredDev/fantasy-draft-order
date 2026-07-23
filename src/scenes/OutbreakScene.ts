@@ -805,9 +805,9 @@ export class OutbreakScene extends Phaser.Scene {
         ? `🏆 YOU ${w.winner.allDead ? 'FELL LAST' : 'SURVIVE'} — PICK №1 IS YOURS`
         : `🏁 ${w.agents[w.winner.id]?.name ?? ''} takes pick №1`;
     } else if (a.state !== 'dead') {
-      txt = this.ceremony.active
-        ? '⚰ ELIMINATION CEREMONY — eyes on the stream'
-        : `${a.name} · ${Math.max(0, Math.round(a.hp))} HP${a.state === 'down' ? ' · CRAWLING' : ''}`;
+      // takeover cards render on the phone too, and their veil covers the
+      // chip — no per-kind copy needed here
+      txt = `${a.name} · ${Math.max(0, Math.round(a.hp))} HP${a.state === 'down' ? ' · CRAWLING' : ''}`;
     } else if (a.risen) {
       const z = w.zombies.find(z => z.named?.index === FOLLOW);
       txt = z && z.state !== 'dead'

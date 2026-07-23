@@ -448,8 +448,26 @@
     body.mobile #feed, body.mobile #bigboard, body.mobile #status,
     body.mobile #captions, body.mobile #audio-arm, body.mobile #hint,
     body.mobile #rail, body.mobile #betcard, body.mobile #booktoasts,
-    body.mobile #order, body.mobile #banner, body.mobile #ceremony,
+    body.mobile #order, body.mobile #banner,
     body.mobile #saga, body.mobile #standby, body.mobile #lobby { display: none !important; }
+    /* takeover cards (eulogy + world events) DO play on the phone — the sim
+       freezes underneath while one is up, so the card IS the show. The veil
+       (z-index 50) covers #mchip; hype tapes stay TV-only (#saga above). */
+    body.mobile #obit:not(.mem) { width: min(440px, 92vw); }
+    body.mobile .mem-card { width: min(400px, 88vw, 56vh); container-type: inline-size; }
+    /* the memorial card's type is set in px against the 400px desktop card —
+       on the phone it scales with the card itself (1cqw = design px / 4),
+       or landscape's ~220px card clips the set line and overflows the pick */
+    body.mobile .mem-set { font-size: 2.25cqw; }
+    body.mobile .mem-name { font-size: 9cqw; }
+    body.mobile .mem-tag { font-size: 2.5cqw; margin-top: 1.25cqw; }
+    body.mobile .mem-cause { font-size: 2.75cqw; }
+    body.mobile .mem-stats div { font-size: 2.25cqw; }
+    body.mobile .mem-stats b { font-size: 4.25cqw; }
+    body.mobile .mem-epitaph { font-size: 2.9cqw; }
+    body.mobile .mem-pick { font-size: 3.5cqw; }
+    body.mobile .mem-count { font-size: 6.5cqw; min-height: 7.5cqw; }
+    body.mobile .mem-stamp { font-size: 2.75cqw; padding: 1cqw 3cqw; }
     /* follow-status chip: the one line of phone-native HUD */
     #mchip { display: none; bottom: 10px; left: 50%; transform: translateX(-50%);
       max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
