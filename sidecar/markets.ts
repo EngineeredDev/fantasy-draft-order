@@ -446,7 +446,7 @@ export class Bookmaker {
       while (this.hordeKills.length && this.hordeKills[0] < stream - 20_000) this.hordeKills.shift();
       if (this.hordeKills.length >= 4 && this.canOpen('frenzy', 210_000)) {
         const goal = 5;
-        this.open('frenzy', 15_000, {
+        this.open('frenzy', 30_000, {
           title: 'FEEDING FRENZY', q: `Walkers are dropping everywhere — do the managers stack ${goal} more kills in the next 60 seconds? (counts from lock)`,
           options: [
             { id: 'y', label: 'YES', odds: offered(0.45) },
@@ -459,13 +459,13 @@ export class Bookmaker {
     // any pickup can open the coin-flip book on the NEXT one — quick to
     // open, quick to settle, the "run or pass" of the outbreak
     if (e.t === 'loot' && this.canOpen('next-grab', 210_000)) {
-      this.open('next-grab', 15_000, {
+      this.open('next-grab', 30_000, {
         title: 'NEXT GRAB', q: 'Somebody’s always rummaging — the next thing scavenged by anyone: weapon or supplies? (first grab after lock)',
         options: [
           { id: 'w', label: 'A WEAPON', odds: offered(0.3) },
           { id: 's', label: 'SUPPLIES', odds: offered(0.7) },
         ],
-      }, { until: stream + 15_000 + 120_000 });
+      }, { until: stream + 30_000 + 120_000 });
     }
     if (e.t === 'pact' && this.canOpen('pact-watch', 360_000)) {
       this.open('pact-watch', 45_000, {
@@ -482,7 +482,7 @@ export class Bookmaker {
         .sort((x, y) => x.d - y.d).slice(0, 3);
       if (near.length === 3) {
         const total = near.reduce((s, w) => s + 1 / (200 + w.d), 0);
-        this.open('supply-sprint', 20_000, {
+        this.open('supply-sprint', 30_000, {
           title: 'SUPPLY SPRINT', q: 'A crate just landed — who gets there first? (first grab after lock)',
           options: [
             ...near.map(w => ({ id: String(w.id), label: this.name(w.id),
@@ -493,7 +493,7 @@ export class Bookmaker {
       }
     }
     if (e.t === 'worldevent' && e.kind === 'blackout' && this.canOpen('blackout', 300_000)) {
-      this.open('blackout', 20_000, {
+      this.open('blackout', 30_000, {
         title: 'LIGHTS OUT', q: 'Blackout — does anyone go down before the power returns?',
         options: this.yesNo(0.4, 'SOMEONE DROPS', 'ALL HOLD'),
       });

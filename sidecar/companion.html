@@ -340,7 +340,7 @@ function apply(m) {
       return m.e.t === 'death' || m.e.t === 'gameover';
     case 'market':
       markets.set(m.m.id, structuredClone(m.m));
-      // a live window just opened — 15 seconds is not long, pull everyone in
+      // a live window just opened — 30 seconds is not long, pull everyone in
       if (m.m.kind === 'live' && m.m.status === 'open'
           && (m.m.locksAt === null || renderClock < m.m.locksAt)) {
         toast('⚡ LIVE BET IS OPEN');
