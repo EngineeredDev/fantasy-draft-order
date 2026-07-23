@@ -596,11 +596,41 @@ we rethink before investing further.
       first blood lands 0.8–2.9 sim-min, so a slow open can miss it; FULL is
       authoritative. Speech cadence knobs: `GLOBAL_GAP_MS`/per-agent cooldown
       in speech.ts, per-trigger `p` at call sites.
-- [ ] **Phase 5 — Betting & companion site**
-  - [ ] Sidecar serves mobile companion page + WebSocket state feed (buffered)
-  - [ ] Magic-link identity; pregame prediction form (rank all 14)
-  - [ ] Live prop rounds + brains balances + leaderboard overlay on stream
-  - [ ] cloudflared tunnel setup
+- [ ] **Phase 5 — Betting & companion site** (spike approved 2026-07-22; mock:
+      https://claude.ai/code/artifact/38f768b3-2872-4b59-95e1-c21770d1de87)
+  - [x] Stage 0 — the book (2026-07-22, commit 21e97df): `sidecar/book.ts` =
+        append-only journal, entries tagged by match — abandoned matches
+        ([R]/crash) roll back wholesale, pre-event bets survive; odds locked
+        per slip at placement; magic-link tokens minted into gitignored
+        `data/book.json` (`BOOK_FILE` env for tests, `npm run book:links` /
+        `book:reset`); HTTP + ws share the sidecar port (hosting-agnostic —
+        tunnel vs Railway still open); companion snaps slimmed to 2Hz, no
+        walker array
+  - [x] Stage 1 — companion pre-event (2026-07-22, commit 390ab20):
+        `sidecar/companion.html` at `/b/<token>` — 5-line explainer, podium
+        group + YOUR NUMBER + 10 props, free-form stakes with live winnings
+        calc, slips survive reload/server-restart via welcome; odds from
+        `npm run odds:sim` (500 outbreaks, sharded child processes because
+        phaser-box2d's world pool corrupts ~25 create/destroy cycles in) →
+        committed `data/odds.json`, hand-tunable
+  - [x] Stage 2 — live engine (21e97df): 7 auto-triggers (next-out on obit
+        close, death-watch, kill-counter w/ progress, pact-watch,
+        supply-sprint, blackout, revenge-watch), one market at a time, 90s
+        global gap + per-kind cooldowns; only post-lock events resolve;
+        premise dying mid-window voids + refunds on the spot; per-market
+        settlement as outcomes land; pity floor 20; BRAIN STASH loot type
+        (4 on map + 35% of supply crates) pays the agent's owner 25;
+        producer veto = [V]
+  - [x] Stage 3 — broadcast surfaces (390ab20): `src/broadcast/TheBook.ts`
+        overlay — live-bet card under the minimap (open → locked/progress →
+        result w/ canned roast), THE BOOK panel above the hint line, toasts;
+        pull-driven off `net.drainBook()` at the render clock. Verified:
+        23-assertion wire probe (bets/locks/settlement/live lifecycle/
+        rollback), live browser pass both views, checks + smokes green
+  - [ ] Stage 4 — whammy store: draft-day redemption view with gates
+        (≥1 bet placed AND final balance > 100), redeemed stamps
+  - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
+        the companion at a real 15s delay against Twitch
 - [ ] **Phase 6 — Production & dress rehearsal**
   - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
         data layer (real records/rivalries) done via the Yahoo seeding
@@ -630,6 +660,25 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-22 (Phase 5 spike: the betting economy + companion direction)** — Matt's
+  brief: live-bet for whammy credits, cash in at the draft (double a shot, redirect a
+  shot…); no-shows must not afford anything; bust → small pity top-up; whammy-credit
+  loot on the map credited to the agent's real owner; concise how-it-works on the
+  companion; pre-event slate shared days ahead + live bets with an on-stream card
+  (stretch: live progress bar) and a small streamed leaderboard. **Decisions (Matt):**
+  currency stays **brains** (redemptions = the Whammy Store); book lives in the
+  sidecar but the tunnel is DEFERRED — Matt may deploy the whole rig to Railway
+  instead, undecided, so build hosting-agnostic (one port, file-backed state, no
+  local-machine assumptions); live markets are **auto-triggered with producer veto**;
+  pre-event centerpiece is **PODIUM + FIRST BLOOD** (not full 14-rank — the old
+  "rank all 14" checklist item is superseded). Economy: start 100 🧠, cheapest whammy
+  150, store gated on ≥1 bet placed AND finishing >100, bust reanimates to 20,
+  BRAIN STASH loot +25. All betting rides stream time (locks enforced server-side on
+  the delayed timeline — phones and TV agree; resolution counts only post-lock
+  events). Mock frames (economy ladder, companion pre-event/live, overlay card
+  states, THE BOOK panel, whammy store):
+  https://claude.ai/code/artifact/38f768b3-2872-4b59-95e1-c21770d1de87
 
 - **2026-07-22 (silent first hype tape: booth line custody across scene restarts)** — Matt:
   tape №1 had no voiceover; suspected the 15s buffer. Real cause: every `welcome` triggers
