@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -82,6 +82,7 @@ export interface FullState {
   pregame: boolean;
   lobby: boolean;                     // armed and waiting — START begins the show
   sim: number;                        // simMs at capture
+  book: BookState;                    // balances + markets as of this keyframe
 }
 
 // ---------- takeover cards (server-run ceremony) ----------
@@ -119,6 +120,55 @@ export type ShowEvent =
   | { t: 'board-lock'; simMs: number; pick: number; id: number; icon: string }
   | { t: 'hot'; simMs: number; kind: 'mauled' | 'brawl' | 'down'; id: number; text: string }
   | { t: 'pregame'; simMs: number; on: boolean };
+
+// ---------- the book (betting) ----------
+//
+// Everything the book does rides the same delayed timeline as the rest of the
+// broadcast: markets, results and balance changes are stream-stamped and only
+// fold into a view when its render clock reaches them, so phones and the OBS
+// overlay always agree and nobody sees a settlement the room hasn't. Bet
+// LOCKS are enforced server-side against the bettor's render clock (live
+// stream minus their delay), so the window is the same length for everyone.
+
+export interface MarketOption { id: string; label: string; odds: number }  // decimal multiplier
+
+export interface MarketState {
+  id: string;
+  kind: 'pre' | 'live';
+  group?: 'podium' | 'props' | 'personal';   // companion layout hint (pre only)
+  forIdx?: number;          // personal markets (YOUR NUMBER): only shown to this manager
+  title: string;            // 'FIRST BLOOD'
+  q: string;                // the question line
+  options: MarketOption[];
+  opensAt: number;          // stream ms (0 for pre-event)
+  locksAt: number | null;   // stream ms; null = locks when the match starts (pre-event)
+  // live counter markets (kill counter): n counts only post-lock events
+  progress?: { n: number; goal: number } | null;
+  status: 'open' | 'settled' | 'void';
+  outcome?: string | null;  // winning option id once settled
+}
+
+// public per-manager book state — balances are the leaderboard, stakes are
+// table talk; the league has no secrets
+export interface BookState {
+  balances: number[];       // by manager index
+  hasBet: boolean[];        // placed ≥1 bet ever (the whammy-store gate)
+  markets: MarketState[];   // pre-event slate + live markets still on screen
+}
+
+export type BankWhy = 'bet' | 'win' | 'refund' | 'stash' | 'pity' | 'bonus';
+
+export interface BankEntry { i: number; d: number; why: BankWhy; mkt?: string; opt?: string }
+
+export interface MarketMsg { t: 'market'; stream: number; m: MarketState }
+export interface MarketProgMsg { t: 'market-prog'; stream: number; id: string; n: number }
+export interface MarketResultMsg {
+  t: 'market-result'; stream: number; id: string;
+  outcome: string | 'void';
+  deltas: BankEntry[];      // win/refund credits (stakes were debited at placement)
+  roast?: string;           // canned one-liner for the result card
+}
+export interface BankMsg { t: 'bank'; stream: number; entries: BankEntry[] }
 
 // ---------- account meters ----------
 
@@ -162,7 +212,8 @@ export interface LineMsg {
 }
 
 export type ServerMsg =
-  | { t: 'welcome'; stream: number; you: { role: Role; delayMs: number };
+  | { t: 'welcome'; stream: number;
+      you: { role: Role; delayMs: number; mgr: number | null };  // mgr from magic-link token
       live: boolean; tts: boolean; model: string;
       key: FullState; keyStream: number;
       replay: ServerMsg[] }             // snaps/evts/lines since the keyframe
@@ -172,10 +223,15 @@ export type ServerMsg =
   | { t: 'line-drop'; ids: number[] }
   | { t: 'pause'; on: boolean; stream: number }
   | UsageMsg
+  | MarketMsg | MarketProgMsg | MarketResultMsg | BankMsg
+  // direct reply to a bet attempt — never broadcast, never logged
+  | { t: 'bet-ack'; ok: boolean; mkt: string; balance: number; err?: string }
   | { t: 'reset' };                     // new match — a fresh welcome follows
 
 export type ClientMsg =
-  | { t: 'join'; role: Role; delayMs: number }
+  | { t: 'join'; role: Role; delayMs: number;
+      token?: string }                  // companion magic-link identity
   // start: lobby → live, from ANY view (the whole rig is localhost); pregame
-  // picks the hype tapes. Everything else stays producer-only.
-  | { t: 'cmd'; cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip'; n?: number; pregame?: boolean };
+  // picks the hype tapes. void = producer pulls the open live market.
+  | { t: 'cmd'; cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void'; n?: number; pregame?: boolean }
+  | { t: 'bet'; mkt: string; opt: string; stake: number };

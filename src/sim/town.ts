@@ -31,7 +31,9 @@ export const ROAD_V = { x0: 1408 + TOWN_DX, x1: 1536 + TOWN_DX };
 export const ROAD_V2 = { x0: 3560 + TOWN_DX, x1: 3688 + TOWN_DX };   // medical district avenue
 export const WALK = 32;
 
-export type LootType = 'medkit' | 'snack' | 'bat' | 'machete';
+// 'stash' is a BRAIN STASH — no gameplay effect; the broadcast server credits
+// betting brains to the real-life owner of whichever agent grabs it
+export type LootType = 'medkit' | 'snack' | 'bat' | 'machete' | 'stash';
 
 export interface Door { side: 'n' | 's' | 'e' | 'w'; t: number; w?: number; breach?: boolean }
 
@@ -81,6 +83,9 @@ const OUTDOOR_LOOT_T: { x: number; y: number; type: LootType; at?: string }[] = 
   { x: 4290, y: 660,  type: 'bat' },
   { x: 3300, y: 1450, type: 'snack' },
   { x: 4400, y: 120,  type: 'medkit' },
+  // brain stashes — betting-currency pickups, paid to the agent's owner
+  { x: 1260, y: 1500, type: 'stash', at: 'the CHURCHYARD' },
+  { x: 3480, y: 1100, type: 'stash', at: 'SHORE MEDICAL' },
 ];
 
 // abandoned vehicles: cover / obstacles. Art keys resolve in townArt.ts.
@@ -285,6 +290,8 @@ OUTDOOR_LOOT.push(
   { x: 232,  y: 1482, type: 'medkit', at: 'CHECKPOINT WEST' },
   { x: 5408, y: 1445, type: 'medkit', at: 'CHECKPOINT EAST' },
   { x: 5528, y: 1492, type: 'medkit', at: 'CHECKPOINT EAST' },
+  { x: 3355, y: 2500, type: 'stash',  at: 'the CAMPGROUND' },
+  { x: 300,  y: 1250, type: 'stash',  at: 'CHECKPOINT WEST' },
 );
 
 // named open-air places in the woods (no walls, so not POIs) — labels for the

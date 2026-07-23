@@ -451,6 +451,7 @@ function pickDestination(g: Game, a: SimAgent) {
       case 'snack': return a.hp < 80 ? 1.2 : 0.5;
       case 'bat': return a.weapon === 'fists' ? 1.5 : 0.1;
       case 'machete': return a.weapon !== 'machete' ? 1.8 : 0;
+      case 'stash': return 0.9;   // free brains — worth a detour, not a fight
     }
   };
   const ally = allyOf(g, a);
@@ -487,11 +488,12 @@ function collectLoot(g: Game, a: SimAgent, now: number) {
       break;
     case 'bat': if (a.weapon === 'fists') a.weapon = 'bat'; break;
     case 'machete': a.weapon = 'machete'; break;
+    case 'stash': break;   // no sim effect — the broadcast server pays the owner
   }
   a.heat += L.type === 'machete' ? 4 : 1;
   if (L.type === 'machete') say(g, a, 'gotWeapon', now, { priority: true });
   else if (L.type === 'bat') say(g, a, 'gotWeapon', now, { p: 45 });
-  else say(g, a, 'gotMeds', now, { p: 22 });
+  else if (L.type !== 'stash') say(g, a, 'gotMeds', now, { p: 22 });
   g.emitNoise(a.x, a.y, 110, now);
   g.emit({ t: 'loot', simMs: now, id: a.id, lootId: L.id, type: L.type, at: L.at, x: L.x, y: L.y });
 }

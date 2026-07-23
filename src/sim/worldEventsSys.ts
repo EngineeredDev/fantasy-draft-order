@@ -63,6 +63,7 @@ export class WorldEventsSys {
     this.drop = null;
     const types: LootType[] =
       ['medkit', 'medkit', 'snack', Math.random() < 0.5 ? 'machete' : 'bat'];
+    if (Math.random() < 0.35) types.push('stash');   // sometimes the crate carries brains
     const items = types.map(type => g.addLoot({
       x: x + rnd(56) - 28, y: y + rnd(44) - 22,
       type, at: 'the supply drop',

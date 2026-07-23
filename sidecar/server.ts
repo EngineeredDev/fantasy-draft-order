@@ -13,6 +13,10 @@
 //   env: TURBO=1 (short cards for rehearsal)
 //        TTS_OFF=1 (no ElevenLabs spend) · BOOTH_PORT (default 7777)
 import { WebSocketServer, type WebSocket } from 'ws';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { join as pathJoin, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Game } from '../src/sim/game.ts';
 import { MANAGERS } from '../src/data/managers.ts';
 import { boothTextFor, START_TEXT } from '../src/sim/boothText.ts';
@@ -28,25 +32,38 @@ import { ShowRunner } from './showRunner.ts';
 import { LIVE, MODEL } from './llm.ts';
 import { TTS_LIVE, ttsSpent } from './tts.ts';
 import { UsageMeter } from './usage.ts';
+import { Book } from './book.ts';
+import { Bookmaker } from './markets.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
 const TURBO = process.env.TURBO === '1';
 const RETAIN_MS = 60000;             // keyframe + message retention (max delay + margin)
+// companion phones ride the broadcast at this delay unless their URL overrides
+const COMPANION_DELAY_MS = Number(process.env.COMPANION_DELAY_MS ?? 15000);
+const SIDECAR_DIR = dirname(fileURLToPath(import.meta.url));
 
 const stamp = () => new Date().toISOString().slice(11, 19);
 const log = (msg: string) => console.log(`[${stamp()}] ${msg}`);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-interface Client { ws: WebSocket; role: Role; delayMs: number; joined: boolean }
+interface Client {
+  ws: WebSocket; role: Role; delayMs: number; joined: boolean;
+  mgr: number | null;                // magic-link identity (betting rights)
+}
 
 class Host {
   game!: Game;
   director!: Director;
   attention!: Attention;
   runner!: ShowRunner;
+  maker!: Bookmaker;
+  // the book outlives matches: pre-event bets arrive days before air and
+  // balances carry through restarts (abandoned matches roll back)
+  readonly book = new Book(MANAGERS.length, log);
 
   streamMs = 0;
   paused = false;
+  private snapCount = 0;
   // lobby: world armed, clock frozen, booth silent — nothing streams but the
   // boot keyframe until a START command builds the real match
   private phase: 'lobby' | 'live' = 'lobby';
@@ -72,9 +89,10 @@ class Host {
     // all three idle in the lobby: the world can't change (no snaps to send,
     // no state worth keyframing — unbounded logs otherwise) and the director
     // must not fill pre-show silence with banter (or LLM spend)
-    setInterval(() => { if (this.phase === 'live') this.broadcast(this.buildSnap()); }, 1000 / SNAP_HZ);
+    setInterval(() => { if (this.phase === 'live') this.sendSnap(); }, 1000 / SNAP_HZ);
     setInterval(() => { if (this.phase === 'live') this.keyframe(); }, KEYFRAME_MS);
     setInterval(() => { if (this.phase === 'live') this.director.tick(); }, 2500);
+    setInterval(() => { if (this.phase === 'live') this.maker.tick(); }, 1000);
   }
 
   streamNow = () => this.streamMs;
@@ -91,6 +109,21 @@ class Host {
     this.locks = [];
     this.winner = null;
     this.paused = false;
+
+    // an incomplete previous match rolls back wholesale (its live bets,
+    // settlements, stashes and pity all reverse; pre-event bets survive)
+    this.book.abandonOpenMatch();
+    this.maker = new Bookmaker({
+      game: this.game,
+      book: this.book,
+      mgrs: MANAGERS.map(m => m.name),
+      streamNow: this.streamNow,
+      send: msg => this.broadcast(msg),
+      isPregame: () => this.runner.pregame,
+      isLobby: () => this.phase === 'lobby',
+      log,
+    });
+    if (!lobby) this.maker.beginMatch();
 
     this.director = new Director({
       sendLine: L => this.sendLine(L),
@@ -237,6 +270,9 @@ class Host {
         if (bt) this.director.event(this.evMeta(bt.kind, bt.text, bt.tag));
       }
     }
+    // the bookmaker watches everything: live triggers, poisoned windows,
+    // resolutions, pre-event settlements, stash credits
+    this.maker.onSimEvent(e);
   }
 
   private emitShow(e: ShowEvent) {
@@ -248,6 +284,7 @@ class Host {
       void this.director.coldOpen();
     }
     this.broadcast({ t: 'evt', stream: this.streamMs, e });
+    this.maker.onShowEvent(e);   // obit card-close is the NEXT OUT trigger
   }
 
   private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>): number {
@@ -301,6 +338,11 @@ class Host {
       pregame: this.runner.pregame,
       lobby: this.phase === 'lobby',
       sim: g.simNow,
+      book: {
+        balances: this.book.balances(MANAGERS.length),
+        hasBet: this.book.hasBet(MANAGERS.length),
+        markets: this.maker.marketsForState(),
+      },
     };
   }
 
@@ -316,13 +358,30 @@ class Host {
 
   private broadcast(msg: ServerMsg) {
     // line-drop is logged too — a rejoining client replays the retraction
-    // right after the lines it revokes
-    if (msg.t === 'snap' || msg.t === 'evt' || msg.t === 'line' || msg.t === 'line-drop') {
+    // right after the lines it revokes. Book messages are logged so delayed
+    // rejoiners rebuild balances/markets between keyframe and render clock.
+    if (msg.t === 'snap' || msg.t === 'evt' || msg.t === 'line' || msg.t === 'line-drop'
+        || msg.t === 'market' || msg.t === 'market-prog' || msg.t === 'market-result' || msg.t === 'bank') {
       this.msgLog.push({ stream: this.streamMs, seq: ++this.msgSeq, msg });
     }
     const raw = JSON.stringify(msg);
     for (const c of this.clients) {
       if (c.joined && c.ws.readyState === c.ws.OPEN) c.ws.send(raw);
+    }
+  }
+
+  // snapshots: full fidelity for the render views, slimmed to 2Hz with no
+  // walker array for companion phones (they only track agents + clocks)
+  private sendSnap() {
+    const snap = this.buildSnap();
+    this.msgLog.push({ stream: this.streamMs, seq: ++this.msgSeq, msg: snap });
+    const raw = JSON.stringify(snap);
+    this.snapCount++;
+    const slim = this.snapCount % 6 === 0 ? JSON.stringify({ ...snap, z: [] }) : null;
+    for (const c of this.clients) {
+      if (!c.joined || c.ws.readyState !== c.ws.OPEN) continue;
+      if (c.role === 'companion') { if (slim) c.ws.send(slim); }
+      else c.ws.send(raw);
     }
   }
 
@@ -332,12 +391,25 @@ class Host {
     const target = this.streamMs - c.delayMs;
     let kf = this.keyframes[0];
     for (const k of this.keyframes) if (k.stream <= target) kf = k;
-    const replay = this.msgLog.filter(m => m.seq > kf.seq).map(m => m.msg);
+    let replay = this.msgLog.filter(m => m.seq > kf.seq).map(m => m.msg);
+    let key = kf.state;
+    if (c.role === 'companion') {
+      // phones don't render walkers and don't interpolate — thin the replay
+      const snaps = replay.filter(m => m.t === 'snap');
+      const keep = new Set(snaps.filter((_, i) => i % 6 === 0 || i === snaps.length - 1));
+      const thin: ServerMsg[] = [];
+      for (const m of replay) {
+        if (m.t !== 'snap') thin.push(m);
+        else if (keep.has(m)) thin.push({ ...m, z: [] });
+      }
+      replay = thin;
+      key = { ...kf.state, zombies: [] };
+    }
     c.ws.send(JSON.stringify({
       t: 'welcome', stream: this.streamMs,
-      you: { role: c.role, delayMs: c.delayMs },
+      you: { role: c.role, delayMs: c.delayMs, mgr: c.mgr },
       live: LIVE, tts: TTS_LIVE, model: MODEL,
-      key: kf.state, keyStream: kf.stream, replay,
+      key, keyStream: kf.stream, replay,
     } satisfies ServerMsg));
     // balances aren't in the replay window — hand the joiner the latest poll
     const u = this.usage.current;
@@ -346,7 +418,7 @@ class Host {
   }
 
   connect(ws: WebSocket) {
-    const client: Client = { ws, role: 'obs', delayMs: 0, joined: false };
+    const client: Client = { ws, role: 'obs', delayMs: 0, joined: false, mgr: null };
     this.clients.add(client);
     ws.on('message', raw => {
       let msg: ClientMsg;
@@ -354,9 +426,22 @@ class Host {
       try {
         if (msg.t === 'join') {
           client.role = msg.role;
-          client.delayMs = Math.max(0, Math.min(45000, msg.delayMs | 0));
+          // companions ride the configured broadcast delay unless overridden
+          const asked = msg.delayMs < 0 && msg.role === 'companion' ? COMPANION_DELAY_MS : msg.delayMs;
+          client.delayMs = Math.max(0, Math.min(45000, asked | 0));
+          client.mgr = msg.token ? this.book.mgrForToken(msg.token) : null;
           client.joined = true;
           this.welcome(client);
+        } else if (msg.t === 'bet') {
+          if (client.mgr === null) return;   // spectators watch, managers bet
+          // the bettor's own render clock decides whether the window is open
+          const res = this.maker.placeBet(
+            client.mgr, msg.mkt, String(msg.opt), Number(msg.stake),
+            this.streamMs - client.delayMs);
+          ws.send(JSON.stringify({
+            t: 'bet-ack', ok: res.ok, mkt: msg.mkt, balance: res.balance, err: res.err,
+          } satisfies ServerMsg));
+          if (res.ok) log(`bet: ${MANAGERS[client.mgr].name} ${msg.stake} on ${msg.mkt}/${msg.opt}`);
         } else if (msg.t === 'cmd') {
           // START is open to every joined view — the whole rig is localhost
           // and it's a no-op once the show is live. The rest stays producer.
@@ -396,6 +481,9 @@ class Host {
       this.game.speedMult = [1, 2, 4].includes(msg.n ?? 1) ? msg.n! : 1;
     } else if (msg.cmd === 'skip') {
       this.runner.skip();
+    } else if (msg.cmd === 'void') {
+      // producer veto: pull the open live market, refund every stake
+      if (!this.maker.voidCurrent()) log('void: no open live market');
     }
   }
 
@@ -404,13 +492,51 @@ class Host {
     build();
     for (const c of this.clients) if (c.joined) this.welcome(c);
   }
+
+  // ---------- companion HTTP (same port as the ws — one tunnel/deploy) ----------
+
+  http(req: IncomingMessage, res: ServerResponse) {
+    const url = req.url ?? '/';
+    const bMatch = url.match(/^\/b\/([A-Za-z0-9_-]+)$/);
+    if (bMatch) {
+      // the page itself is identical for everyone — the token in the URL is
+      // read client-side and presented at the ws join; unknown tokens get the
+      // spectator view rather than a closed door
+      try {
+        const html = readFileSync(pathJoin(SIDECAR_DIR, 'companion.html'));
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(html);
+      } catch {
+        res.writeHead(500, { 'content-type': 'text/plain' });
+        res.end('companion page missing');
+      }
+      return;
+    }
+    if (url === '/' || url === '/b' || url === '/b/') {
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('OUTBREAK NIGHT — this is the companion server. Use your personal link (/b/<your-token>).');
+      return;
+    }
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    res.end('nothing here but walkers');
+  }
+
+  logLinks(base: string) {
+    log('companion magic links:');
+    for (const { token, mgr } of this.book.tokens()) {
+      log(`  ${MANAGERS[mgr].name.padEnd(8)} ${base}/b/${token}`);
+    }
+  }
 }
 
 const host = new Host();
-const wss = new WebSocketServer({ port: PORT });
+const httpServer = createServer((req, res) => host.http(req, res));
+const wss = new WebSocketServer({ server: httpServer });
 wss.on('connection', ws => host.connect(ws));
+httpServer.listen(PORT);
+host.logLinks(`http://localhost:${PORT}`);
 
-console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT}`);
+console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT} (companion pages on http)`);
 console.log('[broadcast] LOBBY — waiting for the START button (any view) before the show rolls');
 console.log(LIVE
   ? `[broadcast] booth LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`

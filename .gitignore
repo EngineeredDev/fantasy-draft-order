@@ -5,3 +5,5 @@ dist/
 .playwright-mcp/
 assets/
 .yahoo-tokens.json
+data/book.json
+data/book.json.tmp
