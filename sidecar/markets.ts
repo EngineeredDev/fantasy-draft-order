@@ -19,6 +19,7 @@ import { Book, LIVE_BONUS, MIN_STAKE, STASH_BRAINS } from './book.ts';
 
 const MARGIN = 0.85;                  // house edge on fair odds
 const GLOBAL_GAP_MS = 90_000;         // stream ms between live market opens
+const OPENING_BREATHER_MS = 60_000;   // sim ms of outbreak before the book opens — no bet on the cold open
 const MAX_CLIENT_DELAY = 45_000;      // server clamp on join delays (protocol invariant)
 
 const clampOdds = (x: number) => Math.max(1.05, Math.min(30, x));
@@ -348,6 +349,9 @@ export class Bookmaker {
 
   private canOpen(kind: LiveKind, cooldownMs: number): boolean {
     if (this.matchId === null || this.deps.isPregame() || this.deps.game.ended) return false;
+    // sim time, not stream: hype tapes mustn't eat the breather, and card
+    // freezes only ever stretch it
+    if (this.deps.game.simNow < OPENING_BREATHER_MS) return false;
     if (this.current()) return false;                       // one at a time
     const now = this.deps.streamNow();
     if (now - this.lastOpenAt < GLOBAL_GAP_MS) return false;
@@ -492,10 +496,12 @@ export class Bookmaker {
         }, { crateIds: new Set(e.items.map(it => it.id)), until: stream + 200_000 });
       }
     }
+    // the blackout itself is short (20 sim-sec) — the bet is on the chaos it
+    // leaves behind, not on outlasting the power company
     if (e.t === 'worldevent' && e.kind === 'blackout' && this.canOpen('blackout', 300_000)) {
       this.open('blackout', 30_000, {
-        title: 'LIGHTS OUT', q: 'Blackout — does anyone go down before the power returns?',
-        options: this.yesNo(0.4, 'SOMEONE DROPS', 'ALL HOLD'),
+        title: 'LIGHTS OUT', q: 'Blackout — the walkers see farther than the living. Does anyone go down in the next 60 seconds? (from lock)',
+        options: this.yesNo(0.45, 'SOMEONE DROPS', 'ALL HOLD'),
       });
     }
     if (e.t === 'rise' && this.canOpen('revenge-watch', 300_000)) {
@@ -533,9 +539,6 @@ export class Bookmaker {
           break;
         case 'supply-sprint':
           if (e.t === 'loot' && L.crateIds?.has(e.lootId)) poison('someone beat the window to the crate — refunded');
-          break;
-        case 'blackout':
-          if (e.t === 'blackout-end') poison('the lights came back during betting — refunded');
           break;
         case 'revenge-watch':
           if (e.t === 'death' && e.byKind === 'zombie' && e.byLabel?.includes(L.zName!)) {
@@ -583,7 +586,6 @@ export class Bookmaker {
           break;
         case 'blackout':
           if (e.t === 'knockdown') this.resolveLive(L, 'y');
-          if (e.t === 'blackout-end') this.resolveLive(L, 'n');
           break;
         case 'revenge-watch':
           if (e.t === 'death' && e.byKind === 'zombie' && e.byLabel?.includes(L.zName!)) {
@@ -716,6 +718,10 @@ export class Bookmaker {
           break;
         case 'revenge-watch':
           if (L.until === undefined) L.until = L.m.locksAt! + 120_000;
+          if (stream > L.until) this.resolveLive(L, 'n');
+          break;
+        case 'blackout':
+          if (L.until === undefined) L.until = L.m.locksAt! + 60_000;
           if (stream > L.until) this.resolveLive(L, 'n');
           break;
         case 'supply-sprint':
