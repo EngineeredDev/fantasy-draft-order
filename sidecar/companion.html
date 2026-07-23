@@ -117,19 +117,20 @@
   .stand .r.me b{color:var(--toxic)}
   .stand .r .pity{color:var(--blood);font-size:11px;margin-right:6px}
 
-  .toast{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));
+  .toast{position:fixed;left:50%;bottom:66px;
     transform:translateX(-50%);z-index:40;
     background:#181207;border:1px solid var(--amber);border-radius:8px;color:var(--amber);
     padding:9px 16px;font-size:13px;max-width:90vw;text-align:center;
     box-shadow:0 8px 30px #000c;opacity:0;transition:opacity .25s}
   .toast.show{opacity:1}
 
-  /* thumb nav — the whole app is four stacks */
-  nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
-    background:var(--panel);border-top:1px solid var(--line);
-    padding-bottom:env(safe-area-inset-bottom)}
+  /* thumb nav — the whole app is four stacks. Height is a hard 56px: any
+     safe-area/env() padding here breathes as the phone toolbar hides on
+     scroll, and the bar visibly pumps. Static wins. */
+  nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:56px;
+    background:var(--panel);border-top:1px solid var(--line)}
   #tabs button{flex:1;position:relative;background:none;border:0;color:var(--faint);
-    font-family:inherit;font-size:10px;letter-spacing:.14em;padding:14px 0 13px;cursor:pointer}
+    font-family:inherit;font-size:10px;letter-spacing:.14em;cursor:pointer}
   #tabs button.on{color:var(--amber)}
   #tabs button.on::before{content:"";position:absolute;left:22%;right:22%;top:-1px;height:2px;
     background:var(--amber)}
@@ -202,6 +203,7 @@ let roasts = new Map();        // mkt -> roast line off its result msg
 let settledSeq = new Map();    // mkt -> fold order, so newest settles list first
 let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
+let slips = [];                // every slip on the book: {mkt, i, stake}
 let tab = 'bets';              // bets | open | settled | book
 let agents = [];               // latest folded snap agents
 let elim = new Set();
@@ -272,7 +274,11 @@ function onMsg(m) {
         // fold guards on myBets/ackedStakes so nothing applies twice
         const p = picks.get(m.mkt), mk = markets.get(m.mkt);
         const o = p && mk ? mk.options.find(x => x.id === p.opt) : null;
-        if (o) myBets.set(m.mkt, { opt: p.opt, stake: Math.floor(Number(p.stake)) || 0, odds: o.odds });
+        if (o) {
+          const stake = Math.floor(Number(p.stake)) || 0;
+          myBets.set(m.mkt, { opt: p.opt, stake, odds: o.odds });
+          if (!slips.some(s => s.mkt === m.mkt && s.i === me)) slips.push({ mkt: m.mkt, i: me, stake });
+        }
         render();
       }
       break;
@@ -288,9 +294,10 @@ function applyKey(key) {
   lobby = key.lobby; pregame = key.pregame; ended = key.ended;
   balances = key.book.balances.slice();
   hasBet = key.book.hasBet.slice();
-  // riding counts seed from the keyframe slips; bank deltas in the replay
-  // only cover bets placed after the keyframe was cut
-  for (const b of key.book.bets || []) riding.set(b.mkt, (riding.get(b.mkt) ?? 0) + 1);
+  // riding counts and the slip list seed from the keyframe; bank deltas in
+  // the replay only cover bets placed after the keyframe was cut
+  slips = (key.book.bets || []).map(b => ({ mkt: b.mkt, i: b.i, stake: b.stake }));
+  for (const b of slips) riding.set(b.mkt, (riding.get(b.mkt) ?? 0) + 1);
   elim = new Set(key.elim);
   agents = key.agents.map(a => ({ i: a.id, hp: a.hp, st: a.state, rs: a.risen ? 1 : 0 }));
   for (const mk of key.book.markets) markets.set(mk.id, structuredClone(mk));
@@ -365,6 +372,11 @@ function apply(m) {
         if (e.why === 'bet') {
           hasBet[e.i] = true;
           riding.set(e.mkt, (riding.get(e.mkt) ?? 0) + 1);
+          // one bet per (manager, market) server-side, so existence = dedup
+          // (my own slip may already be here via the bet-ack fast path)
+          if (!slips.some(s => s.mkt === e.mkt && s.i === e.i)) {
+            slips.push({ mkt: e.mkt, i: e.i, stake: -e.d });
+          }
           if (e.i === me && !myBets.has(e.mkt)) {
             const mk = markets.get(e.mkt);
             const opt = mk && mk.options.find(o => o.id === e.opt);
@@ -451,7 +463,10 @@ function marketCard(mk) {
 
   const canBet = bettable(mk);
   const sel = picks.get(mk.id)?.opt;
-  let body = `<div class="opts">${mk.options.map(o => optHtml(mk, o, canBet ? sel : null)).join('')}</div>`;
+  // once your slip is down the other options are dead weight — the slip line
+  // carries your pick and odds
+  let body = my && mk.status === 'open' ? ''
+    : `<div class="opts">${mk.options.map(o => optHtml(mk, o, canBet ? sel : null)).join('')}</div>`;
   if (mk.progress) {
     const pct = Math.min(100, mk.progress.n / mk.progress.goal * 100);
     body += `<div class="prog"><div class="fill" style="width:${pct}%"></div><span class="n">${mk.progress.n} / ${mk.progress.goal}</span></div>`;
@@ -570,9 +585,15 @@ function renderSettled() {
 }
 
 // THE BOOK — only managers who placed at least one bet make the board;
-// the rest didn't show up, so they don't rank
+// the rest didn't show up, so they don't rank. Board value = cash + stakes
+// still riding on unsettled markets: money on the table isn't money lost
+// (all-in isn't ranked as broke). Potential winnings don't count.
 function renderBook() {
-  const rows = balances.map((b, i) => ({ i, b })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
+  const open = balances.map(() => 0);
+  for (const s of slips) {
+    if (open[s.i] !== undefined && markets.get(s.mkt)?.status === 'open') open[s.i] += s.stake;
+  }
+  const rows = balances.map((b, i) => ({ i, b: b + open[i] })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
   $('standbox').innerHTML = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
     <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
     ${r.b <= 20 ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>`
