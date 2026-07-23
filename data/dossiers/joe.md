@@ -59,5 +59,30 @@ Manager key: `Joe` (nickname-derived — Yahoo hides GUIDs now; merge renames vi
 
 Trade partners: --hidden--#t5 ×1, Mark ×1, steve fischer ×7, j-mart ×2, Michael ×2, Bryan ×4, jonathan ×3, Matthew ×1, Martin ×1, Adam ×4, Kevin Mulholland ×3, Eric ×1
 
+## Draft record (2021–2025)
+- 71 picks, -569 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 5 of 15
+- Best draft: 2024 (+221)  |  Worst: 2025 (-404)
+- 💥 Biggest bust: James Conner RB (2025 rd3 pick 41) — 33.3 pts; RB20 off the board, finished RB63 (-171.8 vs slot)
+- 💎 Biggest steal: Bucky Irving RB (2024 rd11 pick 149) — 253.9 pts; RB52 off the board, finished RB14 (+171.1 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Najee Harris | RB | RB10 | RB3 | 308.7 | +58.5 |
+| 2021 | 2 | Clyde Edwards-Helaire | RB | RB13 | RB42 | 121.6 | -111.9 |
+| 2021 | 3 | Chris Godwin Jr. | WR | WR16 | WR13 | 252.4 | +16.8 |
+| 2022 | 1 | Christian McCaffrey | RB | RB1 | RB2 | 366.4 | -30.6 |
+| 2022 | 2 | A.J. Brown | WR | WR12 | WR5 | 313.6 | +64.1 |
+| 2022 | 3 | Dameon Pierce | RB | RB16 | RB27 | 174.4 | -51.1 |
+| 2023 | 1 | Saquon Barkley | RB | RB3 | RB13 | 225.2 | -108.1 |
+| 2023 | 2 | Chris Olave | WR | WR12 | WR16 | 241.3 | -8.2 |
+| 2023 | 3 | DK Metcalf | WR | WR17 | WR21 | 231.4 | +0.2 |
+| 2024 | 1 | A.J. Brown | WR | WR5 | WR17 | 226.9 | -77.2 |
+| 2024 | 2 | Cooper Kupp | WR | WR11 | WR38 | 181.0 | -72.1 |
+| 2024 | 3 | DK Metcalf | WR | WR21 | WR31 | 197.2 | -26.6 |
+| 2025 | 1 | Drake London | WR | WR8 | WR19 | 211.9 | -56.8 |
+| 2025 | 2 | Derrick Henry | RB | RB7 | RB7 | 295.5 | +22.7 |
+| 2025 | 3 | James Conner | RB | RB20 | RB63 | 33.3 | -171.8 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 96 · Loyalty 25 · Luck 57 · Cowardice 56

@@ -64,5 +64,30 @@ Manager key: `Bryan` (nickname-derived — Yahoo hides GUIDs now; merge renames 
 
 Trade partners: Kevin Mulholland ×2, Adam ×2, Joe ×4, Nick ×1
 
+## Draft record (2021–2025)
+- 71 picks, -788 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 6 of 15
+- Best draft: 2021 (+8)  |  Worst: 2024 (-322)
+- 💥 Biggest bust: Christian McCaffrey RB (2024 rd1 pick 1) — 47.8 pts; RB1 off the board, finished RB56 (-349.2 vs slot)
+- 💎 Biggest steal: Jonathan Taylor RB (2021 rd1 pick 13) — 395.1 pts; RB12 off the board, finished RB1 (+155.2 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Jonathan Taylor | RB | RB12 | RB1 | 395.1 | +155.2 |
+| 2021 | 2 | Tyreek Hill | WR | WR3 | WR6 | 302.5 | -39.4 |
+| 2021 | 3 | Miles Sanders | RB | RB19 | RB43 | 121.2 | -86.7 |
+| 2022 | 1 | Austin Ekeler | RB | RB3 | RB1 | 382.7 | +49.4 |
+| 2022 | 2 | James Conner | RB | RB15 | RB19 | 204.2 | -24.5 |
+| 2022 | 3 | Ezekiel Elliott | RB | RB18 | RB23 | 185.8 | -28.6 |
+| 2023 | 1 | Tony Pollard | RB | RB7 | RB14 | 224.6 | -48.2 |
+| 2023 | 2 | Travis Etienne Jr. | RB | RB9 | RB3 | 286.4 | +30.9 |
+| 2023 | 3 | Darren Waller | TE | TE3 | TE22 | 113.2 | -101.7 |
+| 2024 | 1 | Christian McCaffrey | RB | RB1 | RB56 | 47.8 | -349.2 |
+| 2024 | 2 | Josh Jacobs | RB | RB12 | RB6 | 299.1 | +59.2 |
+| 2024 | 3 | Deebo Samuel | WR | WR16 | WR41 | 170.3 | -65.3 |
+| 2025 | 1 | Jahmyr Gibbs | RB | RB2 | RB3 | 374.9 | +21.6 |
+| 2025 | 2 | James Cook III | RB | RB13 | RB6 | 320.2 | +86.7 |
+| 2025 | 3 | Mike Evans | WR | WR14 | WR70 | 86.8 | -156.2 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 25 · Loyalty 77 · Luck 52 · Cowardice 57

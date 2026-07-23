@@ -61,6 +61,8 @@ const mgr = (key, nickname) => {
 };
 
 const almanac = [];
+const draftPicks = []; // every pick in seasons that have draft-players.json
+const draftFinish = []; // per-season positional finish tables (for the expectation curve)
 // only managers still in the league (latest season) get dossiers/seed entries;
 // departed rivals remain in h2h tables and the almanac's season table
 const latestSeason = String(seasons[seasons.length - 1].season);
@@ -153,6 +155,45 @@ for (const s of seasons) {
     }
   }
 
+  // draft picks → season outcome (only the fetch-draft-players.mjs window,
+  // 2021+; points are season totals in THIS league's scoring). Finish ranks
+  // are computed against drafted ∪ league-wide top 200 so waiver-wire stars
+  // count against a pick, but nobodies below the top 200 don't shift ranks.
+  const draftRes = read(season, 'draft-results');
+  const draftPl = read(season, 'draft-players');
+  if (draftRes && draftPl) {
+    const pos0 = (p) => (p.pos ?? '?').split(',')[0];
+    const byKey = new Map();
+    for (const p of draftPl.season_top) byKey.set(p.player_key, p);
+    for (const p of draftPl.drafted) byKey.set(p.player_key, p); // drafted wins: carries ADP
+    const finish = new Map(); // pos -> [{player_key, points}] sorted desc
+    for (const p of byKey.values()) {
+      const pos = pos0(p);
+      if (!finish.has(pos)) finish.set(pos, []);
+      finish.get(pos).push(p);
+    }
+    const finishRank = new Map();
+    for (const list of finish.values()) {
+      list.sort((a, b) => b.points - a.points);
+      list.forEach((p, i) => finishRank.set(p.player_key, i + 1));
+    }
+    const taken = new Map(); // pos -> how many drafted so far
+    for (const dp of draftRes.draft_results) {
+      const o = owner.get(dp.team_key);
+      const p = byKey.get(dp.player_key);
+      if (!o || !p) continue;
+      const pos = pos0(p);
+      taken.set(pos, (taken.get(pos) ?? 0) + 1);
+      draftPicks.push({
+        season, guid: o.guid, pick: N(dp.pick), round: N(dp.round),
+        player: p.name, pos, nfl_team: p.nfl_team ?? null, points: p.points,
+        adp: p.adp_pick ?? null,
+        pos_drafted: taken.get(pos), pos_finished: finishRank.get(dp.player_key),
+      });
+    }
+    draftFinish.push({ season, finish });
+  }
+
   const byRank = [...seasonRows].sort((x, y) => x.rank - y.rank);
   const highWeek = { pts: 0 };
   for (const [guid, m] of mgrs) {
@@ -177,6 +218,38 @@ function nick(key) {
   return d === key || !key.includes('#') ? d : `${d} [${key}]`;
 }
 
+// ---- draft value -----------------------------------------------------------
+// Expectation for the Nth POS off the board = what the Nth-best POS finisher
+// scores in a typical season (averaged across the fetched window). A pick's
+// value = actual points − that slot expectation: negative = bust territory,
+// positive = steal. Positional-rank framing survives scoring drift across
+// years; the raw points ride along for the booth ("THIRTY-EIGHT points").
+const curve = new Map(); // pos -> [avg pts of finisher #1, #2, ...]
+for (const { finish } of draftFinish) {
+  for (const [pos, list] of finish) {
+    const c = curve.get(pos) ?? [];
+    list.forEach((p, i) => {
+      (c[i] ??= []).push(p.points);
+    });
+    curve.set(pos, c);
+  }
+}
+for (const [pos, ranks] of curve) {
+  curve.set(pos, ranks.map((xs) => xs.reduce((a, b) => a + b, 0) / xs.length));
+}
+const r1 = (x) => Math.round(x * 10) / 10;
+// bust ranking is capital-weighted: a 1st-rounder cratering hurts ~fully, a
+// round-11 flier missing barely registers (nobody wasted anything). Steals
+// stay raw — beating the slot from round 12 is the entire joke.
+const seasonLen = new Map();
+for (const pk of draftPicks) seasonLen.set(pk.season, Math.max(seasonLen.get(pk.season) ?? 0, pk.pick));
+for (const pk of draftPicks) {
+  const c = curve.get(pk.pos) ?? [0];
+  pk.expected = r1(c[Math.min(pk.pos_drafted, c.length) - 1]);
+  pk.value = r1(pk.points - pk.expected);
+  pk.bust_score = r1(pk.value * (1 - (pk.pick - 1) / seasonLen.get(pk.season)));
+}
+
 // ---- aggregate -------------------------------------------------------------
 const CLOSE = 5; // pts margin that counts as a nailbiter
 const all = [...mgrs.values()].map((m) => {
@@ -189,6 +262,22 @@ const all = [...mgrs.values()].map((m) => {
   const sorted = (gs, f) => [...gs].sort(f)[0] ?? null;
   const champs = m.seasons.filter((s) => s.rank === 1).map((s) => s.season);
   const lasts = m.seasons.filter((s) => s.rank === s.num_teams).map((s) => s.season);
+  const picks = draftPicks.filter((p) => p.guid === m.key);
+  const bySeasonVal = new Map();
+  for (const p of picks) bySeasonVal.set(p.season, r1((bySeasonVal.get(p.season) ?? 0) + p.value));
+  const seasonVals = [...bySeasonVal.entries()].sort((a, b) => b[1] - a[1]);
+  const early = picks.filter((p) => p.round <= 3);
+  const draft = picks.length ? {
+    seasons: [...bySeasonVal.keys()].sort(),
+    picks: picks.length,
+    total_value: r1(picks.reduce((a, p) => a + p.value, 0)),
+    early_hits: early.filter((p) => p.value >= 0).length,
+    early_picks: early.length,
+    biggest_bust: [...picks].sort((a, b) => a.bust_score - b.bust_score)[0],
+    biggest_steal: [...picks].sort((a, b) => b.value - a.value)[0],
+    best_draft: seasonVals[0] ? { season: seasonVals[0][0], value: seasonVals[0][1] } : null,
+    worst_draft: seasonVals.at(-1) ? { season: seasonVals.at(-1)[0], value: seasonVals.at(-1)[1] } : null,
+  } : null;
   return {
     key: m.key,
     nicknames: [...m.nicknames],
@@ -214,6 +303,7 @@ const all = [...mgrs.values()].map((m) => {
     h2h: [...m.h2h.entries()].map(([key, r]) => ({ key, nickname: nick(key), ...r }))
       .sort((a, b) => (b.w + b.l + b.t) - (a.w + a.l + a.t)),
     trade_partners: [...m.tradePartners.entries()].map(([key, n]) => ({ key, nickname: nick(key), trades: n })),
+    draft,
   };
 }).filter((m) => current.has(m.key)); // departed managers: history only, no dossier
 
@@ -267,11 +357,32 @@ saveJSON(`${OUT}/managers-seed.json`, {
     luck: '0.6×close-game(≤5pt) win% percentile + 0.4×(inverse points-against percentile)',
     cowardice: '0.5×(regular-season minus playoff win% gap percentile) + 0.5×(inverse close-game win% percentile)',
   },
+  draft_value_method: 'pick value = season points (league scoring) − slot expectation, where the expectation for the Nth POS drafted = avg points of the Nth-best POS finisher across the window; finish ranks vs drafted ∪ league top 200. Full pick log in draft-history.json.',
   managers: all.map((m) => ({ ...m, h2h: m.h2h, seasons: m.seasons })),
 });
 
 const fmtGame = (g) => g ? `${g.pts.toFixed(1)}–${g.opp_pts.toFixed(1)} vs ${nick(g.opp_guid)} (${g.season} wk${g.week}${g.playoffs ? ', playoffs' : ''})` : '—';
+const fmtPick = (p) => p
+  ? `${p.player} ${p.pos} (${p.season} rd${p.round} pick ${p.pick}) — ${p.points.toFixed(1)} pts; ${p.pos}${p.pos_drafted} off the board, finished ${p.pos}${p.pos_finished ?? '?'} (${p.value >= 0 ? '+' : ''}${p.value.toFixed(1)} vs slot)`
+  : '—';
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// full pick log + halls: fuel for lore.md's draft-crimes section and the
+// draft-room page (managers-seed only carries the compact per-manager summary)
+const draftWindow = [...new Set(draftPicks.map((p) => p.season))].sort();
+const rated = draftPicks.filter((p) => p.pos_finished != null);
+const bustHall = [...rated].sort((a, b) => a.bust_score - b.bust_score).slice(0, 10);
+const stealHall = [...rated].sort((a, b) => b.value - a.value).slice(0, 10);
+if (draftPicks.length) {
+  saveJSON(`${OUT}/draft-history.json`, {
+    generated_at: new Date().toISOString(),
+    seasons: draftWindow,
+    method: 'value = season points (league scoring) − avg points of the Nth-best positional finisher across these seasons (N = positional draft slot); finish ranks vs drafted ∪ league top 200',
+    hall_of_busts: bustHall.map((p) => ({ manager: nick(p.guid), ...p })),
+    hall_of_steals: stealHall.map((p) => ({ manager: nick(p.guid), ...p })),
+    picks: draftPicks.map((p) => ({ manager: nick(p.guid), ...p })),
+  });
+}
 
 for (const m of all) {
   const c = m.career;
@@ -312,6 +423,20 @@ for (const m of all) {
     `- Heartbreak (best score in a loss): ${fmtGame(c.heartbreak)}`,
     m.trade_partners.length ? `\nTrade partners: ${m.trade_partners.map((t) => `${t.nickname} ×${t.trades}`).join(', ')}` : '',
     ``,
+    ...(m.draft ? [
+      `## Draft record (${m.draft.seasons[0]}–${m.draft.seasons.at(-1)})`,
+      `- ${m.draft.picks} picks, ${m.draft.total_value >= 0 ? '+' : ''}${m.draft.total_value.toFixed(0)} pts vs slot expectation overall`,
+      `- Early rounds (1–3): beat the slot on ${m.draft.early_hits} of ${m.draft.early_picks}`,
+      `- Best draft: ${m.draft.best_draft.season} (${m.draft.best_draft.value >= 0 ? '+' : ''}${m.draft.best_draft.value.toFixed(0)})  |  Worst: ${m.draft.worst_draft.season} (${m.draft.worst_draft.value >= 0 ? '+' : ''}${m.draft.worst_draft.value.toFixed(0)})`,
+      `- 💥 Biggest bust: ${fmtPick(m.draft.biggest_bust)}`,
+      `- 💎 Biggest steal: ${fmtPick(m.draft.biggest_steal)}`,
+      ``,
+      `| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |`,
+      `|---|---|---|---|---|---|---|---|`,
+      ...draftPicks.filter((p) => p.guid === m.key && p.round <= 3)
+        .map((p) => `| ${p.season} | ${p.round} | ${p.player} | ${p.pos} | ${p.pos}${p.pos_drafted} | ${p.pos_finished ? p.pos + p.pos_finished : '—'} | ${p.points.toFixed(1)} | ${p.value >= 0 ? '+' : ''}${p.value.toFixed(1)} |`),
+      ``,
+    ] : []),
     `## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)`,
     `- Aggression ${m.suggested_stats.aggression} · Loyalty ${m.suggested_stats.loyalty} · Luck ${m.suggested_stats.luck} · Cowardice ${m.suggested_stats.cowardice}`,
     ``,
@@ -337,6 +462,35 @@ const alm = [
   ...all.map((m) =>
     `| ${nick(m.key)} | ${m.career.seasons_played} | ${m.career.wins}–${m.career.losses} | ${(m.career.win_pct * 100).toFixed(1)}% | ${m.career.championships.length || ''} | ${m.career.last_places.length || ''} | ${m.career.ppg.toFixed(1)} |`),
   ``,
+  ...(draftPicks.length ? [
+    `## The Draft Room (${draftWindow[0]}–${draftWindow.at(-1)})`,
+    `Pick value = season points (league scoring) minus what the Nth-best finisher at that position typically scores. Full log: draft-history.json`,
+    ``,
+    `### 💥 Hall of Busts`,
+    `| Manager | Season | Rd | Player | Taken | Finished | Pts | vs slot |`,
+    `|---|---|---|---|---|---|---|---|`,
+    ...bustHall.map((p) =>
+      `| ${nick(p.guid)} | ${p.season} | ${p.round} | ${p.player} | ${p.pos}${p.pos_drafted} | ${p.pos}${p.pos_finished} | ${p.points.toFixed(1)} | ${p.value.toFixed(1)} |`),
+    ``,
+    `### 💎 Hall of Steals`,
+    `| Manager | Season | Rd | Player | Taken | Finished | Pts | vs slot |`,
+    `|---|---|---|---|---|---|---|---|`,
+    ...stealHall.map((p) =>
+      `| ${nick(p.guid)} | ${p.season} | ${p.round} | ${p.player} | ${p.pos}${p.pos_drafted} | ${p.pos}${p.pos_finished} | ${p.points.toFixed(1)} | +${p.value.toFixed(1)} |`),
+    ``,
+    `### Drafter leaderboard`,
+    `(vs league avg — everyone loses to the perfect-hindsight draft, so relative is the story)`,
+    ``,
+    `| Manager | Picks | Value vs league avg | Early-round hits (rd 1–3) | Signature bust | Signature steal |`,
+    `|---|---|---|---|---|---|`,
+    ...(() => {
+      const ranked = [...all].filter((m) => m.draft).sort((a, b) => b.draft.total_value - a.draft.total_value);
+      const avg = ranked.reduce((a, m) => a + m.draft.total_value, 0) / (ranked.length || 1);
+      return ranked.map((m) =>
+        `| ${nick(m.key)} | ${m.draft.picks} | ${m.draft.total_value >= avg ? '+' : ''}${(m.draft.total_value - avg).toFixed(0)} | ${m.draft.early_hits}/${m.draft.early_picks} | ${m.draft.biggest_bust.player} ${m.draft.biggest_bust.season} (${m.draft.biggest_bust.value.toFixed(0)}) | ${m.draft.biggest_steal.player} ${m.draft.biggest_steal.season} (+${m.draft.biggest_steal.value.toFixed(0)}) |`);
+    })(),
+    ``,
+  ] : []),
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, OUT, 'league-almanac.md'), alm);
 

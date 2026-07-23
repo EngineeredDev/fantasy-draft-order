@@ -56,5 +56,30 @@ Manager key: `jonathan` (nickname-derived — Yahoo hides GUIDs now; merge renam
 
 Trade partners: josh sternlieb ×2, j-mart ×1, Joe ×3, steve fischer ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1346 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 4 of 15
+- Best draft: 2025 (+47)  |  Worst: 2023 (-722)
+- 💥 Biggest bust: Christian McCaffrey RB (2021 rd1 pick 1) — 127.5 pts; RB1 off the board, finished RB39 (-269.5 vs slot)
+- 💎 Biggest steal: Rico Dowdle RB (2025 rd10 pick 139) — 227.2 pts; RB56 off the board, finished RB17 (+166.0 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Christian McCaffrey | RB | RB1 | RB39 | 127.5 | -269.5 |
+| 2021 | 2 | James Robinson | RB | RB15 | RB23 | 175.9 | -52.8 |
+| 2021 | 3 | George Kittle | TE | TE2 | TE4 | 204.0 | -34.2 |
+| 2022 | 1 | Dalvin Cook | RB | RB6 | RB10 | 249.8 | -37.8 |
+| 2022 | 2 | CeeDee Lamb | WR | WR7 | WR6 | 311.6 | +35.4 |
+| 2022 | 3 | Breece Hall | RB | RB20 | RB42 | 121.1 | -84.0 |
+| 2023 | 1 | Austin Ekeler | RB | RB2 | RB25 | 187.4 | -165.9 |
+| 2023 | 2 | Najee Harris | RB | RB11 | RB23 | 199.5 | -44.7 |
+| 2023 | 3 | Patrick Mahomes | QB | QB1 | QB8 | 288.2 | -124.5 |
+| 2024 | 1 | Breece Hall | RB | RB3 | RB17 | 244.9 | -88.4 |
+| 2024 | 2 | Travis Kelce | TE | TE1 | TE5 | 197.4 | -96.9 |
+| 2024 | 3 | Alvin Kamara | RB | RB14 | RB9 | 271.3 | +39.7 |
+| 2025 | 1 | Bijan Robinson | RB | RB1 | RB2 | 384.8 | -12.2 |
+| 2025 | 2 | Trey McBride | TE | TE2 | TE1 | 321.9 | +83.7 |
+| 2025 | 3 | Jaxon Smith-Njigba | WR | WR13 | WR2 | 377.9 | +131.0 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 18 · Loyalty 44 · Luck 9 · Cowardice 59

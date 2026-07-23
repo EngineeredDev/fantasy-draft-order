@@ -52,5 +52,30 @@ Manager key: `nick` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 
 Trade partners: josh sternlieb ×1
 
+## Draft record (2021–2025)
+- 71 picks, -916 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 7 of 15
+- Best draft: 2022 (+280)  |  Worst: 2021 (-655)
+- 💥 Biggest bust: Allen Robinson WR (2021 rd2 pick 23) — 87.0 pts; WR8 off the board, finished WR78 (-181.7 vs slot)
+- 💎 Biggest steal: Josh Jacobs RB (2022 rd4 pick 43) — 342.3 pts; RB23 off the board, finished RB3 (+151.8 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Aaron Jones Sr. | RB | RB6 | RB10 | 231.4 | -56.2 |
+| 2021 | 2 | Allen Robinson | WR | WR8 | WR78 | 87.0 | -181.7 |
+| 2021 | 3 | Mark Andrews | TE | TE4 | TE1 | 311.1 | +103.8 |
+| 2022 | 1 | Davante Adams | WR | WR4 | WR3 | 351.5 | +30.1 |
+| 2022 | 2 | Stefon Diggs | WR | WR5 | WR4 | 330.6 | +26.5 |
+| 2022 | 3 | J.K. Dobbins | RB | RB22 | RB53 | 85.2 | -109.5 |
+| 2023 | 1 | Stefon Diggs | WR | WR4 | WR9 | 283.8 | -37.6 |
+| 2023 | 2 | Josh Jacobs | RB | RB8 | RB27 | 185.1 | -78.5 |
+| 2023 | 3 | DeAndre Hopkins | WR | WR20 | WR22 | 229.6 | +3.9 |
+| 2024 | 1 | Ja'Marr Chase | WR | WR4 | WR1 | 413.0 | +91.6 |
+| 2024 | 2 | Kyren Williams | RB | RB10 | RB7 | 280.3 | +30.1 |
+| 2024 | 3 | Jaylen Waddle | WR | WR20 | WR45 | 153.6 | -72.1 |
+| 2025 | 1 | Amon-Ra St. Brown | WR | WR6 | WR3 | 334.0 | +41.2 |
+| 2025 | 2 | Josh Jacobs | RB | RB10 | RB14 | 237.1 | -13.1 |
+| 2025 | 3 | DJ Moore | WR | WR17 | WR38 | 170.2 | -61.0 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 11 · Loyalty 40 · Luck 59 · Cowardice 50

@@ -64,5 +64,30 @@ Manager key: `josh sternlieb` (nickname-derived — Yahoo hides GUIDs now; merge
 
 Trade partners: Mark ×1, steve fischer ×3, Adam ×3, jonathan ×2, Martin ×1, Michael ×1, Kevin Mulholland ×1, Nick ×1, Matthew ×1, nick ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1554 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 1 of 15
+- Best draft: 2024 (-82)  |  Worst: 2025 (-464)
+- 💥 Biggest bust: Javonte Williams RB (2022 rd2 pick 20) — 44.0 pts; RB14 off the board, finished RB61 (-187.6 vs slot)
+- 💎 Biggest steal: Jerome Ford RB (2023 rd11 pick 143) — 215.2 pts; RB51 off the board, finished RB16 (+126.7 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Dalvin Cook | RB | RB2 | RB14 | 214.3 | -139.0 |
+| 2021 | 2 | CeeDee Lamb | WR | WR11 | WR20 | 241.6 | -11.5 |
+| 2021 | 3 | Terry McLaurin | WR | WR12 | WR26 | 221.5 | -28.0 |
+| 2022 | 1 | Joe Mixon | RB | RB7 | RB11 | 241.5 | -31.3 |
+| 2022 | 2 | Javonte Williams | RB | RB14 | RB61 | 44.0 | -187.6 |
+| 2022 | 3 | Mike Evans | WR | WR14 | WR17 | 231.4 | -11.6 |
+| 2023 | 1 | Ja'Marr Chase | WR | WR2 | WR10 | 272.7 | -91.1 |
+| 2023 | 2 | Calvin Ridley | WR | WR14 | WR17 | 237.9 | -5.1 |
+| 2023 | 3 | Aaron Jones Sr. | RB | RB14 | RB36 | 140.9 | -90.7 |
+| 2024 | 1 | Justin Jefferson | WR | WR7 | WR2 | 327.5 | +51.3 |
+| 2024 | 2 | Davante Adams | WR | WR10 | WR12 | 247.3 | -9.1 |
+| 2024 | 3 | Kenneth Walker III | RB | RB15 | RB27 | 183.2 | -45.5 |
+| 2025 | 1 | Nico Collins | WR | WR4 | WR8 | 232.2 | -89.2 |
+| 2025 | 2 | Tee Higgins | WR | WR11 | WR17 | 213.6 | -39.5 |
+| 2025 | 3 | Kenneth Walker III | RB | RB18 | RB22 | 195.9 | -18.5 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 39 · Loyalty 72 · Luck 14 · Cowardice 84

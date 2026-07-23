@@ -64,5 +64,30 @@ Manager key: `Michael` (nickname-derived — Yahoo hides GUIDs now; merge rename
 
 Trade partners: j-mart ×1, Mark ×3, Adam ×3, steve fischer ×1, Martin ×1, Kevin Mulholland ×1, josh sternlieb ×1, Joe ×2, Matthew ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1905 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 3 of 15
+- Best draft: 2022 (-254)  |  Worst: 2021 (-620)
+- 💥 Biggest bust: Malik Nabers WR (2025 rd1 pick 9) — 59.1 pts; WR5 off the board, finished WR78 (-245.0 vs slot)
+- 💎 Biggest steal: Jakobi Meyers WR (2024 rd10 pick 139) — 224.0 pts; WR62 off the board, finished WR20 (+106.5 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Saquon Barkley | RB | RB11 | RB30 | 150.6 | -93.6 |
+| 2021 | 2 | Stefon Diggs | WR | WR4 | WR7 | 289.5 | -31.9 |
+| 2021 | 3 | Amari Cooper | WR | WR17 | WR28 | 206.5 | -24.7 |
+| 2022 | 1 | Najee Harris | RB | RB5 | RB13 | 229.5 | -63.3 |
+| 2022 | 2 | Keenan Allen | WR | WR8 | WR41 | 170.0 | -98.7 |
+| 2022 | 3 | Cam Akers | RB | RB19 | RB36 | 151.3 | -56.6 |
+| 2023 | 1 | Garrett Wilson | WR | WR6 | WR27 | 217.2 | -75.6 |
+| 2023 | 2 | Amon-Ra St. Brown | WR | WR7 | WR3 | 348.9 | +72.7 |
+| 2023 | 3 | Dameon Pierce | RB | RB17 | RB51 | 88.2 | -133.7 |
+| 2024 | 1 | Bijan Robinson | RB | RB2 | RB4 | 351.7 | -1.6 |
+| 2024 | 2 | Mike Evans | WR | WR15 | WR15 | 244.4 | +3.7 |
+| 2024 | 3 | Malik Nabers | WR | WR17 | WR6 | 279.6 | +48.4 |
+| 2025 | 1 | Malik Nabers | WR | WR5 | WR78 | 59.1 | -245.0 |
+| 2025 | 2 | A.J. Brown | WR | WR10 | WR9 | 230.3 | -26.1 |
+| 2025 | 3 | Chuba Hubbard | RB | RB19 | RB38 | 130.1 | -77.8 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 89 · Loyalty 49 · Luck 86 · Cowardice 30

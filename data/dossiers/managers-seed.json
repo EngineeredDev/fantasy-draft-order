@@ -1,5 +1,5 @@
 {
-	"generated_at": "2026-07-19T12:49:09.923Z",
+	"generated_at": "2026-07-23T15:01:50.518Z",
 	"seasons_covered": [
 		"2012",
 		"2013",
@@ -23,6 +23,7 @@
 		"luck": "0.6×close-game(≤5pt) win% percentile + 0.4×(inverse points-against percentile)",
 		"cowardice": "0.5×(regular-season minus playoff win% gap percentile) + 0.5×(inverse close-game win% percentile)"
 	},
+	"draft_value_method": "pick value = season points (league scoring) − slot expectation, where the expectation for the Nth POS drafted = avg points of the Nth-best POS finisher across the window; finish ranks vs drafted ∪ league top 200. Full pick log in draft-history.json.",
 	"managers": [
 		{
 			"key": "Michael",
@@ -563,6 +564,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1904.5,
+				"early_hits": 3,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2025",
+					"guid": "Michael",
+					"pick": 9,
+					"round": 1,
+					"player": "Malik Nabers",
+					"pos": "WR",
+					"nfl_team": "NYG",
+					"points": 59.1,
+					"adp": null,
+					"pos_drafted": 5,
+					"pos_finished": 78,
+					"expected": 304.1,
+					"value": -245,
+					"bust_score": -235
+				},
+				"biggest_steal": {
+					"season": "2024",
+					"guid": "Michael",
+					"pick": 139,
+					"round": 10,
+					"player": "Jakobi Meyers",
+					"pos": "WR",
+					"nfl_team": "Jax",
+					"points": 224,
+					"adp": 130.3,
+					"pos_drafted": 62,
+					"pos_finished": 20,
+					"expected": 117.5,
+					"value": 106.5,
+					"bust_score": 31.5
+				},
+				"best_draft": {
+					"season": "2022",
+					"value": -253.9
+				},
+				"worst_draft": {
+					"season": "2021",
+					"value": -619.6
+				}
+			},
 			"nemesis": {
 				"key": "Nick",
 				"nickname": "Nick",
@@ -1119,6 +1173,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1045.4,
+				"early_hits": 6,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2024",
+					"guid": "Kevin Mulholland",
+					"pick": 16,
+					"round": 2,
+					"player": "Isiah Pacheco",
+					"pos": "RB",
+					"nfl_team": "Det",
+					"points": 56.9,
+					"adp": 20.4,
+					"pos_drafted": 7,
+					"pos_finished": 54,
+					"expected": 272.8,
+					"value": -215.9,
+					"bust_score": -199.4
+				},
+				"biggest_steal": {
+					"season": "2023",
+					"guid": "Kevin Mulholland",
+					"pick": 148,
+					"round": 11,
+					"player": "Puka Nacua",
+					"pos": "WR",
+					"nfl_team": "LAR",
+					"points": 312.5,
+					"adp": 69.6,
+					"pos_drafted": 66,
+					"pos_finished": 4,
+					"expected": 108.9,
+					"value": 203.6,
+					"bust_score": 50.9
+				},
+				"best_draft": {
+					"season": "2025",
+					"value": -95.6
+				},
+				"worst_draft": {
+					"season": "2022",
+					"value": -361.6
+				}
+			},
 			"nemesis": {
 				"key": "Matthew",
 				"nickname": "Matthew",
@@ -1664,6 +1771,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -2155.8,
+				"early_hits": 3,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2023",
+					"guid": "j-mart",
+					"pick": 9,
+					"round": 1,
+					"player": "Nick Chubb",
+					"pos": "RB",
+					"nfl_team": "Hou",
+					"points": 25.1,
+					"adp": 8.7,
+					"pos_drafted": 5,
+					"pos_finished": 62,
+					"expected": 292.8,
+					"value": -267.7,
+					"bust_score": -256.8
+				},
+				"biggest_steal": {
+					"season": "2021",
+					"guid": "j-mart",
+					"pick": 109,
+					"round": 8,
+					"player": "Leonard Fournette",
+					"pos": "RB",
+					"nfl_team": "Buf",
+					"points": 259.6,
+					"adp": 100.1,
+					"pos_drafted": 41,
+					"pos_finished": 5,
+					"expected": 121.7,
+					"value": 137.9,
+					"bust_score": 67
+				},
+				"best_draft": {
+					"season": "2022",
+					"value": -300.5
+				},
+				"worst_draft": {
+					"season": "2023",
+					"value": -554.2
+				}
+			},
 			"nemesis": {
 				"key": "Kevin Mulholland",
 				"nickname": "Kevin Mulholland",
@@ -2199,6 +2359,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -787.5,
+				"early_hits": 6,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2024",
+					"guid": "Bryan",
+					"pick": 1,
+					"round": 1,
+					"player": "Christian McCaffrey",
+					"pos": "RB",
+					"nfl_team": "SF",
+					"points": 47.8,
+					"adp": 3.1,
+					"pos_drafted": 1,
+					"pos_finished": 56,
+					"expected": 397,
+					"value": -349.2,
+					"bust_score": -349.2
+				},
+				"biggest_steal": {
+					"season": "2021",
+					"guid": "Bryan",
+					"pick": 13,
+					"round": 1,
+					"player": "Jonathan Taylor",
+					"pos": "RB",
+					"nfl_team": "Ind",
+					"points": 395.1,
+					"adp": 10.7,
+					"pos_drafted": 12,
+					"pos_finished": 1,
+					"expected": 239.9,
+					"value": 155.2,
+					"bust_score": 146.3
+				},
+				"best_draft": {
+					"season": "2021",
+					"value": 8.3
+				},
+				"worst_draft": {
+					"season": "2024",
+					"value": -321.7
+				}
+			},
 			"nemesis": {
 				"key": "Joe",
 				"nickname": "Joe",
@@ -2763,6 +2976,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1554,
+				"early_hits": 1,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2022",
+					"guid": "josh sternlieb",
+					"pick": 20,
+					"round": 2,
+					"player": "Javonte Williams",
+					"pos": "RB",
+					"nfl_team": "Dal",
+					"points": 44,
+					"adp": 25.3,
+					"pos_drafted": 14,
+					"pos_finished": 61,
+					"expected": 231.6,
+					"value": -187.6,
+					"bust_score": -169.4
+				},
+				"biggest_steal": {
+					"season": "2023",
+					"guid": "josh sternlieb",
+					"pick": 143,
+					"round": 11,
+					"player": "Jerome Ford",
+					"pos": "RB",
+					"nfl_team": "Was",
+					"points": 215.2,
+					"adp": 85.5,
+					"pos_drafted": 51,
+					"pos_finished": 16,
+					"expected": 88.5,
+					"value": 126.7,
+					"bust_score": 34.9
+				},
+				"best_draft": {
+					"season": "2024",
+					"value": -82.2
+				},
+				"worst_draft": {
+					"season": "2025",
+					"value": -464.3
+				}
+			},
 			"nemesis": {
 				"key": "Kevin Mulholland",
 				"nickname": "Kevin Mulholland",
@@ -3310,6 +3576,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1002.1,
+				"early_hits": 4,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2021",
+					"guid": "Matthew",
+					"pick": 14,
+					"round": 1,
+					"player": "Calvin Ridley",
+					"pos": "WR",
+					"nfl_team": "Ten",
+					"points": 71.1,
+					"adp": 18.7,
+					"pos_drafted": 2,
+					"pos_finished": 83,
+					"expected": 363.8,
+					"value": -292.7,
+					"bust_score": -274.6
+				},
+				"biggest_steal": {
+					"season": "2021",
+					"guid": "Matthew",
+					"pick": 70,
+					"round": 5,
+					"player": "Deebo Samuel",
+					"pos": "WR",
+					"nfl_team": "Was",
+					"points": 350.46,
+					"adp": 92.5,
+					"pos_drafted": 32,
+					"pos_finished": 3,
+					"expected": 189.7,
+					"value": 160.8,
+					"bust_score": 108
+				},
+				"best_draft": {
+					"season": "2022",
+					"value": 30.3
+				},
+				"worst_draft": {
+					"season": "2024",
+					"value": -491.2
+				}
+			},
 			"nemesis": {
 				"key": "Joe",
 				"nickname": "Joe",
@@ -3867,6 +4186,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1304.9,
+				"early_hits": 5,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2025",
+					"guid": "steve fischer",
+					"pick": 56,
+					"round": 4,
+					"player": "Joe Burrow",
+					"pos": "QB",
+					"nfl_team": "Cin",
+					"points": 138.46,
+					"adp": null,
+					"pos_drafted": 5,
+					"pos_finished": 29,
+					"expected": 334.8,
+					"value": -196.3,
+					"bust_score": -141.2
+				},
+				"biggest_steal": {
+					"season": "2021",
+					"guid": "steve fischer",
+					"pick": 38,
+					"round": 3,
+					"player": "Cooper Kupp",
+					"pos": "WR",
+					"nfl_team": "Sea",
+					"points": 462.06,
+					"adp": 42,
+					"pos_drafted": 15,
+					"pos_finished": 1,
+					"expected": 240.7,
+					"value": 221.4,
+					"bust_score": 182.4
+				},
+				"best_draft": {
+					"season": "2021",
+					"value": 232.5
+				},
+				"worst_draft": {
+					"season": "2025",
+					"value": -782.6
+				}
+			},
 			"nemesis": {
 				"key": "Joe",
 				"nickname": "Joe",
@@ -4345,6 +4717,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1258.9,
+				"early_hits": 6,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2025",
+					"guid": "Eric",
+					"pick": 40,
+					"round": 3,
+					"player": "Jayden Daniels",
+					"pos": "QB",
+					"nfl_team": "Was",
+					"points": 114.28,
+					"adp": null,
+					"pos_drafted": 2,
+					"pos_finished": 34,
+					"expected": 385.3,
+					"value": -271,
+					"bust_score": -217.1
+				},
+				"biggest_steal": {
+					"season": "2025",
+					"guid": "Eric",
+					"pick": 12,
+					"round": 1,
+					"player": "Puka Nacua",
+					"pos": "WR",
+					"nfl_team": "LAR",
+					"points": 387,
+					"adp": null,
+					"pos_drafted": 7,
+					"pos_finished": 1,
+					"expected": 276.2,
+					"value": 110.8,
+					"bust_score": 104.6
+				},
+				"best_draft": {
+					"season": "2021",
+					"value": -27.9
+				},
+				"worst_draft": {
+					"season": "2024",
+					"value": -595.6
+				}
+			},
 			"nemesis": {
 				"key": "Nick",
 				"nickname": "Nick",
@@ -4868,6 +5293,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -568.9,
+				"early_hits": 5,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2025",
+					"guid": "Joe",
+					"pick": 41,
+					"round": 3,
+					"player": "James Conner",
+					"pos": "RB",
+					"nfl_team": "Ari",
+					"points": 33.3,
+					"adp": null,
+					"pos_drafted": 20,
+					"pos_finished": 63,
+					"expected": 205.1,
+					"value": -171.8,
+					"bust_score": -136.7
+				},
+				"biggest_steal": {
+					"season": "2024",
+					"guid": "Joe",
+					"pick": 149,
+					"round": 11,
+					"player": "Bucky Irving",
+					"pos": "RB",
+					"nfl_team": "TB",
+					"points": 253.92,
+					"adp": 117.6,
+					"pos_drafted": 52,
+					"pos_finished": 14,
+					"expected": 82.8,
+					"value": 171.1,
+					"bust_score": 41.9
+				},
+				"best_draft": {
+					"season": "2024",
+					"value": 220.5
+				},
+				"worst_draft": {
+					"season": "2025",
+					"value": -403.9
+				}
+			},
 			"nemesis": {
 				"key": "jonathan",
 				"nickname": "jonathan",
@@ -5378,6 +5856,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1849.7,
+				"early_hits": 6,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2023",
+					"guid": "Adam",
+					"pick": 1,
+					"round": 1,
+					"player": "Justin Jefferson",
+					"pos": "WR",
+					"nfl_team": "Min",
+					"points": 212.2,
+					"adp": 1.5,
+					"pos_drafted": 1,
+					"pos_finished": 30,
+					"expected": 414,
+					"value": -201.8,
+					"bust_score": -201.8
+				},
+				"biggest_steal": {
+					"season": "2025",
+					"guid": "Adam",
+					"pick": 21,
+					"round": 2,
+					"player": "Jonathan Taylor",
+					"pos": "RB",
+					"nfl_team": "Ind",
+					"points": 372.3,
+					"adp": null,
+					"pos_drafted": 11,
+					"pos_finished": 4,
+					"expected": 244.2,
+					"value": 128.1,
+					"bust_score": 115
+				},
+				"best_draft": {
+					"season": "2021",
+					"value": -35.3
+				},
+				"worst_draft": {
+					"season": "2022",
+					"value": -757.9
+				}
+			},
 			"nemesis": {
 				"key": "nick",
 				"nickname": "nick",
@@ -5828,6 +6359,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1346.4,
+				"early_hits": 4,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2021",
+					"guid": "jonathan",
+					"pick": 1,
+					"round": 1,
+					"player": "Christian McCaffrey",
+					"pos": "RB",
+					"nfl_team": "SF",
+					"points": 127.5,
+					"adp": 1.2,
+					"pos_drafted": 1,
+					"pos_finished": 39,
+					"expected": 397,
+					"value": -269.5,
+					"bust_score": -269.5
+				},
+				"biggest_steal": {
+					"season": "2025",
+					"guid": "jonathan",
+					"pick": 139,
+					"round": 10,
+					"player": "Rico Dowdle",
+					"pos": "RB",
+					"nfl_team": "Pit",
+					"points": 227.24,
+					"adp": null,
+					"pos_drafted": 56,
+					"pos_finished": 17,
+					"expected": 61.2,
+					"value": 166,
+					"bust_score": 49.1
+				},
+				"best_draft": {
+					"season": "2025",
+					"value": 46.8
+				},
+				"worst_draft": {
+					"season": "2023",
+					"value": -721.8
+				}
+			},
 			"nemesis": {
 				"key": "nick",
 				"nickname": "nick",
@@ -6285,6 +6869,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -1644.7,
+				"early_hits": 2,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2022",
+					"guid": "Martin",
+					"pick": 2,
+					"round": 1,
+					"player": "Cooper Kupp",
+					"pos": "WR",
+					"nfl_team": "Sea",
+					"points": 213.4,
+					"adp": 4.6,
+					"pos_drafted": 1,
+					"pos_finished": 22,
+					"expected": 414,
+					"value": -200.6,
+					"bust_score": -199.6
+				},
+				"biggest_steal": {
+					"season": "2021",
+					"guid": "Martin",
+					"pick": 166,
+					"round": 12,
+					"player": "Christian Kirk",
+					"pos": "WR",
+					"nfl_team": "SF",
+					"points": 209.52,
+					"adp": 121.6,
+					"pos_drafted": 75,
+					"pos_finished": 27,
+					"expected": 90.3,
+					"value": 119.2,
+					"bust_score": 25.5
+				},
+				"best_draft": {
+					"season": "2023",
+					"value": -23
+				},
+				"worst_draft": {
+					"season": "2025",
+					"value": -724.6
+				}
+			},
 			"nemesis": {
 				"key": "Eric",
 				"nickname": "Eric",
@@ -6658,6 +7295,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -979.7,
+				"early_hits": 7,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2023",
+					"guid": "Nick",
+					"pick": 50,
+					"round": 4,
+					"player": "J.K. Dobbins",
+					"pos": "RB",
+					"nfl_team": "Den",
+					"points": 11.7,
+					"adp": 45.1,
+					"pos_drafted": 19,
+					"pos_finished": 66,
+					"expected": 207.9,
+					"value": -196.2,
+					"bust_score": -147.1
+				},
+				"biggest_steal": {
+					"season": "2023",
+					"guid": "Nick",
+					"pick": 162,
+					"round": 12,
+					"player": "Gus Edwards",
+					"pos": "RB",
+					"nfl_team": "LAC",
+					"points": 187,
+					"adp": 124.3,
+					"pos_drafted": 58,
+					"pos_finished": 26,
+					"expected": 49.6,
+					"value": 137.4,
+					"bust_score": 24.5
+				},
+				"best_draft": {
+					"season": "2022",
+					"value": 163.7
+				},
+				"worst_draft": {
+					"season": "2025",
+					"value": -416
+				}
+			},
 			"nemesis": {
 				"key": "Bryan",
 				"nickname": "Bryan",
@@ -7025,6 +7715,59 @@
 					"trades": 1
 				}
 			],
+			"draft": {
+				"seasons": [
+					"2021",
+					"2022",
+					"2023",
+					"2024",
+					"2025"
+				],
+				"picks": 71,
+				"total_value": -916.1,
+				"early_hits": 7,
+				"early_picks": 15,
+				"biggest_bust": {
+					"season": "2021",
+					"guid": "nick",
+					"pick": 23,
+					"round": 2,
+					"player": "Allen Robinson",
+					"pos": "WR",
+					"nfl_team": "Det",
+					"points": 87,
+					"adp": 30.5,
+					"pos_drafted": 8,
+					"pos_finished": 78,
+					"expected": 268.7,
+					"value": -181.7,
+					"bust_score": -162.7
+				},
+				"biggest_steal": {
+					"season": "2022",
+					"guid": "nick",
+					"pick": 43,
+					"round": 4,
+					"player": "Josh Jacobs",
+					"pos": "RB",
+					"nfl_team": "GB",
+					"points": 342.3,
+					"adp": 57.9,
+					"pos_drafted": 23,
+					"pos_finished": 3,
+					"expected": 190.5,
+					"value": 151.8,
+					"bust_score": 119.3
+				},
+				"best_draft": {
+					"season": "2022",
+					"value": 279.5
+				},
+				"worst_draft": {
+					"season": "2021",
+					"value": -655.4
+				}
+			},
 			"nemesis": {
 				"key": "Kevin Mulholland",
 				"nickname": "Kevin Mulholland",

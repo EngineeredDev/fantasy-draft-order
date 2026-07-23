@@ -1,0 +1,3369 @@
+{
+	"fetched_at": "2026-07-23T14:56:39.492Z",
+	"season": "2023",
+	"league_key": "423.l.187882",
+	"drafted": [
+		{
+			"player_key": "423.p.32692",
+			"name": "Justin Jefferson",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 212.2,
+			"adp_pick": 1.5,
+			"adp_round": 1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30121",
+			"name": "Christian McCaffrey",
+			"pos": "RB",
+			"nfl_team": "SF",
+			"points": 405.3,
+			"adp_pick": 2.5,
+			"adp_round": 1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33393",
+			"name": "Ja'Marr Chase",
+			"pos": "WR",
+			"nfl_team": "Cin",
+			"points": 272.72,
+			"adp_pick": 3.1,
+			"adp_round": 1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.29399",
+			"name": "Tyreek Hill",
+			"pos": "WR",
+			"nfl_team": "Mia",
+			"points": 392.4,
+			"adp_pick": 6.3,
+			"adp_round": 1.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30423",
+			"name": "Austin Ekeler",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 187.4,
+			"adp_pick": 5.3,
+			"adp_round": 1.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30972",
+			"name": "Saquon Barkley",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 225.2,
+			"adp_pick": 12,
+			"adp_round": 1.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.40055",
+			"name": "Bijan Robinson",
+			"pos": "RB",
+			"nfl_team": "Atl",
+			"points": 252.46,
+			"adp_pick": 9.6,
+			"adp_round": 1.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.26686",
+			"name": "Travis Kelce",
+			"pos": "TE",
+			"nfl_team": "KC",
+			"points": 223.4,
+			"adp_pick": 7.7,
+			"adp_round": 1.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31005",
+			"name": "Nick Chubb",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 25.1,
+			"adp_pick": 8.7,
+			"adp_round": 1.3,
+			"pct_drafted": 0.98
+		},
+		{
+			"player_key": "423.p.29279",
+			"name": "Derrick Henry",
+			"pos": "RB",
+			"nfl_team": "Bal",
+			"points": 254.66,
+			"adp_pick": 15.6,
+			"adp_round": 2.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31960",
+			"name": "Tony Pollard",
+			"pos": "RB",
+			"nfl_team": "Ten",
+			"points": 224.6,
+			"adp_pick": 14.2,
+			"adp_round": 2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.28534",
+			"name": "Stefon Diggs",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 283.8,
+			"adp_pick": 9.6,
+			"adp_round": 1.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32687",
+			"name": "CeeDee Lamb",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 419.2,
+			"adp_pick": 14.7,
+			"adp_round": 2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33965",
+			"name": "Garrett Wilson",
+			"pos": "WR",
+			"nfl_team": "NYJ",
+			"points": 217.2,
+			"adp_pick": 20.7,
+			"adp_round": 2.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33500",
+			"name": "Amon-Ra St. Brown",
+			"pos": "WR",
+			"nfl_team": "Det",
+			"points": 348.9,
+			"adp_pick": 19,
+			"adp_round": 2.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31883",
+			"name": "A.J. Brown",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 303.6,
+			"adp_pick": 14.4,
+			"adp_round": 2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31856",
+			"name": "Josh Jacobs",
+			"pos": "RB",
+			"nfl_team": "GB",
+			"points": 185.1,
+			"adp_pick": 18.9,
+			"adp_round": 2.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33413",
+			"name": "Travis Etienne Jr.",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 286.4,
+			"adp_pick": 25.7,
+			"adp_round": 3.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.27581",
+			"name": "Davante Adams",
+			"pos": "WR",
+			"nfl_team": "LAR",
+			"points": 271.4,
+			"adp_pick": 17.1,
+			"adp_round": 2.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33394",
+			"name": "Jaylen Waddle",
+			"pos": "WR",
+			"nfl_team": "Den",
+			"points": 204.6,
+			"adp_pick": 24.1,
+			"adp_round": 3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30182",
+			"name": "Cooper Kupp",
+			"pos": "WR",
+			"nfl_team": "Sea",
+			"points": 172.4,
+			"adp_pick": 16.6,
+			"adp_round": 2.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30161",
+			"name": "Joe Mixon",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 269,
+			"adp_pick": 30.2,
+			"adp_round": 3.5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33966",
+			"name": "Chris Olave",
+			"pos": "WR",
+			"nfl_team": "NO",
+			"points": 241.3,
+			"adp_pick": 27.6,
+			"adp_round": 3.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33412",
+			"name": "Najee Harris",
+			"pos": "RB",
+			"nfl_team": "LAC",
+			"points": 199.5,
+			"adp_pick": 30.4,
+			"adp_round": 3.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33398",
+			"name": "DeVonta Smith",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 231.6,
+			"adp_pick": 26.5,
+			"adp_round": 3.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30996",
+			"name": "Calvin Ridley",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 237.9,
+			"adp_pick": 35.4,
+			"adp_round": 4.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33508",
+			"name": "Rhamondre Stevenson",
+			"pos": "RB",
+			"nfl_team": "NE",
+			"points": 145.7,
+			"adp_pick": 32.9,
+			"adp_round": 3.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.40059",
+			"name": "Jahmyr Gibbs",
+			"pos": "RB",
+			"nfl_team": "Det",
+			"points": 246.1,
+			"adp_pick": 35.5,
+			"adp_round": 4.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.26699",
+			"name": "Keenan Allen",
+			"pos": "WR",
+			"nfl_team": "LAC",
+			"points": 288.86,
+			"adp_pick": 46.5,
+			"adp_round": 5.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32703",
+			"name": "Tee Higgins",
+			"pos": "WR",
+			"nfl_team": "Cin",
+			"points": 141.6,
+			"adp_pick": 31.7,
+			"adp_round": 3.7,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30295",
+			"name": "Aaron Jones Sr.",
+			"pos": "RB",
+			"nfl_team": "Min",
+			"points": 140.9,
+			"adp_pick": 33,
+			"adp_round": 3.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33991",
+			"name": "Breece Hall",
+			"pos": "RB",
+			"nfl_team": "NYJ",
+			"points": 296.5,
+			"adp_pick": 38.3,
+			"adp_round": 4.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30123",
+			"name": "Patrick Mahomes",
+			"pos": "QB",
+			"nfl_team": "KC",
+			"points": 288.22,
+			"adp_pick": 15.6,
+			"adp_round": 2.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31896",
+			"name": "DK Metcalf",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 231.4,
+			"adp_pick": 35.6,
+			"adp_round": 4.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31868",
+			"name": "Deebo Samuel",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 252.78,
+			"adp_pick": 40.2,
+			"adp_round": 4.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.28392",
+			"name": "Amari Cooper",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 237,
+			"adp_pick": 41.1,
+			"adp_round": 4.7,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31056",
+			"name": "Mark Andrews",
+			"pos": "TE",
+			"nfl_team": "Bal",
+			"points": 135.4,
+			"adp_pick": 34,
+			"adp_round": 3.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32723",
+			"name": "Jalen Hurts",
+			"pos": "QB",
+			"nfl_team": "Phi",
+			"points": 364.82,
+			"adp_pick": 21.3,
+			"adp_round": 2.7,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.28592",
+			"name": "Darren Waller",
+			"pos": "TE",
+			"nfl_team": "Mia",
+			"points": 113.2,
+			"adp_pick": 57.1,
+			"adp_round": 6.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.26650",
+			"name": "DeAndre Hopkins",
+			"pos": "WR",
+			"nfl_team": "Bal",
+			"points": 229.6,
+			"adp_pick": 62.3,
+			"adp_round": 6.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33996",
+			"name": "Kenneth Walker III",
+			"pos": "RB",
+			"nfl_team": "KC",
+			"points": 201.4,
+			"adp_pick": 44.9,
+			"adp_round": 5.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34063",
+			"name": "Dameon Pierce",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 88.2,
+			"adp_pick": 45.5,
+			"adp_round": 5.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30977",
+			"name": "Josh Allen",
+			"pos": "QB",
+			"nfl_team": "Buf",
+			"points": 402.64,
+			"adp_pick": 24.3,
+			"adp_round": 3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33399",
+			"name": "Justin Fields",
+			"pos": "QB",
+			"nfl_team": "KC",
+			"points": 234.18,
+			"adp_pick": 48.8,
+			"adp_round": 5.5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30994",
+			"name": "DJ Moore",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 296.5,
+			"adp_pick": 55.9,
+			"adp_round": 6.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32671",
+			"name": "Joe Burrow",
+			"pos": "QB",
+			"nfl_team": "Cin",
+			"points": 153.16,
+			"adp_pick": 44.6,
+			"adp_round": 5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33989",
+			"name": "Christian Watson",
+			"pos": "WR",
+			"nfl_team": "GB",
+			"points": 101.3,
+			"adp_pick": 76.7,
+			"adp_round": 8.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31002",
+			"name": "Lamar Jackson",
+			"pos": "QB",
+			"nfl_team": "Bal",
+			"points": 339.22,
+			"adp_pick": 36.3,
+			"adp_round": 4.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31934",
+			"name": "Alexander Mattison",
+			"pos": "RB",
+			"nfl_team": "Mia",
+			"points": 133.2,
+			"adp_pick": 58.6,
+			"adp_round": 6.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32725",
+			"name": "J.K. Dobbins",
+			"pos": "RB",
+			"nfl_team": "Den",
+			"points": 11.7,
+			"adp_pick": 45.1,
+			"adp_round": 5,
+			"pct_drafted": 0.96
+		},
+		{
+			"player_key": "423.p.27535",
+			"name": "Mike Evans",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 288.5,
+			"adp_pick": 84.9,
+			"adp_round": 9.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31017",
+			"name": "Christian Kirk",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 154.8,
+			"adp_pick": 89.4,
+			"adp_round": 9.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32695",
+			"name": "Brandon Aiyuk",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 263.2,
+			"adp_pick": 62.4,
+			"adp_round": 6.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32676",
+			"name": "Justin Herbert",
+			"pos": "QB",
+			"nfl_team": "LAC",
+			"points": 240.16,
+			"adp_pick": 54.1,
+			"adp_round": 6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33971",
+			"name": "Jahan Dotson",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 126.8,
+			"adp_pick": 95.2,
+			"adp_round": 10.2,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.28457",
+			"name": "Tyler Lockett",
+			"pos": "WR",
+			"nfl_team": "LV",
+			"points": 202.4,
+			"adp_pick": 54.7,
+			"adp_round": 6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31885",
+			"name": "Miles Sanders",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 87.6,
+			"adp_pick": 52.6,
+			"adp_round": 5.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34047",
+			"name": "Rachaad White",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 271.9,
+			"adp_pick": 85.2,
+			"adp_round": 9.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33423",
+			"name": "Javonte Williams",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 179.2,
+			"adp_pick": 75.4,
+			"adp_round": 8.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32798",
+			"name": "Gabe Davis",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 167.4,
+			"adp_pick": 100.4,
+			"adp_round": 10.7,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.32705",
+			"name": "D'Andre Swift",
+			"pos": "RB",
+			"nfl_team": "Chi",
+			"points": 203.3,
+			"adp_pick": 86.4,
+			"adp_round": 9.3,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.30180",
+			"name": "Alvin Kamara",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 233,
+			"adp_pick": 81.2,
+			"adp_round": 8.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31908",
+			"name": "Terry McLaurin",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 211.2,
+			"adp_pick": 65.3,
+			"adp_round": 7.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33963",
+			"name": "Drake London",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 178.38,
+			"adp_pick": 63.3,
+			"adp_round": 6.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30120",
+			"name": "Mike Williams",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 52.2,
+			"adp_pick": 80.1,
+			"adp_round": 8.7,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.34019",
+			"name": "James Cook III",
+			"pos": "RB",
+			"nfl_team": "Buf",
+			"points": 238.7,
+			"adp_pick": 69.9,
+			"adp_round": 7.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34207",
+			"name": "Isiah Pacheco",
+			"pos": "RB",
+			"nfl_team": "Det",
+			"points": 219.9,
+			"adp_pick": 76.7,
+			"adp_round": 8.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31840",
+			"name": "T.J. Hockenson",
+			"pos": "TE",
+			"nfl_team": "Min",
+			"points": 221,
+			"adp_pick": 44.8,
+			"adp_round": 5.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30218",
+			"name": "James Conner",
+			"pos": "RB",
+			"nfl_team": "Ari",
+			"points": 209.5,
+			"adp_pick": 58.3,
+			"adp_round": 6.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34007",
+			"name": "George Pickens",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 218.94,
+			"adp_pick": 91.5,
+			"adp_round": 9.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32685",
+			"name": "Jerry Jeudy",
+			"pos": "WR",
+			"nfl_team": "Cle",
+			"points": 141.8,
+			"adp_pick": 86.7,
+			"adp_round": 9.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30259",
+			"name": "George Kittle",
+			"pos": "TE",
+			"nfl_team": "SF",
+			"points": 209.2,
+			"adp_pick": 47.3,
+			"adp_round": 5.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32722",
+			"name": "Cam Akers",
+			"pos": "RB",
+			"nfl_team": "Sea",
+			"points": 46.7,
+			"adp_pick": 59.9,
+			"adp_round": 6.5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31898",
+			"name": "Diontae Johnson",
+			"pos": "WR",
+			"nfl_team": "Cle",
+			"points": 152.7,
+			"adp_pick": 76.7,
+			"adp_round": 8.3,
+			"pct_drafted": 0.97
+		},
+		{
+			"player_key": "423.p.31019",
+			"name": "Dallas Goedert",
+			"pos": "TE",
+			"nfl_team": "Phi",
+			"points": 138.3,
+			"adp_pick": 58.7,
+			"adp_round": 6.5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.32711",
+			"name": "Jonathan Taylor",
+			"pos": "RB",
+			"nfl_team": "Ind",
+			"points": 158.4,
+			"adp_pick": 41.8,
+			"adp_round": 4.7,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33605",
+			"name": "Khalil Herbert",
+			"pos": "RB",
+			"nfl_team": "NYJ",
+			"points": 118.5,
+			"adp_pick": 95.3,
+			"adp_round": 10.2,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.30197",
+			"name": "Chris Godwin Jr.",
+			"pos": "WR",
+			"nfl_team": "TB",
+			"points": 213.2,
+			"adp_pick": 75.5,
+			"adp_round": 8.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31857",
+			"name": "Hollywood Brown",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 134.7,
+			"adp_pick": 100.2,
+			"adp_round": 10.7,
+			"pct_drafted": 0.97
+		},
+		{
+			"player_key": "423.p.32704",
+			"name": "Michael Pittman Jr.",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 256.3,
+			"adp_pick": 82.9,
+			"adp_round": 8.9,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.40042",
+			"name": "Jordan Addison",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 225.3,
+			"adp_pick": 105.5,
+			"adp_round": 11.3,
+			"pct_drafted": 0.97
+		},
+		{
+			"player_key": "423.p.31905",
+			"name": "David Montgomery",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 213.2,
+			"adp_pick": 77.4,
+			"adp_round": 8.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.33389",
+			"name": "Trevor Lawrence",
+			"pos": "QB",
+			"nfl_team": "Jax",
+			"points": 266.54,
+			"adp_pick": 58.7,
+			"adp_round": 6.5,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30154",
+			"name": "Dalvin Cook",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 40.2,
+			"adp_pick": 75.3,
+			"adp_round": 8.2,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.33392",
+			"name": "Kyle Pitts Sr.",
+			"pos": "TE",
+			"nfl_team": "Atl",
+			"points": 137.3,
+			"adp_pick": 60.4,
+			"adp_round": 6.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34009",
+			"name": "Skyy Moore",
+			"pos": "WR",
+			"nfl_team": "GB",
+			"points": 53.7,
+			"adp_pick": 123.4,
+			"adp_round": 13.1,
+			"pct_drafted": 0.5
+		},
+		{
+			"player_key": "423.p.30175",
+			"name": "JuJu Smith-Schuster",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 61,
+			"adp_pick": 125.6,
+			"adp_round": 13.2,
+			"pct_drafted": 0.54
+		},
+		{
+			"player_key": "423.p.34054",
+			"name": "Brian Robinson",
+			"pos": "RB",
+			"nfl_team": "Atl",
+			"points": 200.1,
+			"adp_pick": 103.1,
+			"adp_round": 11,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.33443",
+			"name": "Pat Freiermuth",
+			"pos": "TE",
+			"nfl_team": "Pit",
+			"points": 78.8,
+			"adp_pick": 77.8,
+			"adp_round": 8.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.28654",
+			"name": "Raheem Mostert",
+			"pos": "RB",
+			"nfl_team": "LV",
+			"points": 271.7,
+			"adp_pick": 115.2,
+			"adp_round": 12.3,
+			"pct_drafted": 0.47
+		},
+		{
+			"player_key": "423.p.27548",
+			"name": "Brandin Cooks",
+			"pos": "WR",
+			"nfl_team": "NO",
+			"points": 175.2,
+			"adp_pick": 113.6,
+			"adp_round": 12,
+			"pct_drafted": 0.89
+		},
+		{
+			"player_key": "423.p.33477",
+			"name": "Nico Collins",
+			"pos": "WR",
+			"nfl_team": "Hou",
+			"points": 270.4,
+			"adp_pick": 125,
+			"adp_round": 13.3,
+			"pct_drafted": 0.28
+		},
+		{
+			"player_key": "423.p.30997",
+			"name": "Rashaad Penny",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 4.8,
+			"adp_pick": 112.7,
+			"adp_round": 12,
+			"pct_drafted": 0.74
+		},
+		{
+			"player_key": "423.p.32732",
+			"name": "AJ Dillon",
+			"pos": "RB",
+			"nfl_team": "Car",
+			"points": 117.6,
+			"adp_pick": 102.2,
+			"adp_round": 10.9,
+			"pct_drafted": 0.99
+		},
+		{
+			"player_key": "423.p.40039",
+			"name": "Zay Flowers",
+			"pos": "WR",
+			"nfl_team": "Bal",
+			"points": 208.4,
+			"adp_pick": 115.5,
+			"adp_round": 12.3,
+			"pct_drafted": 0.52
+		},
+		{
+			"player_key": "423.p.30125",
+			"name": "Deshaun Watson",
+			"pos": "QB",
+			"nfl_team": "Cle",
+			"points": 86.8,
+			"adp_pick": 95,
+			"adp_round": 10.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.27624",
+			"name": "Jerick McKinnon",
+			"pos": "RB",
+			"nfl_team": "KC",
+			"points": 84.76,
+			"adp_pick": 123.9,
+			"adp_round": 13.2,
+			"pct_drafted": 0.46
+		},
+		{
+			"player_key": "423.p.30136",
+			"name": "Evan Engram",
+			"pos": "TE",
+			"nfl_team": "Den",
+			"points": 230.3,
+			"adp_pick": 77.4,
+			"adp_round": 8.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30247",
+			"name": "Jamaal Williams",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 60.8,
+			"adp_pick": 106.9,
+			"adp_round": 11.4,
+			"pct_drafted": 0.95
+		},
+		{
+			"player_key": "423.p.33422",
+			"name": "Elijah Moore",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 132.56,
+			"adp_pick": 119.8,
+			"adp_round": 12.7,
+			"pct_drafted": 0.76
+		},
+		{
+			"player_key": "423.p.32736",
+			"name": "Antonio Gibson",
+			"pos": "RB",
+			"nfl_team": "NE",
+			"points": 135.2,
+			"adp_pick": 110,
+			"adp_round": 11.7,
+			"pct_drafted": 0.91
+		},
+		{
+			"player_key": "423.p.40051",
+			"name": "Quentin Johnston",
+			"pos": "WR",
+			"nfl_team": "LAC",
+			"points": 94,
+			"adp_pick": 128.4,
+			"adp_round": 13.7,
+			"pct_drafted": 0.29
+		},
+		{
+			"player_key": "423.p.31010",
+			"name": "Courtland Sutton",
+			"pos": "WR",
+			"nfl_team": "Den",
+			"points": 190.2,
+			"adp_pick": 120.4,
+			"adp_round": 12.8,
+			"pct_drafted": 0.63
+		},
+		{
+			"player_key": "423.p.40041",
+			"name": "Jaxon Smith-Njigba",
+			"pos": "WR",
+			"nfl_team": "Sea",
+			"points": 149.8,
+			"adp_pick": 111.4,
+			"adp_round": 11.9,
+			"pct_drafted": 0.92
+		},
+		{
+			"player_key": "423.p.40075",
+			"name": "Zach Charbonnet",
+			"pos": "RB",
+			"nfl_team": "Sea",
+			"points": 106.1,
+			"adp_pick": 117.2,
+			"adp_round": 12.5,
+			"pct_drafted": 0.76
+		},
+		{
+			"player_key": "423.p.7200",
+			"name": "Aaron Rodgers",
+			"pos": "QB",
+			"nfl_team": "Pit",
+			"points": 0,
+			"adp_pick": 101.4,
+			"adp_round": 10.8,
+			"pct_drafted": 0.95
+		},
+		{
+			"player_key": "423.p.40095",
+			"name": "Tank Bigsby",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 24.78,
+			"adp_pick": 128,
+			"adp_round": 14,
+			"pct_drafted": 0.16
+		},
+		{
+			"player_key": "423.p.33415",
+			"name": "Rashod Bateman",
+			"pos": "WR",
+			"nfl_team": "Bal",
+			"points": 76.5,
+			"adp_pick": 123.7,
+			"adp_round": 13.1,
+			"pct_drafted": 0.6
+		},
+		{
+			"player_key": "423.p.30142",
+			"name": "David Njoku",
+			"pos": "TE",
+			"nfl_team": "LAC",
+			"points": 205.2,
+			"adp_pick": 94.3,
+			"adp_round": 10.1,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.30227",
+			"name": "Samaje Perine",
+			"pos": "RB",
+			"nfl_team": "Cin",
+			"points": 121.3,
+			"adp_pick": 119.2,
+			"adp_round": 12.7,
+			"pct_drafted": 0.75
+		},
+		{
+			"player_key": "423.p.34447",
+			"name": "Jaylen Warren",
+			"pos": "RB",
+			"nfl_team": "Pit",
+			"points": 200.4,
+			"adp_pick": 125.8,
+			"adp_round": 13.7,
+			"pct_drafted": 0.17
+		},
+		{
+			"player_key": "423.p.29281",
+			"name": "Michael Thomas",
+			"pos": "WR",
+			"nfl_team": "NO",
+			"points": 89.8,
+			"adp_pick": 115,
+			"adp_round": 12.2,
+			"pct_drafted": 0.82
+		},
+		{
+			"player_key": "423.p.33973",
+			"name": "Treylon Burks",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 39.9,
+			"adp_pick": 123.1,
+			"adp_round": 13,
+			"pct_drafted": 0.58
+		},
+		{
+			"player_key": "423.p.32231",
+			"name": "Jakobi Meyers",
+			"pos": "WR",
+			"nfl_team": "Jax",
+			"points": 218.58,
+			"adp_pick": 129,
+			"adp_round": 13.6,
+			"pct_drafted": 0.18
+		},
+		{
+			"player_key": "423.p.31107",
+			"name": "Dalton Schultz",
+			"pos": "TE",
+			"nfl_team": "Hou",
+			"points": 152.5,
+			"adp_pick": 128.1,
+			"adp_round": 13.5,
+			"pct_drafted": 0.73
+		},
+		{
+			"player_key": "423.p.31838",
+			"name": "Daniel Jones",
+			"pos": "QB",
+			"nfl_team": "Ind",
+			"points": 58.96,
+			"adp_pick": 94.4,
+			"adp_round": 10.1,
+			"pct_drafted": 0.98
+		},
+		{
+			"player_key": "423.p.31268",
+			"name": "Allen Lazard",
+			"pos": "WR",
+			"nfl_team": "NYJ",
+			"points": 60.1,
+			"adp_pick": 126.9,
+			"adp_round": 13.4,
+			"pct_drafted": 0.2
+		},
+		{
+			"player_key": "423.p.32675",
+			"name": "Tua Tagovailoa",
+			"pos": "QB",
+			"nfl_team": "Atl",
+			"points": 280.36,
+			"adp_pick": 95.6,
+			"adp_round": 10.2,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.40048",
+			"name": "Dalton Kincaid",
+			"pos": "TE",
+			"nfl_team": "Buf",
+			"points": 150.3,
+			"adp_pick": 121,
+			"adp_round": 12.8,
+			"pct_drafted": 0.85
+		},
+		{
+			"player_key": "423.p.40040",
+			"name": "Anthony Richardson Sr.",
+			"pos": "QB",
+			"nfl_team": "Ind",
+			"points": 72.68,
+			"adp_pick": 116.8,
+			"adp_round": 12.4,
+			"pct_drafted": 0.95
+		},
+		{
+			"player_key": "423.p.40090",
+			"name": "Marvin Mims Jr.",
+			"pos": "WR",
+			"nfl_team": "Den",
+			"points": 87.88,
+			"adp_pick": 129.2,
+			"adp_round": 13.9,
+			"pct_drafted": 0.06
+		},
+		{
+			"player_key": "423.p.40118",
+			"name": "De'Von Achane",
+			"pos": "RB",
+			"nfl_team": "Mia",
+			"points": 198.7,
+			"adp_pick": 125.7,
+			"adp_round": 13.4,
+			"pct_drafted": 0.35
+		},
+		{
+			"player_key": "423.p.32713",
+			"name": "Cole Kmet",
+			"pos": "TE",
+			"nfl_team": "Chi",
+			"points": 183.1,
+			"adp_pick": 126.2,
+			"adp_round": 13.3,
+			"pct_drafted": 0.83
+		},
+		{
+			"player_key": "423.p.32843",
+			"name": "Darnell Mooney",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 78.9,
+			"adp_pick": 131.5,
+			"adp_round": 13.8,
+			"pct_drafted": 0.09
+		},
+		{
+			"player_key": "423.p.33582",
+			"name": "Elijah Mitchell",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 47.5,
+			"adp_pick": 125.7,
+			"adp_round": 13.5,
+			"pct_drafted": 0.39
+		},
+		{
+			"player_key": "423.p.33538",
+			"name": "Kenny Gainwell",
+			"pos": "RB",
+			"nfl_team": "TB",
+			"points": 97.76,
+			"adp_pick": 122.4,
+			"adp_round": 13.2,
+			"pct_drafted": 0.31
+		},
+		{
+			"player_key": "423.p.33408",
+			"name": "Kadarius Toney",
+			"pos": "WR",
+			"nfl_team": "Cle",
+			"points": 54.16,
+			"adp_pick": 123.7,
+			"adp_round": 13.2,
+			"pct_drafted": 0.4
+		},
+		{
+			"player_key": "423.p.34088",
+			"name": "Romeo Doubs",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 174.4,
+			"adp_pick": 126.2,
+			"adp_round": 13.7,
+			"pct_drafted": 0.06
+		},
+		{
+			"player_key": "423.p.29238",
+			"name": "Ezekiel Elliott",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 174.5,
+			"adp_pick": 122,
+			"adp_round": 12.9,
+			"pct_drafted": 0.44
+		},
+		{
+			"player_key": "423.p.27540",
+			"name": "Odell Beckham Jr.",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 109.5,
+			"adp_pick": 117.4,
+			"adp_round": 12.4,
+			"pct_drafted": 0.6
+		},
+		{
+			"player_key": "423.p.27277",
+			"name": "Adam Thielen",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 237,
+			"adp_pick": 127,
+			"adp_round": 13.4,
+			"pct_drafted": 0.23
+		},
+		{
+			"player_key": "423.p.32727",
+			"name": "Van Jefferson",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 41.3,
+			"adp_pick": 126.2,
+			"adp_round": 13.6,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.34107",
+			"name": "Tyler Allgeier",
+			"pos": "RB",
+			"nfl_team": "Ari",
+			"points": 137.6,
+			"adp_pick": 125.1,
+			"adp_round": 13.4,
+			"pct_drafted": 0.35
+		},
+		{
+			"player_key": "423.p.31031",
+			"name": "DJ Chark",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 115.5,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.33967",
+			"name": "Jameson Williams",
+			"pos": "WR",
+			"nfl_team": "Det",
+			"points": 80.3,
+			"adp_pick": 128.6,
+			"adp_round": 13.8,
+			"pct_drafted": 0.16
+		},
+		{
+			"player_key": "423.p.33437",
+			"name": "Rondale Moore",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 105.22,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.40162",
+			"name": "Roschon Johnson",
+			"pos": "RB",
+			"nfl_team": "Chi",
+			"points": 102.1,
+			"adp_pick": 127.8,
+			"adp_round": 14.2,
+			"pct_drafted": 0.03
+		},
+		{
+			"player_key": "423.p.32846",
+			"name": "K.J. Osborn",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 120,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.30150",
+			"name": "Zay Jones",
+			"pos": "WR",
+			"nfl_team": "Ari",
+			"points": 78.1,
+			"adp_pick": 128.4,
+			"adp_round": 13.5,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.26662",
+			"name": "Geno Smith",
+			"pos": "QB",
+			"nfl_team": "NYJ",
+			"points": 235.26,
+			"adp_pick": 115.3,
+			"adp_round": 12.3,
+			"pct_drafted": 0.96
+		},
+		{
+			"player_key": "423.p.40108",
+			"name": "Kendre Miller",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 43.3,
+			"adp_pick": 128.9,
+			"adp_round": 14.6,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.29344",
+			"name": "Tyler Higbee",
+			"pos": "TE",
+			"nfl_team": "LAR",
+			"points": 108.5,
+			"adp_pick": 122.7,
+			"adp_round": 13,
+			"pct_drafted": 0.82
+		},
+		{
+			"player_key": "423.p.34112",
+			"name": "Jerome Ford",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 215.2,
+			"adp_pick": 85.5,
+			"adp_round": 9.2,
+			"pct_drafted": 0.03
+		},
+		{
+			"player_key": "423.p.40119",
+			"name": "Tyjae Spears",
+			"pos": "RB",
+			"nfl_team": "Ten",
+			"points": 159.2,
+			"adp_pick": 130.3,
+			"adp_round": 14.7,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.31144",
+			"name": "Marquez Valdes-Scantling",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 56.5,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.34099",
+			"name": "Chig Okonkwo",
+			"pos": "TE",
+			"nfl_team": "Was",
+			"points": 113.4,
+			"adp_pick": 125.7,
+			"adp_round": 13.3,
+			"pct_drafted": 0.9
+		},
+		{
+			"player_key": "423.p.100021",
+			"name": "Eagles",
+			"pos": "DEF",
+			"nfl_team": "Phi",
+			"points": 102,
+			"adp_pick": 79.2,
+			"adp_round": 8.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.40168",
+			"name": "Puka Nacua",
+			"pos": "WR",
+			"nfl_team": "LAR",
+			"points": 312.5,
+			"adp_pick": 69.6,
+			"adp_round": 7.5,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.34125",
+			"name": "Ty Chandler",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 104.94,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.31919",
+			"name": "Damien Harris",
+			"pos": "RB",
+			"nfl_team": "Buf",
+			"points": 19.82,
+			"adp_pick": 118.7,
+			"adp_round": 12.7,
+			"pct_drafted": 0.46
+		},
+		{
+			"player_key": "423.p.32756",
+			"name": "Zack Moss",
+			"pos": "RB",
+			"nfl_team": "Cin",
+			"points": 173.6,
+			"adp_pick": 115.8,
+			"adp_round": 12.6,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.32877",
+			"name": "Isaiah Hodgins",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 60,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.29288",
+			"name": "Tyler Boyd",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 146.8,
+			"adp_pick": 128.6,
+			"adp_round": 13.5,
+			"pct_drafted": 0.13
+		},
+		{
+			"player_key": "423.p.33798",
+			"name": "Deon Jackson",
+			"pos": "RB",
+			"nfl_team": "Det",
+			"points": 4,
+			"adp_pick": 130.5,
+			"adp_round": 15.1,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.40073",
+			"name": "Jonathan Mingo",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 84.8,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.40240",
+			"name": "Deuce Vaughn",
+			"pos": "RB",
+			"nfl_team": "Den",
+			"points": 15.38,
+			"adp_pick": 123.1,
+			"adp_round": 13,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.100025",
+			"name": "49ers",
+			"pos": "DEF",
+			"nfl_team": "SF",
+			"points": 143,
+			"adp_pick": 68.5,
+			"adp_round": 7.6,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.29369",
+			"name": "Dak Prescott",
+			"pos": "QB",
+			"nfl_team": "Dal",
+			"points": 352.84,
+			"adp_pick": 78.4,
+			"adp_round": 8.4,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.34036",
+			"name": "Greg Dulcich",
+			"pos": "TE",
+			"nfl_team": "Mia",
+			"points": 5.5,
+			"adp_pick": 122.9,
+			"adp_round": 13,
+			"pct_drafted": 0.41
+		},
+		{
+			"player_key": "423.p.40084",
+			"name": "Rashee Rice",
+			"pos": "WR",
+			"nfl_team": "KC",
+			"points": 216.5,
+			"adp_pick": 127.4,
+			"adp_round": 13.4,
+			"pct_drafted": 0.18
+		},
+		{
+			"player_key": "423.p.33999",
+			"name": "John Metchie III",
+			"pos": "WR",
+			"nfl_team": "Car",
+			"points": 32.2,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.31424",
+			"name": "Gus Edwards",
+			"pos": "RB",
+			"nfl_team": "LAC",
+			"points": 187,
+			"adp_pick": 124.3,
+			"adp_round": 13.4,
+			"pct_drafted": 0.03
+		},
+		{
+			"player_key": "423.p.100018",
+			"name": "Saints",
+			"pos": "DEF",
+			"nfl_team": "NO",
+			"points": 142,
+			"adp_pick": 130.2,
+			"adp_round": 13.7,
+			"pct_drafted": 0.75
+		},
+		{
+			"player_key": "423.p.40169",
+			"name": "Evan Hull",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 1.7,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.33975",
+			"name": "Kenny Pickett",
+			"pos": "QB",
+			"nfl_team": "Car",
+			"points": 110.2,
+			"adp_pick": 124.5,
+			"adp_round": 13.1,
+			"pct_drafted": 0.19
+		},
+		{
+			"player_key": "423.p.100020",
+			"name": "Jets",
+			"pos": "DEF",
+			"nfl_team": "NYJ",
+			"points": 149,
+			"adp_pick": 91.8,
+			"adp_round": 9.8,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.31906",
+			"name": "Devin Singletary",
+			"pos": "RB",
+			"nfl_team": "NYG",
+			"points": 175.14,
+			"adp_pick": 124.6,
+			"adp_round": 13.2,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.30202",
+			"name": "D'Onta Foreman",
+			"pos": "RB",
+			"nfl_team": "Cle",
+			"points": 91.2,
+			"adp_pick": 129.3,
+			"adp_round": 14,
+			"pct_drafted": 0.1
+		},
+		{
+			"player_key": "423.p.25812",
+			"name": "Kirk Cousins",
+			"pos": "QB",
+			"nfl_team": "LV",
+			"points": 157.74,
+			"adp_pick": 116.2,
+			"adp_round": 12.3,
+			"pct_drafted": 0.95
+		},
+		{
+			"player_key": "423.p.40074",
+			"name": "Luke Musgrave",
+			"pos": "TE",
+			"nfl_team": "GB",
+			"points": 75.2,
+			"adp_pick": 129.5,
+			"adp_round": 13.7,
+			"pct_drafted": 0.08
+		},
+		{
+			"player_key": "423.p.34095",
+			"name": "Isaiah Likely",
+			"pos": "TE",
+			"nfl_team": "NYG",
+			"points": 101.1,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.34008",
+			"name": "Alec Pierce",
+			"pos": "WR",
+			"nfl_team": "Ind",
+			"points": 97.4,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.31833",
+			"name": "Kyler Murray",
+			"pos": "QB",
+			"nfl_team": "Min",
+			"points": 146.36,
+			"adp_pick": 134.4,
+			"adp_round": 14.7,
+			"pct_drafted": 0.06
+		},
+		{
+			"player_key": "423.p.40063",
+			"name": "Jayden Reed",
+			"pos": "WR",
+			"nfl_team": "GB",
+			"points": 221.08,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.32003",
+			"name": "Darius Slayton",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 153,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.100033",
+			"name": "Ravens",
+			"pos": "DEF",
+			"nfl_team": "Bal",
+			"points": 173,
+			"adp_pick": 119.8,
+			"adp_round": 12.7,
+			"pct_drafted": 0.97
+		},
+		{
+			"player_key": "423.p.100006",
+			"name": "Cowboys",
+			"pos": "DEF",
+			"nfl_team": "Dal",
+			"points": 180,
+			"adp_pick": 76.5,
+			"adp_round": 8.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.100002",
+			"name": "Bills",
+			"pos": "DEF",
+			"nfl_team": "Buf",
+			"points": 156,
+			"adp_pick": 86.8,
+			"adp_round": 9.3,
+			"pct_drafted": 1
+		},
+		{
+			"player_key": "423.p.100015",
+			"name": "Dolphins",
+			"pos": "DEF",
+			"nfl_team": "Mia",
+			"points": 154,
+			"adp_pick": 122.7,
+			"adp_round": 13,
+			"pct_drafted": 0.94
+		},
+		{
+			"player_key": "423.p.33514",
+			"name": "Chuba Hubbard",
+			"pos": "RB",
+			"nfl_team": "Car",
+			"points": 184.5,
+			"adp_pick": 126.6,
+			"adp_round": 13.7,
+			"pct_drafted": 0.02
+		},
+		{
+			"player_key": "423.p.100007",
+			"name": "Broncos",
+			"pos": "DEF",
+			"nfl_team": "Den",
+			"points": 114,
+			"adp_pick": 117.1,
+			"adp_round": 12.4,
+			"pct_drafted": 0.94
+		},
+		{
+			"player_key": "423.p.31891",
+			"name": "Parris Campbell",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 35.22,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.31394",
+			"name": "Jeff Wilson Jr.",
+			"pos": "RB",
+			"nfl_team": "Mia",
+			"points": 41.3,
+			"adp_pick": 130.3,
+			"adp_round": 14.6,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.30157",
+			"name": "Gerald Everett",
+			"pos": "TE",
+			"nfl_team": "Chi",
+			"points": 111.1,
+			"adp_pick": 133.2,
+			"adp_round": 14,
+			"pct_drafted": 0.36
+		},
+		{
+			"player_key": "423.p.28402",
+			"name": "DeVante Parker",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 72.4,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.40128",
+			"name": "Jalin Hyatt",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 62.3,
+			"adp_pick": 126.3,
+			"adp_round": 13.3,
+			"pct_drafted": 0.04
+		},
+		{
+			"player_key": "423.p.29235",
+			"name": "Jared Goff",
+			"pos": "QB",
+			"nfl_team": "Det",
+			"points": 299.1,
+			"adp_pick": 126.1,
+			"adp_round": 13.4,
+			"pct_drafted": 0.81
+		},
+		{
+			"player_key": "423.p.40097",
+			"name": "Tank Dell",
+			"pos": "WR",
+			"nfl_team": "Hou",
+			"points": 173.88,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.40196",
+			"name": "Chase Brown",
+			"pos": "RB",
+			"nfl_team": "Cin",
+			"points": 54.38,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.32702",
+			"name": "Clyde Edwards-Helaire",
+			"pos": "RB",
+			"nfl_team": "KC",
+			"points": 70.1,
+			"adp_pick": 123,
+			"adp_round": 13,
+			"pct_drafted": 0.05
+		},
+		{
+			"player_key": "423.p.34218",
+			"name": "Brock Purdy",
+			"pos": "QB",
+			"nfl_team": "SF",
+			"points": 305.6,
+			"adp_pick": 124.2,
+			"adp_round": 13.2,
+			"pct_drafted": 0.53
+		},
+		{
+			"player_key": "423.p.31051",
+			"name": "Michael Gallup",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 87.8,
+			"adp_pick": 123.8,
+			"adp_round": 12.9,
+			"pct_drafted": 0.06
+		},
+		{
+			"player_key": "423.p.100017",
+			"name": "Patriots",
+			"pos": "DEF",
+			"nfl_team": "NE",
+			"points": 108,
+			"adp_pick": 114.7,
+			"adp_round": 12.1,
+			"pct_drafted": 0.97
+		},
+		{
+			"player_key": "423.p.40121",
+			"name": "Michael Wilson",
+			"pos": "WR",
+			"nfl_team": "Ari",
+			"points": 114.5,
+			"adp_pick": null,
+			"adp_round": null,
+			"pct_drafted": null
+		},
+		{
+			"player_key": "423.p.100009",
+			"name": "Packers",
+			"pos": "DEF",
+			"nfl_team": "GB",
+			"points": 120,
+			"adp_pick": 135.4,
+			"adp_round": 14.2,
+			"pct_drafted": 0.44
+		},
+		{
+			"player_key": "423.p.100004",
+			"name": "Bengals",
+			"pos": "DEF",
+			"nfl_team": "Cin",
+			"points": 114,
+			"adp_pick": 136.7,
+			"adp_round": 14.4,
+			"pct_drafted": 0.77
+		}
+	],
+	"season_top": [
+		{
+			"player_key": "423.p.32687",
+			"name": "CeeDee Lamb",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 419.2
+		},
+		{
+			"player_key": "423.p.30121",
+			"name": "Christian McCaffrey",
+			"pos": "RB",
+			"nfl_team": "SF",
+			"points": 405.3
+		},
+		{
+			"player_key": "423.p.30977",
+			"name": "Josh Allen",
+			"pos": "QB",
+			"nfl_team": "Buf",
+			"points": 402.64
+		},
+		{
+			"player_key": "423.p.29399",
+			"name": "Tyreek Hill",
+			"pos": "WR",
+			"nfl_team": "Mia",
+			"points": 392.4
+		},
+		{
+			"player_key": "423.p.32723",
+			"name": "Jalen Hurts",
+			"pos": "QB",
+			"nfl_team": "Phi",
+			"points": 364.82
+		},
+		{
+			"player_key": "423.p.29369",
+			"name": "Dak Prescott",
+			"pos": "QB",
+			"nfl_team": "Dal",
+			"points": 352.84
+		},
+		{
+			"player_key": "423.p.33500",
+			"name": "Amon-Ra St. Brown",
+			"pos": "WR",
+			"nfl_team": "Det",
+			"points": 348.9
+		},
+		{
+			"player_key": "423.p.31002",
+			"name": "Lamar Jackson",
+			"pos": "QB",
+			"nfl_team": "Bal",
+			"points": 339.22
+		},
+		{
+			"player_key": "423.p.32696",
+			"name": "Jordan Love",
+			"pos": "QB",
+			"nfl_team": "GB",
+			"points": 323.06
+		},
+		{
+			"player_key": "423.p.40168",
+			"name": "Puka Nacua",
+			"pos": "WR",
+			"nfl_team": "LAR",
+			"points": 312.5
+		},
+		{
+			"player_key": "423.p.34218",
+			"name": "Brock Purdy",
+			"pos": "QB",
+			"nfl_team": "SF",
+			"points": 305.6
+		},
+		{
+			"player_key": "423.p.31883",
+			"name": "A.J. Brown",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 303.6
+		},
+		{
+			"player_key": "423.p.29235",
+			"name": "Jared Goff",
+			"pos": "QB",
+			"nfl_team": "Det",
+			"points": 299.1
+		},
+		{
+			"player_key": "423.p.33991",
+			"name": "Breece Hall",
+			"pos": "RB",
+			"nfl_team": "NYJ",
+			"points": 296.5
+		},
+		{
+			"player_key": "423.p.30994",
+			"name": "DJ Moore",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 296.5
+		},
+		{
+			"player_key": "423.p.26699",
+			"name": "Keenan Allen",
+			"pos": "WR",
+			"nfl_team": "LAC",
+			"points": 288.86
+		},
+		{
+			"player_key": "423.p.27535",
+			"name": "Mike Evans",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 288.5
+		},
+		{
+			"player_key": "423.p.30123",
+			"name": "Patrick Mahomes",
+			"pos": "QB",
+			"nfl_team": "KC",
+			"points": 288.22
+		},
+		{
+			"player_key": "423.p.40030",
+			"name": "C.J. Stroud",
+			"pos": "QB",
+			"nfl_team": "Hou",
+			"points": 288.02
+		},
+		{
+			"player_key": "423.p.33413",
+			"name": "Travis Etienne Jr.",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 286.4
+		},
+		{
+			"player_key": "423.p.28534",
+			"name": "Stefon Diggs",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 283.8
+		},
+		{
+			"player_key": "423.p.32675",
+			"name": "Tua Tagovailoa",
+			"pos": "QB",
+			"nfl_team": "Atl",
+			"points": 280.36
+		},
+		{
+			"player_key": "423.p.30971",
+			"name": "Baker Mayfield",
+			"pos": "QB",
+			"nfl_team": "TB",
+			"points": 280.06
+		},
+		{
+			"player_key": "423.p.33393",
+			"name": "Ja'Marr Chase",
+			"pos": "WR",
+			"nfl_team": "Cin",
+			"points": 272.72
+		},
+		{
+			"player_key": "423.p.34047",
+			"name": "Rachaad White",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 271.9
+		},
+		{
+			"player_key": "423.p.28654",
+			"name": "Raheem Mostert",
+			"pos": "RB",
+			"nfl_team": "LV",
+			"points": 271.7
+		},
+		{
+			"player_key": "423.p.27581",
+			"name": "Davante Adams",
+			"pos": "WR",
+			"nfl_team": "LAR",
+			"points": 271.4
+		},
+		{
+			"player_key": "423.p.33477",
+			"name": "Nico Collins",
+			"pos": "WR",
+			"nfl_team": "Hou",
+			"points": 270.4
+		},
+		{
+			"player_key": "423.p.30161",
+			"name": "Joe Mixon",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 269
+		},
+		{
+			"player_key": "423.p.34120",
+			"name": "Kyren Williams",
+			"pos": "RB",
+			"nfl_team": "LAR",
+			"points": 267.58
+		},
+		{
+			"player_key": "423.p.34100",
+			"name": "Sam Howell",
+			"pos": "QB",
+			"nfl_team": "Dal",
+			"points": 267.54
+		},
+		{
+			"player_key": "423.p.33389",
+			"name": "Trevor Lawrence",
+			"pos": "QB",
+			"nfl_team": "Jax",
+			"points": 266.54
+		},
+		{
+			"player_key": "423.p.32695",
+			"name": "Brandon Aiyuk",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 263.2
+		},
+		{
+			"player_key": "423.p.25785",
+			"name": "Russell Wilson",
+			"pos": "QB",
+			"nfl_team": "NYG",
+			"points": 260.9
+		},
+		{
+			"player_key": "423.p.32704",
+			"name": "Michael Pittman Jr.",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 256.3
+		},
+		{
+			"player_key": "423.p.29279",
+			"name": "Derrick Henry",
+			"pos": "RB",
+			"nfl_team": "Bal",
+			"points": 254.66
+		},
+		{
+			"player_key": "423.p.27564",
+			"name": "Derek Carr",
+			"pos": "QB",
+			"nfl_team": "NO",
+			"points": 253.12
+		},
+		{
+			"player_key": "423.p.9265",
+			"name": "Matthew Stafford",
+			"pos": "QB",
+			"nfl_team": "LAR",
+			"points": 253.1
+		},
+		{
+			"player_key": "423.p.31868",
+			"name": "Deebo Samuel",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 252.78
+		},
+		{
+			"player_key": "423.p.40055",
+			"name": "Bijan Robinson",
+			"pos": "RB",
+			"nfl_team": "Atl",
+			"points": 252.46
+		},
+		{
+			"player_key": "423.p.40059",
+			"name": "Jahmyr Gibbs",
+			"pos": "RB",
+			"nfl_team": "Det",
+			"points": 246.1
+		},
+		{
+			"player_key": "423.p.40064",
+			"name": "Sam LaPorta",
+			"pos": "TE",
+			"nfl_team": "Det",
+			"points": 241.3
+		},
+		{
+			"player_key": "423.p.33966",
+			"name": "Chris Olave",
+			"pos": "WR",
+			"nfl_team": "NO",
+			"points": 241.3
+		},
+		{
+			"player_key": "423.p.32676",
+			"name": "Justin Herbert",
+			"pos": "QB",
+			"nfl_team": "LAC",
+			"points": 240.16
+		},
+		{
+			"player_key": "423.p.34019",
+			"name": "James Cook III",
+			"pos": "RB",
+			"nfl_team": "Buf",
+			"points": 238.7
+		},
+		{
+			"player_key": "423.p.30996",
+			"name": "Calvin Ridley",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 237.9
+		},
+		{
+			"player_key": "423.p.27277",
+			"name": "Adam Thielen",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 237
+		},
+		{
+			"player_key": "423.p.28392",
+			"name": "Amari Cooper",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 237
+		},
+		{
+			"player_key": "423.p.26662",
+			"name": "Geno Smith",
+			"pos": "QB",
+			"nfl_team": "NYJ",
+			"points": 235.26
+		},
+		{
+			"player_key": "423.p.33399",
+			"name": "Justin Fields",
+			"pos": "QB",
+			"nfl_team": "KC",
+			"points": 234.18
+		},
+		{
+			"player_key": "423.p.30180",
+			"name": "Alvin Kamara",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 233
+		},
+		{
+			"player_key": "423.p.33398",
+			"name": "DeVonta Smith",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 231.6
+		},
+		{
+			"player_key": "423.p.31896",
+			"name": "DK Metcalf",
+			"pos": "WR",
+			"nfl_team": "Pit",
+			"points": 231.4
+		},
+		{
+			"player_key": "423.p.30136",
+			"name": "Evan Engram",
+			"pos": "TE",
+			"nfl_team": "Den",
+			"points": 230.3
+		},
+		{
+			"player_key": "423.p.26650",
+			"name": "DeAndre Hopkins",
+			"pos": "WR",
+			"nfl_team": "Bal",
+			"points": 229.6
+		},
+		{
+			"player_key": "423.p.40042",
+			"name": "Jordan Addison",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 225.3
+		},
+		{
+			"player_key": "423.p.30972",
+			"name": "Saquon Barkley",
+			"pos": "RB",
+			"nfl_team": "Phi",
+			"points": 225.2
+		},
+		{
+			"player_key": "423.p.31960",
+			"name": "Tony Pollard",
+			"pos": "RB",
+			"nfl_team": "Ten",
+			"points": 224.6
+		},
+		{
+			"player_key": "423.p.26686",
+			"name": "Travis Kelce",
+			"pos": "TE",
+			"nfl_team": "KC",
+			"points": 223.4
+		},
+		{
+			"player_key": "423.p.40063",
+			"name": "Jayden Reed",
+			"pos": "WR",
+			"nfl_team": "GB",
+			"points": 221.08
+		},
+		{
+			"player_key": "423.p.31840",
+			"name": "T.J. Hockenson",
+			"pos": "TE",
+			"nfl_team": "Min",
+			"points": 221
+		},
+		{
+			"player_key": "423.p.34207",
+			"name": "Isiah Pacheco",
+			"pos": "RB",
+			"nfl_team": "Det",
+			"points": 219.9
+		},
+		{
+			"player_key": "423.p.34007",
+			"name": "George Pickens",
+			"pos": "WR",
+			"nfl_team": "Dal",
+			"points": 218.94
+		},
+		{
+			"player_key": "423.p.32231",
+			"name": "Jakobi Meyers",
+			"pos": "WR",
+			"nfl_team": "Jax",
+			"points": 218.58
+		},
+		{
+			"player_key": "423.p.33965",
+			"name": "Garrett Wilson",
+			"pos": "WR",
+			"nfl_team": "NYJ",
+			"points": 217.2
+		},
+		{
+			"player_key": "423.p.40084",
+			"name": "Rashee Rice",
+			"pos": "WR",
+			"nfl_team": "KC",
+			"points": 216.5
+		},
+		{
+			"player_key": "423.p.34112",
+			"name": "Jerome Ford",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 215.2
+		},
+		{
+			"player_key": "423.p.30197",
+			"name": "Chris Godwin Jr.",
+			"pos": "WR",
+			"nfl_team": "TB",
+			"points": 213.2
+		},
+		{
+			"player_key": "423.p.31905",
+			"name": "David Montgomery",
+			"pos": "RB",
+			"nfl_team": "Hou",
+			"points": 213.2
+		},
+		{
+			"player_key": "423.p.32692",
+			"name": "Justin Jefferson",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 212.2
+		},
+		{
+			"player_key": "423.p.31908",
+			"name": "Terry McLaurin",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 211.2
+		},
+		{
+			"player_key": "423.p.30218",
+			"name": "James Conner",
+			"pos": "RB",
+			"nfl_team": "Ari",
+			"points": 209.5
+		},
+		{
+			"player_key": "423.p.30259",
+			"name": "George Kittle",
+			"pos": "TE",
+			"nfl_team": "SF",
+			"points": 209.2
+		},
+		{
+			"player_key": "423.p.40039",
+			"name": "Zay Flowers",
+			"pos": "WR",
+			"nfl_team": "Bal",
+			"points": 208.4
+		},
+		{
+			"player_key": "423.p.30142",
+			"name": "David Njoku",
+			"pos": "TE",
+			"nfl_team": "LAC",
+			"points": 205.2
+		},
+		{
+			"player_key": "423.p.33394",
+			"name": "Jaylen Waddle",
+			"pos": "WR",
+			"nfl_team": "Den",
+			"points": 204.6
+		},
+		{
+			"player_key": "423.p.32705",
+			"name": "D'Andre Swift",
+			"pos": "RB",
+			"nfl_team": "Chi",
+			"points": 203.3
+		},
+		{
+			"player_key": "423.p.28457",
+			"name": "Tyler Lockett",
+			"pos": "WR",
+			"nfl_team": "LV",
+			"points": 202.4
+		},
+		{
+			"player_key": "423.p.32010",
+			"name": "Gardner Minshew II",
+			"pos": "QB",
+			"nfl_team": "Ari",
+			"points": 202.2
+		},
+		{
+			"player_key": "423.p.33996",
+			"name": "Kenneth Walker III",
+			"pos": "RB",
+			"nfl_team": "KC",
+			"points": 201.4
+		},
+		{
+			"player_key": "423.p.30248",
+			"name": "Joshua Dobbs",
+			"pos": "QB",
+			"nfl_team": "NE",
+			"points": 200.66
+		},
+		{
+			"player_key": "423.p.34447",
+			"name": "Jaylen Warren",
+			"pos": "RB",
+			"nfl_team": "Pit",
+			"points": 200.4
+		},
+		{
+			"player_key": "423.p.34054",
+			"name": "Brian Robinson",
+			"pos": "RB",
+			"nfl_team": "Atl",
+			"points": 200.1
+		},
+		{
+			"player_key": "423.p.33412",
+			"name": "Najee Harris",
+			"pos": "RB",
+			"nfl_team": "LAC",
+			"points": 199.5
+		},
+		{
+			"player_key": "423.p.40118",
+			"name": "De'Von Achane",
+			"pos": "RB",
+			"nfl_team": "Mia",
+			"points": 198.7
+		},
+		{
+			"player_key": "423.p.31010",
+			"name": "Courtland Sutton",
+			"pos": "WR",
+			"nfl_team": "Den",
+			"points": 190.2
+		},
+		{
+			"player_key": "423.p.30423",
+			"name": "Austin Ekeler",
+			"pos": "RB",
+			"nfl_team": "Was",
+			"points": 187.4
+		},
+		{
+			"player_key": "423.p.31424",
+			"name": "Gus Edwards",
+			"pos": "RB",
+			"nfl_team": "LAC",
+			"points": 187
+		},
+		{
+			"player_key": "423.p.34010",
+			"name": "Trey McBride",
+			"pos": "TE",
+			"nfl_team": "Ari",
+			"points": 185.5
+		},
+		{
+			"player_key": "423.p.31856",
+			"name": "Josh Jacobs",
+			"pos": "RB",
+			"nfl_team": "GB",
+			"points": 185.1
+		},
+		{
+			"player_key": "423.p.33514",
+			"name": "Chuba Hubbard",
+			"pos": "RB",
+			"nfl_team": "Car",
+			"points": 184.5
+		},
+		{
+			"player_key": "423.p.34030",
+			"name": "Desmond Ridder",
+			"pos": "QB",
+			"nfl_team": "GB",
+			"points": 183.14
+		},
+		{
+			"player_key": "423.p.32713",
+			"name": "Cole Kmet",
+			"pos": "TE",
+			"nfl_team": "Chi",
+			"points": 183.1
+		},
+		{
+			"player_key": "423.p.100006",
+			"name": "Cowboys",
+			"pos": "DEF",
+			"nfl_team": "Dal",
+			"points": 180
+		},
+		{
+			"player_key": "423.p.33423",
+			"name": "Javonte Williams",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 179.2
+		},
+		{
+			"player_key": "423.p.33963",
+			"name": "Drake London",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 178.38
+		},
+		{
+			"player_key": "423.p.34085",
+			"name": "Jake Ferguson",
+			"pos": "TE",
+			"nfl_team": "Dal",
+			"points": 177.1
+		},
+		{
+			"player_key": "423.p.27548",
+			"name": "Brandin Cooks",
+			"pos": "WR",
+			"nfl_team": "NO",
+			"points": 175.2
+		},
+		{
+			"player_key": "423.p.31906",
+			"name": "Devin Singletary",
+			"pos": "RB",
+			"nfl_team": "NYG",
+			"points": 175.14
+		},
+		{
+			"player_key": "423.p.29238",
+			"name": "Ezekiel Elliott",
+			"pos": "RB",
+			"nfl_team": "Dal",
+			"points": 174.5
+		},
+		{
+			"player_key": "423.p.34088",
+			"name": "Romeo Doubs",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 174.4
+		},
+		{
+			"player_key": "423.p.34659",
+			"name": "Rashid Shaheed",
+			"pos": "WR",
+			"nfl_team": "Sea",
+			"points": 174.06
+		},
+		{
+			"player_key": "423.p.40097",
+			"name": "Tank Dell",
+			"pos": "WR",
+			"nfl_team": "Hou",
+			"points": 173.88
+		},
+		{
+			"player_key": "423.p.32756",
+			"name": "Zack Moss",
+			"pos": "RB",
+			"nfl_team": "Cin",
+			"points": 173.6
+		},
+		{
+			"player_key": "423.p.100033",
+			"name": "Ravens",
+			"pos": "DEF",
+			"nfl_team": "Bal",
+			"points": 173
+		},
+		{
+			"player_key": "423.p.30182",
+			"name": "Cooper Kupp",
+			"pos": "WR",
+			"nfl_team": "Sea",
+			"points": 172.4
+		},
+		{
+			"player_key": "423.p.32798",
+			"name": "Gabe Davis",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 167.4
+		},
+		{
+			"player_key": "423.p.40126",
+			"name": "Josh Downs",
+			"pos": "WR",
+			"nfl_team": "Ind",
+			"points": 160.84
+		},
+		{
+			"player_key": "423.p.40119",
+			"name": "Tyjae Spears",
+			"pos": "RB",
+			"nfl_team": "Ten",
+			"points": 159.2
+		},
+		{
+			"player_key": "423.p.30153",
+			"name": "Curtis Samuel",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 159.2
+		},
+		{
+			"player_key": "423.p.100005",
+			"name": "Browns",
+			"pos": "DEF",
+			"nfl_team": "Cle",
+			"points": 159
+		},
+		{
+			"player_key": "423.p.32711",
+			"name": "Jonathan Taylor",
+			"pos": "RB",
+			"nfl_team": "Ind",
+			"points": 158.4
+		},
+		{
+			"player_key": "423.p.40029",
+			"name": "Bryce Young",
+			"pos": "QB",
+			"nfl_team": "Car",
+			"points": 158.38
+		},
+		{
+			"player_key": "423.p.25812",
+			"name": "Kirk Cousins",
+			"pos": "QB",
+			"nfl_team": "LV",
+			"points": 157.74
+		},
+		{
+			"player_key": "423.p.100002",
+			"name": "Bills",
+			"pos": "DEF",
+			"nfl_team": "Buf",
+			"points": 156
+		},
+		{
+			"player_key": "423.p.31017",
+			"name": "Christian Kirk",
+			"pos": "WR",
+			"nfl_team": "SF",
+			"points": 154.8
+		},
+		{
+			"player_key": "423.p.100015",
+			"name": "Dolphins",
+			"pos": "DEF",
+			"nfl_team": "Mia",
+			"points": 154
+		},
+		{
+			"player_key": "423.p.32671",
+			"name": "Joe Burrow",
+			"pos": "QB",
+			"nfl_team": "Cin",
+			"points": 153.16
+		},
+		{
+			"player_key": "423.p.32003",
+			"name": "Darius Slayton",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 153
+		},
+		{
+			"player_key": "423.p.31898",
+			"name": "Diontae Johnson",
+			"pos": "WR",
+			"nfl_team": "Cle",
+			"points": 152.7
+		},
+		{
+			"player_key": "423.p.31107",
+			"name": "Dalton Schultz",
+			"pos": "TE",
+			"nfl_team": "Hou",
+			"points": 152.5
+		},
+		{
+			"player_key": "423.p.32138",
+			"name": "Jake Browning",
+			"pos": "QB",
+			"nfl_team": "TB",
+			"points": 150.44
+		},
+		{
+			"player_key": "423.p.40048",
+			"name": "Dalton Kincaid",
+			"pos": "TE",
+			"nfl_team": "Buf",
+			"points": 150.3
+		},
+		{
+			"player_key": "423.p.100013",
+			"name": "Raiders",
+			"pos": "DEF",
+			"nfl_team": "LV",
+			"points": 150
+		},
+		{
+			"player_key": "423.p.40041",
+			"name": "Jaxon Smith-Njigba",
+			"pos": "WR",
+			"nfl_team": "Sea",
+			"points": 149.8
+		},
+		{
+			"player_key": "423.p.100020",
+			"name": "Jets",
+			"pos": "DEF",
+			"nfl_team": "NYJ",
+			"points": 149
+		},
+		{
+			"player_key": "423.p.100023",
+			"name": "Steelers",
+			"pos": "DEF",
+			"nfl_team": "Pit",
+			"points": 148
+		},
+		{
+			"player_key": "423.p.29288",
+			"name": "Tyler Boyd",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 146.8
+		},
+		{
+			"player_key": "423.p.31833",
+			"name": "Kyler Murray",
+			"pos": "QB",
+			"nfl_team": "Min",
+			"points": 146.36
+		},
+		{
+			"player_key": "423.p.33508",
+			"name": "Rhamondre Stevenson",
+			"pos": "RB",
+			"nfl_team": "NE",
+			"points": 145.7
+		},
+		{
+			"player_key": "423.p.100012",
+			"name": "Chiefs",
+			"pos": "DEF",
+			"nfl_team": "KC",
+			"points": 144
+		},
+		{
+			"player_key": "423.p.30614",
+			"name": "Taysom Hill",
+			"pos": "TE",
+			"nfl_team": "NO",
+			"points": 143.88
+		},
+		{
+			"player_key": "423.p.100025",
+			"name": "49ers",
+			"pos": "DEF",
+			"nfl_team": "SF",
+			"points": 143
+		},
+		{
+			"player_key": "423.p.100018",
+			"name": "Saints",
+			"pos": "DEF",
+			"nfl_team": "NO",
+			"points": 142
+		},
+		{
+			"player_key": "423.p.32685",
+			"name": "Jerry Jeudy",
+			"pos": "WR",
+			"nfl_team": "Cle",
+			"points": 141.8
+		},
+		{
+			"player_key": "423.p.32703",
+			"name": "Tee Higgins",
+			"pos": "WR",
+			"nfl_team": "Cin",
+			"points": 141.6
+		},
+		{
+			"player_key": "423.p.30295",
+			"name": "Aaron Jones Sr.",
+			"pos": "RB",
+			"nfl_team": "Min",
+			"points": 140.9
+		},
+		{
+			"player_key": "423.p.100027",
+			"name": "Buccaneers",
+			"pos": "DEF",
+			"nfl_team": "TB",
+			"points": 140
+		},
+		{
+			"player_key": "423.p.31019",
+			"name": "Dallas Goedert",
+			"pos": "TE",
+			"nfl_team": "Phi",
+			"points": 138.3
+		},
+		{
+			"player_key": "423.p.34107",
+			"name": "Tyler Allgeier",
+			"pos": "RB",
+			"nfl_team": "Ari",
+			"points": 137.6
+		},
+		{
+			"player_key": "423.p.33392",
+			"name": "Kyle Pitts Sr.",
+			"pos": "TE",
+			"nfl_team": "Atl",
+			"points": 137.3
+		},
+		{
+			"player_key": "423.p.100011",
+			"name": "Colts",
+			"pos": "DEF",
+			"nfl_team": "Ind",
+			"points": 137
+		},
+		{
+			"player_key": "423.p.31056",
+			"name": "Mark Andrews",
+			"pos": "TE",
+			"nfl_team": "Bal",
+			"points": 135.4
+		},
+		{
+			"player_key": "423.p.32736",
+			"name": "Antonio Gibson",
+			"pos": "RB",
+			"nfl_team": "NE",
+			"points": 135.2
+		},
+		{
+			"player_key": "423.p.31857",
+			"name": "Hollywood Brown",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 134.7
+		},
+		{
+			"player_key": "423.p.33998",
+			"name": "Wan'Dale Robinson",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 133.2
+		},
+		{
+			"player_key": "423.p.31934",
+			"name": "Alexander Mattison",
+			"pos": "RB",
+			"nfl_team": "Mia",
+			"points": 133.2
+		},
+		{
+			"player_key": "423.p.33422",
+			"name": "Elijah Moore",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 132.56
+		},
+		{
+			"player_key": "423.p.30230",
+			"name": "Josh Reynolds",
+			"pos": "WR",
+			"nfl_team": "NYJ",
+			"points": 128.8
+		},
+		{
+			"player_key": "423.p.33971",
+			"name": "Jahan Dotson",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 126.8
+		},
+		{
+			"player_key": "423.p.27648",
+			"name": "Logan Thomas",
+			"pos": "TE",
+			"nfl_team": "SF",
+			"points": 126.8
+		},
+		{
+			"player_key": "423.p.30213",
+			"name": "Jonnu Smith",
+			"pos": "TE",
+			"nfl_team": "Pit",
+			"points": 126.2
+		},
+		{
+			"player_key": "423.p.40138",
+			"name": "Aidan O'Connell",
+			"pos": "QB",
+			"nfl_team": "LV",
+			"points": 125.82
+		},
+		{
+			"player_key": "423.p.100016",
+			"name": "Vikings",
+			"pos": "DEF",
+			"nfl_team": "Min",
+			"points": 124
+		},
+		{
+			"player_key": "423.p.31127",
+			"name": "Tyler Conklin",
+			"pos": "TE",
+			"nfl_team": "Det",
+			"points": 123.1
+		},
+		{
+			"player_key": "423.p.100003",
+			"name": "Bears",
+			"pos": "DEF",
+			"nfl_team": "Chi",
+			"points": 123
+		},
+		{
+			"player_key": "423.p.100019",
+			"name": "Giants",
+			"pos": "DEF",
+			"nfl_team": "NYG",
+			"points": 122
+		},
+		{
+			"player_key": "423.p.33390",
+			"name": "Zach Wilson",
+			"pos": "QB",
+			"nfl_team": "NO",
+			"points": 121.94
+		},
+		{
+			"player_key": "423.p.30227",
+			"name": "Samaje Perine",
+			"pos": "RB",
+			"nfl_team": "Cin",
+			"points": 121.3
+		},
+		{
+			"player_key": "423.p.100034",
+			"name": "Texans",
+			"pos": "DEF",
+			"nfl_team": "Hou",
+			"points": 121
+		},
+		{
+			"player_key": "423.p.100009",
+			"name": "Packers",
+			"pos": "DEF",
+			"nfl_team": "GB",
+			"points": 120
+		},
+		{
+			"player_key": "423.p.32846",
+			"name": "K.J. Osborn",
+			"pos": "WR",
+			"nfl_team": "Ten",
+			"points": 120
+		},
+		{
+			"player_key": "423.p.29269",
+			"name": "Hunter Henry",
+			"pos": "TE",
+			"nfl_team": "NE",
+			"points": 119.9
+		},
+		{
+			"player_key": "423.p.34104",
+			"name": "Khalil Shakir",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 119.8
+		},
+		{
+			"player_key": "423.p.40201",
+			"name": "Dontayvion Wicks",
+			"pos": "WR",
+			"nfl_team": "Phi",
+			"points": 119.76
+		},
+		{
+			"player_key": "423.p.100030",
+			"name": "Jaguars",
+			"pos": "DEF",
+			"nfl_team": "Jax",
+			"points": 119
+		},
+		{
+			"player_key": "423.p.30199",
+			"name": "Kareem Hunt",
+			"pos": "RB",
+			"nfl_team": "KC",
+			"points": 118.5
+		},
+		{
+			"player_key": "423.p.33605",
+			"name": "Khalil Herbert",
+			"pos": "RB",
+			"nfl_team": "NYJ",
+			"points": 118.5
+		},
+		{
+			"player_key": "423.p.32732",
+			"name": "AJ Dillon",
+			"pos": "RB",
+			"nfl_team": "Car",
+			"points": 117.6
+		},
+		{
+			"player_key": "423.p.34062",
+			"name": "Cade Otton",
+			"pos": "TE",
+			"nfl_team": "TB",
+			"points": 116.5
+		},
+		{
+			"player_key": "423.p.31031",
+			"name": "DJ Chark",
+			"pos": "WR",
+			"nfl_team": "Atl",
+			"points": 115.5
+		},
+		{
+			"player_key": "423.p.40121",
+			"name": "Michael Wilson",
+			"pos": "WR",
+			"nfl_team": "Ari",
+			"points": 114.5
+		},
+		{
+			"player_key": "423.p.33445",
+			"name": "Tutu Atwell",
+			"pos": "WR",
+			"nfl_team": "Mia",
+			"points": 114.4
+		},
+		{
+			"player_key": "423.p.100007",
+			"name": "Broncos",
+			"pos": "DEF",
+			"nfl_team": "Den",
+			"points": 114
+		},
+		{
+			"player_key": "423.p.100004",
+			"name": "Bengals",
+			"pos": "DEF",
+			"nfl_team": "Cin",
+			"points": 114
+		},
+		{
+			"player_key": "423.p.34099",
+			"name": "Chig Okonkwo",
+			"pos": "TE",
+			"nfl_team": "Was",
+			"points": 113.4
+		},
+		{
+			"player_key": "423.p.28592",
+			"name": "Darren Waller",
+			"pos": "TE",
+			"nfl_team": "Mia",
+			"points": 113.2
+		},
+		{
+			"player_key": "423.p.31945",
+			"name": "Justice Hill",
+			"pos": "RB",
+			"nfl_team": "Bal",
+			"points": 112.68
+		},
+		{
+			"player_key": "423.p.30157",
+			"name": "Gerald Everett",
+			"pos": "TE",
+			"nfl_team": "Chi",
+			"points": 111.1
+		},
+		{
+			"player_key": "423.p.33465",
+			"name": "Joshua Palmer",
+			"pos": "WR",
+			"nfl_team": "Buf",
+			"points": 110.7
+		},
+		{
+			"player_key": "423.p.33975",
+			"name": "Kenny Pickett",
+			"pos": "QB",
+			"nfl_team": "Car",
+			"points": 110.2
+		},
+		{
+			"player_key": "423.p.100008",
+			"name": "Lions",
+			"pos": "DEF",
+			"nfl_team": "Det",
+			"points": 110
+		},
+		{
+			"player_key": "423.p.27540",
+			"name": "Odell Beckham Jr.",
+			"pos": "WR",
+			"nfl_team": "NYG",
+			"points": 109.5
+		},
+		{
+			"player_key": "423.p.100026",
+			"name": "Seahawks",
+			"pos": "DEF",
+			"nfl_team": "Sea",
+			"points": 109
+		},
+		{
+			"player_key": "423.p.8795",
+			"name": "Joe Flacco",
+			"pos": "QB",
+			"nfl_team": "Cin",
+			"points": 108.84
+		},
+		{
+			"player_key": "423.p.29344",
+			"name": "Tyler Higbee",
+			"pos": "TE",
+			"nfl_team": "LAR",
+			"points": 108.5
+		},
+		{
+			"player_key": "423.p.33403",
+			"name": "Mac Jones",
+			"pos": "QB",
+			"nfl_team": "SF",
+			"points": 108.4
+		},
+		{
+			"player_key": "423.p.40222",
+			"name": "DeMario Douglas",
+			"pos": "WR",
+			"nfl_team": "NE",
+			"points": 108.32
+		},
+		{
+			"player_key": "423.p.100017",
+			"name": "Patriots",
+			"pos": "DEF",
+			"nfl_team": "NE",
+			"points": 108
+		},
+		{
+			"player_key": "423.p.40075",
+			"name": "Zach Charbonnet",
+			"pos": "RB",
+			"nfl_team": "Sea",
+			"points": 106.1
+		},
+		{
+			"player_key": "423.p.40696",
+			"name": "Jaleel McLaughlin",
+			"pos": "RB",
+			"nfl_team": "Den",
+			"points": 106
+		},
+		{
+			"player_key": "423.p.100010",
+			"name": "Titans",
+			"pos": "DEF",
+			"nfl_team": "Ten",
+			"points": 106
+		},
+		{
+			"player_key": "423.p.100024",
+			"name": "Chargers",
+			"pos": "DEF",
+			"nfl_team": "LAC",
+			"points": 106
+		},
+		{
+			"player_key": "423.p.30352",
+			"name": "Noah Brown",
+			"pos": "WR",
+			"nfl_team": "Was",
+			"points": 105.6
+		},
+		{
+			"player_key": "423.p.33437",
+			"name": "Rondale Moore",
+			"pos": "WR",
+			"nfl_team": "Min",
+			"points": 105.22
+		},
+		{
+			"player_key": "423.p.34125",
+			"name": "Ty Chandler",
+			"pos": "RB",
+			"nfl_team": "NO",
+			"points": 104.94
+		},
+		{
+			"player_key": "423.p.29631",
+			"name": "Kalif Raymond",
+			"pos": "WR",
+			"nfl_team": "Chi",
+			"points": 104.02
+		},
+		{
+			"player_key": "423.p.40068",
+			"name": "Will Levis",
+			"pos": "QB",
+			"nfl_team": "Ten",
+			"points": 104.02
+		},
+		{
+			"player_key": "423.p.40162",
+			"name": "Roschon Johnson",
+			"pos": "RB",
+			"nfl_team": "Chi",
+			"points": 102.1
+		},
+		{
+			"player_key": "423.p.100021",
+			"name": "Eagles",
+			"pos": "DEF",
+			"nfl_team": "Phi",
+			"points": 102
+		}
+	]
+}

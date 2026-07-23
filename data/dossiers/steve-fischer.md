@@ -64,5 +64,30 @@ Manager key: `steve fischer` (nickname-derived — Yahoo hides GUIDs now; merge 
 
 Trade partners: Eric ×2, josh sternlieb ×3, Joe ×7, Michael ×1, Adam ×5, j-mart ×1, Matthew ×1, jonathan ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1305 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 5 of 15
+- Best draft: 2021 (+233)  |  Worst: 2025 (-783)
+- 💥 Biggest bust: Joe Burrow QB (2025 rd4 pick 56) — 138.5 pts; QB5 off the board, finished QB29 (-196.3 vs slot)
+- 💎 Biggest steal: Cooper Kupp WR (2021 rd3 pick 38) — 462.1 pts; WR15 off the board, finished WR1 (+221.4 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Davante Adams | WR | WR1 | WR2 | 360.3 | -53.7 |
+| 2021 | 2 | Joe Mixon | RB | RB14 | RB4 | 293.9 | +62.3 |
+| 2021 | 3 | Cooper Kupp | WR | WR15 | WR1 | 462.1 | +221.4 |
+| 2022 | 1 | Derrick Henry | RB | RB4 | RB4 | 326.8 | +3.5 |
+| 2022 | 2 | Michael Pittman Jr. | WR | WR9 | WR21 | 222.5 | -39.9 |
+| 2022 | 3 | Kyle Pitts Sr. | TE | TE3 | TE24 | 75.6 | -139.3 |
+| 2023 | 1 | Christian McCaffrey | RB | RB1 | RB1 | 405.3 | +8.3 |
+| 2023 | 2 | Rhamondre Stevenson | RB | RB12 | RB35 | 145.7 | -94.2 |
+| 2023 | 3 | Tee Higgins | WR | WR16 | WR51 | 141.6 | -94.0 |
+| 2024 | 1 | Tyreek Hill | WR | WR2 | WR19 | 224.8 | -139.0 |
+| 2024 | 2 | De'Von Achane | RB | RB11 | RB5 | 304.5 | +60.3 |
+| 2024 | 3 | Nico Collins | WR | WR18 | WR22 | 218.6 | -11.5 |
+| 2025 | 1 | Ja'Marr Chase | WR | WR1 | WR4 | 327.6 | -86.4 |
+| 2025 | 2 | Alvin Kamara | RB | RB14 | RB49 | 100.7 | -130.9 |
+| 2025 | 3 | Omarion Hampton | RB | RB15 | RB35 | 138.3 | -90.4 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 82 · Loyalty 52 · Luck 46 · Cowardice 34

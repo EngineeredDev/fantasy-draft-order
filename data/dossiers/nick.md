@@ -52,5 +52,30 @@ Manager key: `Nick` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 
 Trade partners: Bryan ×1, josh sternlieb ×1
 
+## Draft record (2021–2025)
+- 71 picks, -980 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 7 of 15
+- Best draft: 2022 (+164)  |  Worst: 2025 (-416)
+- 💥 Biggest bust: J.K. Dobbins RB (2023 rd4 pick 50) — 11.7 pts; RB19 off the board, finished RB66 (-196.2 vs slot)
+- 💎 Biggest steal: Gus Edwards RB (2023 rd12 pick 162) — 187.0 pts; RB58 off the board, finished RB26 (+137.4 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Nick Chubb | RB | RB5 | RB12 | 225.3 | -67.5 |
+| 2021 | 2 | A.J. Brown | WR | WR9 | WR31 | 186.9 | -75.5 |
+| 2021 | 3 | David Montgomery | RB | RB16 | RB20 | 199.0 | -26.5 |
+| 2022 | 1 | Aaron Jones Sr. | RB | RB9 | RB7 | 264.6 | +9.1 |
+| 2022 | 2 | Nick Chubb | RB | RB11 | RB5 | 297.4 | +53.2 |
+| 2022 | 3 | Terry McLaurin | WR | WR16 | WR14 | 237.0 | +1.4 |
+| 2023 | 1 | Bijan Robinson | RB | RB4 | RB9 | 252.5 | -70.8 |
+| 2023 | 2 | Joe Mixon | RB | RB10 | RB6 | 269.0 | +18.8 |
+| 2023 | 3 | Deebo Samuel | WR | WR18 | WR15 | 252.8 | +22.7 |
+| 2024 | 1 | Saquon Barkley | RB | RB5 | RB1 | 377.3 | +84.5 |
+| 2024 | 2 | Derrick Henry | RB | RB8 | RB3 | 354.4 | +90.8 |
+| 2024 | 3 | Brandon Aiyuk | WR | WR22 | WR85 | 64.4 | -155.3 |
+| 2025 | 1 | Ashton Jeanty | RB | RB5 | RB11 | 249.1 | -43.7 |
+| 2025 | 2 | Bucky Irving | RB | RB9 | RB34 | 140.5 | -115.0 |
+| 2025 | 3 | Josh Allen | QB | QB1 | QB1 | 370.6 | -42.1 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 4 · Loyalty 43 · Luck 61 · Cowardice 47

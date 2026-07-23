@@ -59,5 +59,30 @@ Manager key: `Eric` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 
 Trade partners: steve fischer ×2, Matthew ×1, Joe ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1259 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 6 of 15
+- Best draft: 2021 (-28)  |  Worst: 2024 (-596)
+- 💥 Biggest bust: Jayden Daniels QB (2025 rd3 pick 40) — 114.3 pts; QB2 off the board, finished QB34 (-271.0 vs slot)
+- 💎 Biggest steal: Puka Nacua WR (2025 rd1 pick 12) — 387.0 pts; WR7 off the board, finished WR1 (+110.8 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Antonio Gibson | RB | RB7 | RB9 | 233.1 | -39.7 |
+| 2021 | 2 | DK Metcalf | WR | WR7 | WR17 | 246.3 | -29.9 |
+| 2021 | 3 | D'Andre Swift | RB | RB17 | RB15 | 212.9 | -9.0 |
+| 2022 | 1 | Jonathan Taylor | RB | RB2 | RB33 | 156.4 | -196.9 |
+| 2022 | 2 | Tyreek Hill | WR | WR10 | WR2 | 361.1 | +104.7 |
+| 2022 | 3 | Travis Etienne Jr. | RB | RB17 | RB17 | 221.1 | -0.8 |
+| 2023 | 1 | Tyreek Hill | WR | WR3 | WR2 | 392.4 | +50.5 |
+| 2023 | 2 | DeVonta Smith | WR | WR13 | WR20 | 231.6 | -15.3 |
+| 2023 | 3 | Breece Hall | RB | RB15 | RB2 | 296.5 | +67.8 |
+| 2024 | 1 | Jonathan Taylor | RB | RB4 | RB12 | 260.7 | -62.6 |
+| 2024 | 2 | Chris Olave | WR | WR13 | WR81 | 78.7 | -168.2 |
+| 2024 | 3 | DJ Moore | WR | WR19 | WR16 | 242.1 | +13.1 |
+| 2025 | 1 | Puka Nacua | WR | WR7 | WR1 | 387.0 | +110.8 |
+| 2025 | 2 | De'Von Achane | RB | RB8 | RB5 | 330.8 | +67.2 |
+| 2025 | 3 | Jayden Daniels | QB | QB2 | QB34 | 114.3 | -271.0 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 46 · Loyalty 45 · Luck 46 · Cowardice 68

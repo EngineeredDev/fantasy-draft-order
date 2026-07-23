@@ -64,5 +64,30 @@ Manager key: `Matthew` (nickname-derived — Yahoo hides GUIDs now; merge rename
 
 Trade partners: --hidden--#t5 ×1, Michael ×1, Joe ×1, Eric ×1, steve fischer ×1, josh sternlieb ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1002 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 4 of 15
+- Best draft: 2022 (+30)  |  Worst: 2024 (-491)
+- 💥 Biggest bust: Calvin Ridley WR (2021 rd1 pick 14) — 71.1 pts; WR2 off the board, finished WR83 (-292.7 vs slot)
+- 💎 Biggest steal: Deebo Samuel WR (2021 rd5 pick 70) — 350.5 pts; WR32 off the board, finished WR3 (+160.8 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Calvin Ridley | WR | WR2 | WR83 | 71.1 | -292.7 |
+| 2021 | 2 | Travis Kelce | TE | TE1 | TE2 | 270.8 | -23.5 |
+| 2021 | 3 | Tee Higgins | WR | WR18 | WR25 | 227.1 | -3.0 |
+| 2022 | 1 | Justin Jefferson | WR | WR2 | WR1 | 388.7 | +24.9 |
+| 2022 | 2 | Travis Kelce | TE | TE1 | TE1 | 330.3 | +36.0 |
+| 2022 | 3 | Diontae Johnson | WR | WR13 | WR31 | 180.7 | -66.2 |
+| 2023 | 1 | CeeDee Lamb | WR | WR5 | WR1 | 419.2 | +115.1 |
+| 2023 | 2 | A.J. Brown | WR | WR8 | WR5 | 303.6 | +34.9 |
+| 2023 | 3 | Kenneth Walker III | RB | RB16 | RB20 | 201.4 | -24.1 |
+| 2024 | 1 | CeeDee Lamb | WR | WR1 | WR8 | 269.4 | -144.6 |
+| 2024 | 2 | Michael Pittman Jr. | WR | WR14 | WR42 | 169.8 | -73.2 |
+| 2024 | 3 | Rachaad White | RB | RB13 | RB23 | 199.6 | -33.9 |
+| 2025 | 1 | Justin Jefferson | WR | WR3 | WR20 | 207.5 | -134.4 |
+| 2025 | 2 | Ladd McConkey | WR | WR12 | WR29 | 185.4 | -64.1 |
+| 2025 | 3 | TreVeyon Henderson | RB | RB17 | RB20 | 214.4 | -7.5 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 54 · Loyalty 63 · Luck 82 · Cowardice 18

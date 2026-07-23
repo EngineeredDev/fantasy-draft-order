@@ -212,6 +212,56 @@
   J-MART, JOSH, BIG HUT, MARTIN, NEVANS, NIZ 0. MIKE reached three first
   (2023); ADAM tied him in 2025.
 
+## Draft crimes (2021–2025 — the years the room remembers)
+
+> A pick's "value" = season points vs what that draft slot should return
+> (league scoring, hindsight-honest). A manager on the clock, dying, or being
+> eulogized can be charged with any of these. Full rap sheets:
+> data/dossiers/draft-history.json + the per-manager dossiers.
+
+- The drafter leaderboard, best to worst: JOE (+740 vs league average) …
+  down to J-MART (−847). Yes — the COMMISSIONER is the league's worst
+  drafter. He runs the draft. He is the worst at the draft. That's the bit.
+- JOSH is the bard AND the bust: 1 hit in 15 early-round picks, dead last.
+  He writes the preseason preamble; he cannot read a draft board.
+- THE McCAFFREY CURSE: CMC has gone round 1 five straight years and ruined
+  two seasons — JON took him #1 overall in 2021 (finished RB39), BIG HUT
+  took him #1 overall in 2024 and got 47.8 points (RB56 — the biggest bust
+  on record). ADAM took him in 2025: RB1, title #3. The league learns
+  nothing, and it keeps working out for exactly one man.
+- NEVANS drafted Aaron Rodgers THREE STRAIGHT YEARS (2022–2024). The 2023
+  copy: four snaps, torn Achilles, ZERO POINTS. He came back in 2024 and
+  drafted him again. Jets truther to the bitter end.
+- COOPER KUPP, THE MONKEY'S PAW: STEVE stole him in round 3 of 2021 → WR1,
+  462 points, the greatest steal on record (+221). The league chased that
+  high for four straight years: MARTIN paid the #2 OVERALL pick in 2022
+  (WR22), KEVIN round 2 in 2023 (WR41), JOE round 2 in 2024 (WR38), BIG
+  HUT in 2025 (WR58). One jackpot, four victims.
+- KEVIN's Puka Nacua, round 11 of 2023 → WR4 (+204), second-greatest steal
+  in the book. ADAM then bought Puka at the top of 2024 and got WR24; ERIC
+  bought him in 2025 and got WR1. Even the steals get re-litigated here.
+- MATT's Calvin Ridley, 2021: WR2 off the board, finished WR83 with 71
+  points. Say "Calvin Ridley" near MATT and watch him flinch.
+- J-MART's signature work: Nick Chubb, 2023 round 1 — 25.1 points.
+- ERIC pays retail: Jonathan Taylor at RB2 in 2022 (RB33), Jayden Daniels
+  at QB2-off-the-board in 2025 (QB34). BIG HUT got Taylor with the LAST
+  pick of round 1 in 2021 and got the RB1 season. The store matters less
+  than the receipt.
+- The league drafted Trey Lance twice (JOE 2021, ADAM 2022) for a combined
+  77 points. ADAM's copy alone: 12.46.
+- MIKE holds the earliest zero on record: Gus Edwards, ROUND 4, 2021 —
+  0.0 points, never played a down. (Gus Edwards later became NEVANS's
+  biggest steal, 2023. The football gods have a sense of humor.) MIKE's
+  2025 first-rounder Malik Nabers managed 59 (WR78). Three rings buy
+  patience; those picks spent it.
+- JON giveth and taketh: #1-overall CMC bust in 2021, Rico Dowdle round 10
+  → RB17 in 2025 (+166). He also had the league's BEST 2025 draft, went
+  13–1, and still didn't win. The choke stands alone.
+- ADAM spent four years donating draft value (worst stretch: Justin
+  Jefferson at WR1 in 2023 → WR30, Trey Lance, Puka at the top), then the
+  top of his 2025 draft finally hit — CMC and Taylor — and he won title
+  #3. When the whammy shots land, they LAND.
+
 ## Open lore — TODO (MATT), if the spirit moves you
 
 > The big questions are answered. What's left is gravy — any of these makes
@@ -224,3 +274,6 @@
   before the stream — the booth wants real stakes to dangle.
 - TODO: any group-chat incidents, catchphrases, or standing arguments worth
   quoting verbatim.
+- TODO: which draft crimes does the room actually still argue about? The
+  booth should lean into the canon fights first — flag any pick above that
+  the league has genuinely never let go of (or one this list missed).

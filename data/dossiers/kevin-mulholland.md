@@ -64,5 +64,30 @@ Manager key: `Kevin Mulholland` (nickname-derived — Yahoo hides GUIDs now; mer
 
 Trade partners: Mark ×1, Bryan ×2, j-mart ×2, Michael ×1, Martin ×2, Joe ×3, josh sternlieb ×1, Adam ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1045 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 6 of 15
+- Best draft: 2025 (-96)  |  Worst: 2022 (-362)
+- 💥 Biggest bust: Isiah Pacheco RB (2024 rd2 pick 16) — 56.9 pts; RB7 off the board, finished RB54 (-215.9 vs slot)
+- 💎 Biggest steal: Puka Nacua WR (2023 rd11 pick 148) — 312.5 pts; WR66 off the board, finished WR4 (+203.6 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Austin Ekeler | RB | RB8 | RB2 | 345.8 | +82.2 |
+| 2021 | 2 | Justin Jefferson | WR | WR6 | WR4 | 344.4 | +51.6 |
+| 2021 | 3 | Chris Carson | RB | RB18 | RB58 | 48.1 | -166.3 |
+| 2022 | 1 | Alvin Kamara | RB | RB8 | RB16 | 223.7 | -39.9 |
+| 2022 | 2 | Leonard Fournette | RB | RB13 | RB14 | 228.1 | -5.4 |
+| 2022 | 3 | David Montgomery | RB | RB21 | RB25 | 183.7 | -18.7 |
+| 2023 | 1 | Travis Kelce | TE | TE1 | TE3 | 223.4 | -70.9 |
+| 2023 | 2 | Cooper Kupp | WR | WR11 | WR41 | 172.4 | -80.7 |
+| 2023 | 3 | Amari Cooper | WR | WR19 | WR19 | 237.0 | +8.0 |
+| 2024 | 1 | Jahmyr Gibbs | RB | RB6 | RB2 | 372.9 | +85.3 |
+| 2024 | 2 | Isiah Pacheco | RB | RB7 | RB54 | 56.9 | -215.9 |
+| 2024 | 3 | James Cook III | RB | RB16 | RB8 | 274.7 | +49.2 |
+| 2025 | 1 | Saquon Barkley | RB | RB3 | RB13 | 238.3 | -95.0 |
+| 2025 | 2 | Kyren Williams | RB | RB12 | RB9 | 265.5 | +25.6 |
+| 2025 | 3 | Tyreek Hill | WR | WR15 | WR80 | 55.9 | -184.8 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 68 · Loyalty 58 · Luck 25 · Cowardice 33

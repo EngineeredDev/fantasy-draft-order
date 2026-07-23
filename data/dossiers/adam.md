@@ -59,5 +59,30 @@ Manager key: `Adam` (nickname-derived — Yahoo hides GUIDs now; merge renames v
 
 Trade partners: Mark ×1, Michael ×3, josh sternlieb ×3, Bryan ×2, steve fischer ×5, j-mart ×1, Joe ×4, Martin ×1, Kevin Mulholland ×1
 
+## Draft record (2021–2025)
+- 71 picks, -1850 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 6 of 15
+- Best draft: 2021 (-35)  |  Worst: 2022 (-758)
+- 💥 Biggest bust: Justin Jefferson WR (2023 rd1 pick 1) — 212.2 pts; WR1 off the board, finished WR30 (-201.8 vs slot)
+- 💎 Biggest steal: Jonathan Taylor RB (2025 rd2 pick 21) — 372.3 pts; RB11 off the board, finished RB4 (+128.1 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Ezekiel Elliott | RB | RB9 | RB7 | 256.1 | +0.6 |
+| 2021 | 2 | DeAndre Hopkins | WR | WR5 | WR47 | 147.2 | -156.9 |
+| 2021 | 3 | Mike Evans | WR | WR14 | WR10 | 266.5 | +23.5 |
+| 2022 | 1 | D'Andre Swift | RB | RB10 | RB21 | 193.1 | -57.1 |
+| 2022 | 2 | Deebo Samuel | WR | WR6 | WR37 | 174.4 | -118.4 |
+| 2022 | 3 | Brandin Cooks | WR | WR17 | WR49 | 147.6 | -83.6 |
+| 2023 | 1 | Justin Jefferson | WR | WR1 | WR30 | 212.2 | -201.8 |
+| 2023 | 2 | Jahmyr Gibbs | RB | RB13 | RB10 | 246.1 | +12.6 |
+| 2023 | 3 | Keenan Allen | WR | WR15 | WR7 | 288.9 | +48.2 |
+| 2024 | 1 | Puka Nacua | WR | WR8 | WR24 | 216.6 | -52.1 |
+| 2024 | 2 | Marvin Harrison Jr. | WR | WR9 | WR30 | 200.5 | -61.9 |
+| 2024 | 3 | DeVonta Smith | WR | WR23 | WR28 | 203.4 | -13.9 |
+| 2025 | 1 | Christian McCaffrey | RB | RB4 | RB1 | 424.6 | +101.3 |
+| 2025 | 2 | Jonathan Taylor | RB | RB11 | RB4 | 372.3 | +128.1 |
+| 2025 | 3 | Marvin Harrison Jr. | WR | WR16 | WR52 | 127.8 | -107.8 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 75 · Loyalty 33 · Luck 49 · Cowardice 25

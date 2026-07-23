@@ -64,5 +64,30 @@ Manager key: `j-mart` (nickname-derived — Yahoo hides GUIDs now; merge renames
 
 Trade partners: Michael ×1, Kevin Mulholland ×2, jonathan ×1, Adam ×1, Joe ×2, steve fischer ×1, Martin ×1
 
+## Draft record (2021–2025)
+- 71 picks, -2156 pts vs slot expectation overall
+- Early rounds (1–3): beat the slot on 3 of 15
+- Best draft: 2022 (-301)  |  Worst: 2023 (-554)
+- 💥 Biggest bust: Nick Chubb RB (2023 rd1 pick 9) — 25.1 pts; RB5 off the board, finished RB62 (-267.7 vs slot)
+- 💎 Biggest steal: Leonard Fournette RB (2021 rd8 pick 109) — 259.6 pts; RB41 off the board, finished RB5 (+137.9 vs slot)
+
+| Season | Rd | Player | Pos | Taken | Finished | Pts | vs slot |
+|---|---|---|---|---|---|---|---|
+| 2021 | 1 | Alvin Kamara | RB | RB4 | RB8 | 243.3 | -80.0 |
+| 2021 | 2 | Keenan Allen | WR | WR10 | WR11 | 265.8 | +9.4 |
+| 2021 | 3 | Darren Waller | TE | TE3 | TE17 | 137.5 | -77.4 |
+| 2022 | 1 | Ja'Marr Chase | WR | WR3 | WR11 | 254.4 | -87.5 |
+| 2022 | 2 | Saquon Barkley | RB | RB12 | RB6 | 292.0 | +52.1 |
+| 2022 | 3 | Mike Williams | WR | WR15 | WR30 | 184.5 | -56.2 |
+| 2023 | 1 | Nick Chubb | RB | RB5 | RB62 | 25.1 | -267.7 |
+| 2023 | 2 | Jaylen Waddle | WR | WR10 | WR33 | 204.6 | -51.8 |
+| 2023 | 3 | Mark Andrews | TE | TE2 | TE15 | 135.4 | -102.8 |
+| 2024 | 1 | Amon-Ra St. Brown | WR | WR3 | WR3 | 324.5 | -17.4 |
+| 2024 | 2 | Drake London | WR | WR12 | WR5 | 286.8 | +37.3 |
+| 2024 | 3 | Josh Allen | QB | QB1 | QB3 | 385.0 | -27.7 |
+| 2025 | 1 | CeeDee Lamb | WR | WR2 | WR18 | 212.9 | -150.9 |
+| 2025 | 2 | Brock Bowers | TE | TE1 | TE9 | 180.2 | -114.1 |
+| 2025 | 3 | Breece Hall | RB | RB16 | RB19 | 215.7 | -9.8 |
+
 ## Suggested Outbreak Night stats (0–100, league-relative — hand-tune!)
 - Aggression 61 · Loyalty 61 · Luck 69 · Cowardice 59

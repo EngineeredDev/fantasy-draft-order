@@ -224,6 +224,34 @@ we rethink before investing further.
         the only one ever enforced); belt is white/black WWE-style, with
         ADAM. Distill re-run; BRYAN loy 77, JON loy 44; dossiers + lore.md
         refreshed
+  - [x] Draft busts & steals — "Draft crimes" (2026-07-23, Matt's ask; his
+        calls: blend methodology — positional-rank labels + raw points for
+        the booth; 2021–2025 only, the years the room remembers; surface in
+        dossiers/almanac + booth lore + a browsable league page, NO hype-tape
+        changes). `npm run yahoo:fetch-draft` resolves the draft-results
+        player_keys nobody was consuming into names/positions + SEASON POINTS
+        IN LEAGUE SCORING (player_points only exists league-scoped) + each
+        season's league-wide top 200 (honest finish ranks vs waiver-wire
+        guys) + Yahoo ADP where kept (2021–24 yes, 2025 purged) →
+        `data/league-history/<season>/draft-players.json`. Distill now scores
+        every pick: value = season pts − slot expectation (avg season of the
+        Nth-best positional finisher across the window); busts ranked
+        CAPITAL-WEIGHTED (a rd-11 QB miss isn't a crime), steals raw (late
+        is the whole joke); leaderboard shown vs league average because
+        everyone loses to hindsight. Outputs: draft_history per manager in
+        managers-seed + dossier "Draft record" sections + almanac Draft Room
+        (halls + drafter leaderboard) + full pick log
+        `data/dossiers/draft-history.json`; lore.md "Draft crimes" section
+        (J-MART the commissioner is the WORST drafter −847, JOE best +740,
+        JOSH 1/15 early hits, the McCaffrey curse, NEVANS×Rodgers ×3 incl.
+        the 0.0, Kupp the monkey's paw, MIKE's rd-4 Gus Edwards zero) + a
+        TODO for Matt: which crimes does the room still argue about?
+        `npm run yahoo:draft-room` renders `data/lore/draft-room.html`
+        (show palette, committed dark; blood=bust/toxic=steal, values
+        printed everywhere) — published for the league:
+        https://claude.ai/code/artifact/b213b934-2bff-4b95-ad7b-08ea95012072
+        CAVEAT for the booth: season totals ≠ "points while rostered" — a
+        bust is a draft-day crime, never "carried him to the playoffs".
 - [x] **Voice acting, SFX & score — the broadcast gets real audio (2026-07-19, Matt provided ELEVENLABS_API_KEY + OPENROUTER_API_KEY)**
   - [x] Casting (Matt's calls: classic-NFL-booth texture; all three extra
         roles; full score; sharp-but-loving roast level): BRICK = Matt's
