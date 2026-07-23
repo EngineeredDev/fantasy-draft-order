@@ -172,6 +172,8 @@ class Host {
       return;
     }
 
+    this.maker.liveBonus();
+
     if (pregame) {
       this.runner.pregame = true;
       this.emitShow({ t: 'pregame', simMs: 0, on: true });

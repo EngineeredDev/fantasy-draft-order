@@ -15,7 +15,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--ink);color:var(--bone);
     font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:14px;line-height:1.45}
-  .wrap{max-width:520px;margin:0 auto;padding:0 10px 90px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 10px 130px}
 
   header{position:sticky;top:0;z-index:10;background:var(--ink);border-bottom:1px solid var(--line);
     padding:10px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -101,8 +101,11 @@
   .res .r1{display:flex;justify-content:space-between;gap:8px}
   .res .out{color:var(--toxic);font-weight:700}
   .res.void .out{color:var(--dim)}
+  .res.lost{background:#1f0d0c;border-color:#4a1f1c}
+  .res.lost .out{color:var(--blood)}
   .res .me{white-space:nowrap;font-weight:700}
   .res .me.up{color:var(--toxic)} .res .me.dn{color:var(--blood)}
+  .res .pick{color:var(--faint);margin-top:3px;font-size:11px}
   .res .roast{color:var(--faint);margin-top:3px;font-size:11px}
 
   .stand{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
@@ -114,11 +117,27 @@
   .stand .r.me b{color:var(--toxic)}
   .stand .r .pity{color:var(--blood);font-size:11px;margin-right:6px}
 
-  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;
+  .toast{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);z-index:40;
     background:#181207;border:1px solid var(--amber);border-radius:8px;color:var(--amber);
     padding:9px 16px;font-size:13px;max-width:90vw;text-align:center;
     box-shadow:0 8px 30px #000c;opacity:0;transition:opacity .25s}
   .toast.show{opacity:1}
+
+  /* thumb nav — the whole app is four stacks */
+  nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+    background:var(--panel);border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom)}
+  #tabs button{flex:1;position:relative;background:none;border:0;color:var(--faint);
+    font-family:inherit;font-size:10px;letter-spacing:.14em;padding:14px 0 13px;cursor:pointer}
+  #tabs button.on{color:var(--amber)}
+  #tabs button.on::before{content:"";position:absolute;left:22%;right:22%;top:-1px;height:2px;
+    background:var(--amber)}
+  #tabs .bdg{position:absolute;top:5px;right:12%;min-width:16px;height:16px;border-radius:8px;
+    background:var(--amber);color:var(--ink);font-size:10px;line-height:16px;font-weight:800;padding:0 4px}
+  #tabs .bdg.q{background:none;border:1px solid var(--line);color:var(--dim);line-height:14px}
+  .empty{border:1px dashed var(--line);border-radius:8px;color:var(--faint);
+    font-size:12px;padding:16px 12px;margin:14px 0;text-align:center}
   .dis{opacity:.55;pointer-events:none}
   .hidden{display:none}
   #spectate{border:1px dashed var(--line);border-radius:8px;color:var(--dim);
@@ -134,23 +153,33 @@
   <div id="status">JOINING THE BROADCAST…</div>
   <div id="spectate" class="hidden">Spectator view — this link has no betting rights. Managers got personal links; ask for yours.</div>
 
-  <div class="how" id="how">
-    <div class="t">HOW THIS WORKS</div>
-    <ul>
-      <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
-      <li>At the draft, brains buy <b>whammies</b> — double a shot, deflect a shot, worse. Cheapest is <b>150</b>.</li>
-      <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
-      <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
-      <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
-    </ul>
-  </div>
-
   <div id="agentbox" class="hidden"></div>
-  <div id="livebox"></div>
-  <div id="prebox"></div>
-  <div id="resbox"></div>
-  <div id="standbox"></div>
+
+  <section id="tab-bets">
+    <div class="how" id="how">
+      <div class="t">HOW THIS WORKS</div>
+      <ul>
+        <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
+        <li>Play the pre-event slate and the house stakes you <b>+50</b> live brains at kickoff.</li>
+        <li>At the draft, brains buy <b>whammies</b> — double a shot, deflect a shot, worse. Cheapest is <b>150</b>.</li>
+        <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
+        <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
+        <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
+      </ul>
+    </div>
+    <div id="livebox"></div>
+    <div id="prebox"></div>
+  </section>
+  <section id="tab-open" class="hidden"><div id="openbox"></div></section>
+  <section id="tab-settled" class="hidden"><div id="resbox"></div></section>
+  <section id="tab-book" class="hidden"><div id="standbox"></div></section>
 </div>
+<nav id="tabs">
+  <button data-tab="bets" class="on">BETS<span class="bdg hidden" id="betsbdg"></span></button>
+  <button data-tab="open">OPEN<span class="bdg q hidden" id="openbdg"></span></button>
+  <button data-tab="settled">SETTLED</button>
+  <button data-tab="book">THE BOOK</button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -169,8 +198,11 @@ let lobby = true, pregame = false, ended = false;
 let balances = [], hasBet = [];
 let markets = new Map();       // id -> MarketState (folded at render clock)
 let myBets = new Map();        // mkt -> {opt, stake, odds}
-let results = [];              // settled/void live+pre results, newest first
+let roasts = new Map();        // mkt -> roast line off its result msg
+let settledSeq = new Map();    // mkt -> fold order, so newest settles list first
+let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
+let tab = 'bets';              // bets | open | settled | book
 let agents = [];               // latest folded snap agents
 let elim = new Set();
 let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
@@ -208,7 +240,9 @@ function onMsg(m) {
       queue = [];
       markets = new Map();
       riding = new Map();
-      results = [];
+      roasts = new Map();
+      settledSeq = new Map();
+      seqCounter = 0;
       myBets = new Map((m.you.bets || []).map(b => [b.mkt, b]));
       ackedStakes = new Set();
       applyKey(m.key);
@@ -230,11 +264,16 @@ function onMsg(m) {
       break;
     case 'bet-ack': {
       const el = document.querySelector(`[data-err="${m.mkt}"]`);
-      if (!m.ok) { if (el) el.textContent = m.err || 'refused'; }
-      else if (!myBets.has(m.mkt)) {   // bank delta may have folded already at low delay
+      if (!m.ok) { if (el) el.textContent = m.err || 'refused'; break; }
+      if (!myBets.has(m.mkt)) {   // bank delta may have folded already at low delay
         balances[me] = m.balance;
         ackedStakes.add(m.mkt);
-        renderHeader();
+        // the slip shows NOW, not a broadcast-delay later — the delayed bank
+        // fold guards on myBets/ackedStakes so nothing applies twice
+        const p = picks.get(m.mkt), mk = markets.get(m.mkt);
+        const o = p && mk ? mk.options.find(x => x.id === p.opt) : null;
+        if (o) myBets.set(m.mkt, { opt: p.opt, stake: Math.floor(Number(p.stake)) || 0, odds: o.odds });
+        render();
       }
       break;
     }
@@ -291,7 +330,12 @@ function apply(m) {
       return m.e.t === 'death' || m.e.t === 'gameover';
     case 'market':
       markets.set(m.m.id, structuredClone(m.m));
-      if (!lobby) toast('⚡ LIVE BET IS OPEN');
+      // a live window just opened — 15 seconds is not long, pull everyone in
+      if (m.m.kind === 'live' && m.m.status === 'open'
+          && (m.m.locksAt === null || renderClock < m.m.locksAt)) {
+        toast('⚡ LIVE BET IS OPEN');
+        if (tab !== 'bets') switchTab('bets');
+      }
       return true;
     case 'market-prog': {
       const mk = markets.get(m.id);
@@ -301,17 +345,17 @@ function apply(m) {
     case 'market-result': {
       const mk = markets.get(m.id);
       if (mk) { mk.status = m.outcome === 'void' ? 'void' : 'settled'; mk.outcome = m.outcome; }
+      if (m.roast) roasts.set(m.id, m.roast);
+      settledSeq.set(m.id, ++seqCounter);
       for (const e of m.deltas) balances[e.i] = (balances[e.i] ?? 100) + e.d;
       const mine = m.deltas.find(e => e.i === me && e.why !== 'pity');
       const myBet = myBets.get(m.id);
       let myDelta = 0;
       if (mine) myDelta = mine.d;
       else if (myBet && m.outcome !== 'void' && myBet.opt !== m.outcome) myDelta = -myBet.stake;
-      results.unshift({ id: m.id, outcome: m.outcome, roast: m.roast, myDelta,
-        title: mk ? mk.title : m.id, label: labelFor(mk, m.outcome) });
-      results = results.slice(0, 12);
-      if (me !== null && myDelta > 0) toast(`✓ CASHED +${myDelta}`);
-      else if (me !== null && myDelta < 0 && m.outcome !== 'void') toast(`✗ BUSTED ${myDelta}`);
+      if (me !== null && myBet && m.outcome === 'void') toast(`↩ VOIDED — ${myBet.stake} refunded`);
+      else if (me !== null && myDelta > 0) toast(`✓ CASHED +${myDelta}`);
+      else if (me !== null && myDelta < 0) toast(`✗ BUSTED ${myDelta}`);
       return true;
     }
     case 'bank': {
@@ -329,7 +373,7 @@ function apply(m) {
         }
         if (e.why === 'stash') toast(`🧠 ${names[e.i] ?? '?'}’s agent found a BRAIN STASH (+${e.d})`);
         if (e.why === 'pity' && e.i === me) toast('⚡ REANIMATED — the house tops you back to 20');
-        if (e.why === 'bonus') toast(`🏆 ${names[e.i] ?? '?'} NAILED THE PODIUM (+${e.d})`);
+        if (e.why === 'bonus' && e.i === me) toast(`💰 SLATE PLAYED — the house stakes you +${e.d} for the live book`);
       }
       return true;
     }
@@ -394,7 +438,6 @@ function calcLine(mk) {
 function marketCard(mk) {
   const my = myBets.get(mk.id);
   const isLive = mk.kind === 'live';
-  const open = mk.status === 'open';
   const locksIn = isLive && mk.locksAt !== null ? Math.ceil((mk.locksAt - renderClock) / 1000) : null;
   const locked = isLive && locksIn !== null && locksIn <= 0;
   let badge;
@@ -406,7 +449,7 @@ function marketCard(mk) {
                                     : `<span class="lockin">LOCKS :${String(Math.max(0, locksIn)).padStart(2, '0')}</span>`;
   else badge = lobby ? '<span class="tag" style="color:var(--toxic);border-color:#1f4a2a">OPEN</span>' : '<span class="tag">LOCKED</span>';
 
-  const canBet = me !== null && !my && open && (isLive ? !locked : lobby);
+  const canBet = bettable(mk);
   const sel = picks.get(mk.id)?.opt;
   let body = `<div class="opts">${mk.options.map(o => optHtml(mk, o, canBet ? sel : null)).join('')}</div>`;
   if (mk.progress) {
@@ -435,18 +478,42 @@ function marketCard(mk) {
     <div class="q">${esc(mk.q)}</div>${body}</div>`;
 }
 
+// can I put brains on this market right now?
+function bettable(mk) {
+  if (me === null || myBets.has(mk.id) || mk.status !== 'open') return false;
+  if (mk.forIdx !== undefined && mk.forIdx !== me) return false;
+  return mk.kind === 'live' ? (mk.locksAt === null || renderClock < mk.locksAt) : lobby;
+}
+
+function switchTab(t2) {
+  tab = t2;
+  for (const s of ['bets', 'open', 'settled', 'book']) {
+    $('tab-' + s).classList.toggle('hidden', s !== t2);
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
+  scrollTo(0, 0);
+}
+
 function render() {
   renderHeader();
-  const all = [...markets.values()];
+  renderBets();
+  renderOpen();
+  renderSettled();
+  renderBook();
+  renderTabs();
+  renderAgent();
+}
 
-  // live markets: current open/locked first, on top while relevant
-  const liveM = all.filter(m => m.kind === 'live' && m.status === 'open')
+// BETS — everything still takeable: the live window while it's open, the pre
+// slate while the lobby lasts. A market nobody can bet anymore just leaves.
+function renderBets() {
+  const all = [...markets.values()];
+  const liveM = all.filter(m => m.kind === 'live' && m.status === 'open'
+      && (m.locksAt === null || renderClock < m.locksAt))
     .sort((a, b) => b.opensAt - a.opensAt);
   $('livebox').innerHTML = liveM.length
     ? `<h2>⚡ Live bet</h2>${liveM.map(marketCard).join('')}` : '';
 
-  // pre slate — once the show starts the unplayed cards are clutter, so only
-  // your own slips stay on the page (live bets take the spotlight)
   const pre = all.filter(m => m.kind === 'pre' && (m.forIdx === undefined || m.forIdx === me));
   let html = '';
   if (lobby) {
@@ -456,31 +523,71 @@ function render() {
     if (podium.length) html += `<h2>The headliners — call your shots</h2>${podium.map(marketCard).join('')}`;
     if (personal.length) html += `<h2>Your number</h2>${personal.map(marketCard).join('')}`;
     if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
-  } else {
-    const mine = pre.filter(m => myBets.has(m.id));
-    if (mine.length) html += `<h2>Your pre-event slips</h2>${mine.map(marketCard).join('')}`;
+  } else if (!liveM.length) {
+    html = `<div class="empty">${ended
+      ? 'The book is closed — SETTLED has your night.'
+      : 'Nothing to bet right now. Live bets drop as the outbreak unfolds — the app pulls you back here when one opens.'}</div>`;
   }
   $('prebox').innerHTML = html;
   $('how').classList.toggle('hidden', !lobby && !ended);
+}
 
-  // results feed
-  $('resbox').innerHTML = results.length
-    ? `<h2>Settled</h2>` + results.map(r => `
-      <div class="res${r.outcome === 'void' ? ' void' : ''}">
-        <div class="r1"><span><span class="out">${esc(r.title)}</span> — ${esc(r.label)}</span>
-        ${r.myDelta ? `<span class="me ${r.myDelta > 0 ? 'up' : 'dn'}">${r.myDelta > 0 ? '+' : ''}${r.myDelta}</span>` : ''}</div>
-        ${r.roast ? `<div class="roast">${esc(r.roast)}</div>` : ''}</div>`).join('')
-    : '';
+// OPEN — my unsettled slips: live rides on top, pre-event paper below
+function renderOpen() {
+  const mine = [...myBets.keys()].map(id => markets.get(id))
+    .filter(mk => mk && mk.status === 'open');
+  const liveS = mine.filter(mk => mk.kind === 'live').sort((a, b) => b.opensAt - a.opensAt);
+  const preS = mine.filter(mk => mk.kind === 'pre');
+  let html = '';
+  if (liveS.length) html += `<h2>⚡ Riding live</h2>${liveS.map(marketCard).join('')}`;
+  if (preS.length) html += `<h2>Pre-event slips</h2>${preS.map(marketCard).join('')}`;
+  $('openbox').innerHTML = html || `<div class="empty">${me === null
+    ? 'Spectators carry no slips.'
+    : 'No open bets — hit BETS and put some brains on the line.'}</div>`;
+}
 
-  // standings — only managers who placed at least one bet make the board;
-  // the rest didn't show up, so they don't rank
-  if (balances.length) {
-    const rows = balances.map((b, i) => ({ i, b })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
-    $('standbox').innerHTML = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
-      <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
-      ${r.b <= 20 ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>` : '';
-  }
-  renderAgent();
+// SETTLED — my finished bets only; markets I skipped never show anywhere
+function renderSettled() {
+  const done = [...myBets.entries()]
+    .map(([id, my]) => ({ id, my, mk: markets.get(id) }))
+    .filter(x => x.mk && x.mk.status !== 'open')
+    .sort((a, b) => (settledSeq.get(b.id) ?? 0) - (settledSeq.get(a.id) ?? 0));
+  $('resbox').innerHTML = done.length
+    ? `<h2>Your settled bets</h2>` + done.map(({ id, my, mk }) => {
+        const voided = mk.status === 'void';
+        const won = !voided && my.opt === mk.outcome;
+        const delta = won ? Math.round(my.stake * my.odds) : -my.stake;
+        const optL = mk.options.find(o => o.id === my.opt);
+        const roast = roasts.get(id);
+        return `<div class="res${voided ? ' void' : won ? '' : ' lost'}">
+          <div class="r1"><span><span class="out">${esc(mk.title)}</span> — ${voided ? 'VOID — refunded' : esc(labelFor(mk, mk.outcome))}</span>
+          ${voided ? `<span class="me">↩ ${my.stake}</span>`
+                   : `<span class="me ${won ? 'up' : 'dn'}">${won ? '+' : ''}${delta}</span>`}</div>
+          <div class="pick">your slip: ${my.stake} on ${esc(optL ? optL.label : my.opt)} @ ${my.odds}×</div>
+          ${roast ? `<div class="roast">${esc(roast)}</div>` : ''}</div>`;
+      }).join('')
+    : `<div class="empty">${me === null ? 'Spectators carry no slips.' : 'Nothing settled yet.'}</div>`;
+}
+
+// THE BOOK — only managers who placed at least one bet make the board;
+// the rest didn't show up, so they don't rank
+function renderBook() {
+  const rows = balances.map((b, i) => ({ i, b })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
+  $('standbox').innerHTML = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
+    <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
+    ${r.b <= 20 ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>`
+    : `<div class="empty">Nobody's put a brain down yet.</div>`;
+}
+
+function renderTabs() {
+  setBadge('betsbdg', [...markets.values()].filter(bettable).length);
+  setBadge('openbdg', [...myBets.keys()].filter(id => markets.get(id)?.status === 'open').length);
+}
+
+function setBadge(id, n) {
+  const el = $(id);
+  el.textContent = n;
+  el.classList.toggle('hidden', !n);
 }
 
 function renderAgent() {
@@ -544,19 +651,27 @@ function refreshCard(id) {
   if (mk && el) el.outerHTML = marketCard(mk);
 }
 
+$('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-tab]');
+  if (b) switchTab(b.dataset.tab);
+});
+
 // live countdown repaint + clock drain
 setInterval(() => {
   tickClock();
-  // repaint countdown badges cheaply
+  // repaint countdown badges cheaply; a lock is a real transition (the card
+  // leaves BETS, the badges change) so that one takes the full render
+  let locked = false;
   document.querySelectorAll('.mkt.live-mkt').forEach(el => {
     const mk = markets.get(el.dataset.card);
     if (mk && mk.status === 'open' && mk.locksAt !== null) {
       const s = Math.ceil((mk.locksAt - renderClock) / 1000);
       const badge = el.querySelector('.lockin');
       if (badge && s > 0) badge.textContent = 'LOCKS :' + String(s).padStart(2, '0');
-      if (badge && s <= 0) refreshCard(mk.id);
+      if (badge && s <= 0) locked = true;
     }
   });
+  if (locked) render();
 }, 250);
 
 connect();

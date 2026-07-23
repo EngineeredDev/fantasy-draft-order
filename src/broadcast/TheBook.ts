@@ -121,7 +121,10 @@ export class TheBook {
         }
         break;
       }
-      case 'bank':
+      case 'bank': {
+        // the live-bankroll grant arrives as one msg with an entry per
+        // pre-bettor — one collective toast, not fourteen
+        let staked = 0, stakedAmt = 0;
         for (const e of msg.entries) {
           if (e.why === 'bet' && e.mkt) {
             const list = this.mktBets.get(e.mkt) ?? [];
@@ -130,9 +133,11 @@ export class TheBook {
           }
           if (e.why === 'stash') this.toast(`🧠 ${MANAGERS[e.i].name}’s agent found a BRAIN STASH +${e.d}`);
           if (e.why === 'pity') this.toast(`⚡ ${MANAGERS[e.i].name} REANIMATED — the house tops them to 20`);
-          if (e.why === 'bonus') this.toast(`🏆 ${MANAGERS[e.i].name} NAILED THE PODIUM +${e.d}`);
+          if (e.why === 'bonus') { staked++; stakedAmt = e.d; }
         }
+        if (staked) this.toast(`💰 THE HOUSE STAKES THE FAITHFUL — +${stakedAmt} live brains × ${staked} slate player${staked === 1 ? '' : 's'}`);
         break;
+      }
     }
   }
 

@@ -15,7 +15,7 @@ import type { SimEvent } from '../src/sim/events.ts';
 import type {
   BankEntry, MarketOption, MarketState, ServerMsg, ShowEvent,
 } from '../src/sim/protocol.ts';
-import { Book, MIN_STAKE, STASH_BRAINS } from './book.ts';
+import { Book, LIVE_BONUS, MIN_STAKE, STASH_BRAINS } from './book.ts';
 
 const MARGIN = 0.85;                  // house edge on fair odds
 const GLOBAL_GAP_MS = 90_000;         // stream ms between live market opens
@@ -206,6 +206,20 @@ export class Bookmaker {
       m.outcome = done;
     }
     this.deathsSeen = 0;
+  }
+
+  // pre-event conviction buys a live bankroll: everyone who played the slate
+  // gets +50 the moment the show goes live. Tagged to the match, so a restart
+  // claws it back and the next START grants it fresh. Called after the match's
+  // first keyframe is cut — the bank msg must ride the replay or nobody's
+  // delayed view ever airs the toast.
+  liveBonus() {
+    if (this.matchId === null) return;
+    const entries = this.deps.book.preBettors()
+      .map(i => this.deps.book.credit(i, LIVE_BONUS, 'bonus', this.matchId));
+    if (!entries.length) return;
+    this.deps.send({ t: 'bank', stream: this.deps.streamNow(), entries });
+    this.deps.log(`book: live bankroll +${LIVE_BONUS} × ${entries.length} pre-bettors`);
   }
 
   completeMatch() {

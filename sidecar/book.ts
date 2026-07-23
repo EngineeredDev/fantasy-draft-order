@@ -17,6 +17,7 @@ export const START_BRAINS = 100;
 export const PITY_FLOOR = 20;        // busted? the house reanimates you to here
 export const MIN_STAKE = 5;
 export const STASH_BRAINS = 25;      // a BRAIN STASH pickup, credited to the agent's owner
+export const LIVE_BONUS = 50;        // played the pre slate? the house stakes your live betting
 
 export interface PlacedBet {
   mgr: number; mkt: string; opt: string;
@@ -125,6 +126,12 @@ export class Book {
 
   betsFor(mgr: number): PlacedBet[] {
     return this.data.bets.filter(b => b.mgr === mgr);
+  }
+
+  // managers with ≥1 pre-event slip (matchId null = placed before any match)
+  preBettors(): number[] {
+    return [...new Set(this.data.bets.filter(b => b.matchId === null).map(b => b.mgr))]
+      .sort((a, b) => a - b);
   }
 
   betsOn(mkt: string): PlacedBet[] {
