@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -119,7 +119,9 @@ export type ShowEvent =
   | { t: 'card-close'; simMs: number; tag: string; hard: boolean }
   | { t: 'board-lock'; simMs: number; pick: number; id: number; icon: string }
   | { t: 'hot'; simMs: number; kind: 'mauled' | 'brawl' | 'down'; id: number; text: string }
-  | { t: 'pregame'; simMs: number; on: boolean };
+  | { t: 'pregame'; simMs: number; on: boolean }
+  // producer sealed (or unsealed) the book — the whammy store flips with it
+  | { t: 'sealed'; simMs: number; on: boolean };
 
 // ---------- the book (betting) ----------
 //
@@ -157,9 +159,20 @@ export interface BookState {
   // every open slip on the book — bank msgs older than the replay window are
   // pruned, so rejoiners need the full picture of who's riding what
   bets: { mkt: string; i: number; stake: number; opt: string }[];
+  // the whammy store: sealed = the event is final and redemptions are open.
+  // eligible = who the store would open for (final verdict once sealed,
+  // on-pace preview before). Redemptions are ledger-derived, reboot-proof.
+  sealed: boolean;
+  eligible: boolean[];
+  redemptions: RedemptionEntry[];
 }
 
-export type BankWhy = 'bet' | 'win' | 'refund' | 'stash' | 'pity' | 'bonus';
+export interface RedemptionEntry { mgr: number; item: string; price: number; ts: number }
+
+// the draft-night menu — static per boot, rides the welcome (not keyframes)
+export interface WhammyItem { id: string; name: string; price: number; fx: string }
+
+export type BankWhy = 'bet' | 'win' | 'refund' | 'stash' | 'pity' | 'bonus' | 'redeem';
 
 export interface BankEntry { i: number; d: number; why: BankWhy; mkt?: string; opt?: string }
 
@@ -219,6 +232,7 @@ export type ServerMsg =
       you: { role: Role; delayMs: number; mgr: number | null;    // mgr from magic-link token
              bets?: { mkt: string; opt: string; stake: number; odds: number }[] };
       live: boolean; tts: boolean; model: string;
+      whammies: WhammyItem[];           // the store menu (static per boot)
       key: FullState; keyStream: number;
       replay: ServerMsg[] }             // snaps/evts/lines since the keyframe
   | SnapMsg
@@ -230,6 +244,8 @@ export type ServerMsg =
   | MarketMsg | MarketProgMsg | MarketResultMsg | BankMsg
   // direct reply to a bet attempt — never broadcast, never logged
   | { t: 'bet-ack'; ok: boolean; mkt: string; balance: number; err?: string }
+  // direct reply to a whammy redemption — the broadcast bank msg is canonical
+  | { t: 'redeem-ack'; ok: boolean; item: string; balance: number; err?: string }
   | { t: 'reset' };                     // new match — a fresh welcome follows
 
 export type ClientMsg =
@@ -237,5 +253,8 @@ export type ClientMsg =
       token?: string }                  // companion magic-link identity
   // start: lobby → live, from ANY view (the whole rig is localhost); pregame
   // picks the hype tapes. void = producer pulls the open live market.
-  | { t: 'cmd'; cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void'; n?: number; pregame?: boolean }
-  | { t: 'bet'; mkt: string; opt: string; stake: number };
+  // seal/unseal = producer marks the event final: betting closes for good and
+  // the whammy store opens (persisted in the book — survives reboots).
+  | { t: 'cmd'; cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void' | 'seal' | 'unseal'; n?: number; pregame?: boolean }
+  | { t: 'bet'; mkt: string; opt: string; stake: number }
+  | { t: 'redeem'; item: string };

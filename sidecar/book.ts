@@ -11,13 +11,15 @@
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import type { BankEntry, BankWhy } from '../src/sim/protocol.ts';
+import type { BankEntry, BankWhy, RedemptionEntry } from '../src/sim/protocol.ts';
+import { whammy } from './whammies.ts';
 
 export const START_BRAINS = 100;
 export const PITY_FLOOR = 20;        // busted? the house reanimates you to here
 export const MIN_STAKE = 5;
 export const STASH_BRAINS = 25;      // a BRAIN STASH pickup, credited to the agent's owner
 export const LIVE_BONUS = 50;        // played the pre slate? the house stakes your live betting
+export const STORE_GATE = 100;       // the store opens only above this at the seal
 
 export interface PlacedBet {
   mgr: number; mkt: string; opt: string;
@@ -40,6 +42,11 @@ interface BookFile {
   settled: Record<string, { outcome: string; matchId: number }>;
   matchSeq: number;
   openMatch: number | null;          // a live match in progress (crash marker)
+  // the event is final: betting is closed for good and the whammy store is
+  // open. seq marks the ledger position at sealing — "finished above 100"
+  // means the balance THERE, so store spending can't revoke eligibility.
+  // Absent/null on books from before the store existed.
+  sealed?: { ts: number; seq: number } | null;
 }
 
 export class Book {
@@ -114,6 +121,14 @@ export class Book {
     return b;
   }
 
+  // the ledger as of a seq — "what you finished the night with", untouched
+  // by whatever the store has drained since
+  private balancesAt(seq: number, n: number): number[] {
+    const b = Array<number>(n).fill(START_BRAINS);
+    for (const e of this.data.ledger) if (e.i < n && e.seq <= seq) b[e.i] += e.d;
+    return b;
+  }
+
   balance(i: number): number {
     return this.balances(i + 1)[i];
   }
@@ -156,6 +171,7 @@ export class Book {
   placeBet(mgr: number, mkt: string, opt: string, stake: number, odds: number,
            matchId: number | null): { ok: true; entry: BankEntry } | { ok: false; err: string } {
     stake = Math.floor(stake);
+    if (this.sealed) return { ok: false, err: 'the book is sealed — see the whammy store' };
     if (!Number.isFinite(stake) || stake < MIN_STAKE) return { ok: false, err: `minimum stake is ${MIN_STAKE}` };
     if (this.data.bets.some(b => b.mgr === mgr && b.mkt === mkt)) return { ok: false, err: 'already riding this one' };
     if (stake > this.balance(mgr)) return { ok: false, err: 'not enough brains' };
@@ -205,6 +221,58 @@ export class Book {
     }
     if (entries.length) this.save();
     return entries;
+  }
+
+  // ---------- the whammy store ----------
+
+  get sealed(): boolean { return !!this.data.sealed; }
+
+  // producer marks the event final. Idempotent; the seal pins the ledger seq
+  // so eligibility ("finished above 100") never moves as the store drains.
+  seal() {
+    if (this.data.sealed) return;
+    this.data.sealed = { ts: Date.now(), seq: this.seq };
+    this.save(true);
+    this.log(`book: SEALED at ledger seq ${this.seq} — the whammy store is open`);
+  }
+
+  unseal() {
+    if (!this.data.sealed) return;
+    this.data.sealed = null;
+    this.save(true);
+    this.log('book: UNSEALED — betting rules apply again');
+  }
+
+  // who the store opens for: placed ≥1 bet AND above the gate. Sealed books
+  // judge the balance at the seal (redemptions since don't revoke it);
+  // unsealed books give the on-pace preview against the live balance.
+  eligible(n: number): boolean[] {
+    const bal = this.data.sealed ? this.balancesAt(this.data.sealed.seq, n) : this.balances(n);
+    const played = this.hasBet(n);
+    return bal.map((b, i) => played[i] && b > STORE_GATE);
+  }
+
+  redemptions(): RedemptionEntry[] {
+    return this.data.ledger.filter(e => e.why === 'redeem')
+      .map(e => ({ mgr: e.i, item: e.mkt ?? '?', price: -e.d, ts: e.ts }));
+  }
+
+  // unlimited redemptions: anything the balance covers, as often as wanted.
+  // matchId null — a redemption is never part of a match, so rollbacks and
+  // abandon paths can't touch it.
+  redeem(mgr: number, item: string): { ok: true; entry: BankEntry } | { ok: false; err: string } {
+    const w = whammy(item);
+    if (!w) return { ok: false, err: 'no such whammy' };
+    if (!this.data.sealed) return { ok: false, err: 'the store is not open yet' };
+    if (!this.eligible(mgr + 1)[mgr]) {
+      return { ok: false, err: this.hasBet(mgr + 1)[mgr]
+        ? `store stayed locked — you finished at ${this.balancesAt(this.data.sealed.seq, mgr + 1)[mgr]} (needs over ${STORE_GATE})`
+        : 'store stayed locked — you never placed a bet' };
+    }
+    if (this.balance(mgr) < w.price) return { ok: false, err: 'not enough brains' };
+    const entry = this.post(mgr, -w.price, 'redeem', null, w.id);
+    this.save(true);
+    return { ok: true, entry };
   }
 
   // ---------- match lifecycle ----------

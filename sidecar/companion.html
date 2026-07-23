@@ -153,6 +153,38 @@
   .hidden{display:none}
   #spectate{border:1px dashed var(--line);border-radius:8px;color:var(--dim);
     font-size:12px;padding:9px 12px;margin:10px 0}
+
+  /* STORE — the whammy menu. Inactive preview before the seal, the party
+     checklist after. Amber = betting money, toxic = yours/redeemed. */
+  .storebar{border:1px solid var(--line);border-radius:8px;background:var(--panel2);
+    padding:10px 12px;margin:10px 0;font-size:12px;color:var(--dim)}
+  .storebar b{color:var(--amber)}
+  .storebar.go{border-color:var(--amber-deep)}
+  .storebar .pace{margin-top:6px;font-size:11px}
+  .storebar .pace.ok{color:var(--toxic)} .storebar .pace.warn{color:var(--blood)}
+  .item{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--panel);
+    padding:12px;margin:9px 0;overflow:hidden}
+  .item .price{font-size:18px;font-weight:800;color:var(--amber)}
+  .item .price small{font-size:10px;color:var(--faint);font-weight:400}
+  .item .name{font-size:13px;font-weight:700;letter-spacing:.06em;margin:2px 0}
+  .item .fx{font-size:12px;color:var(--dim)}
+  .item .buy{margin-top:9px;border:1px solid var(--amber);color:var(--amber);background:none;
+    font-family:inherit;font-size:11px;letter-spacing:.1em;border-radius:5px;padding:6px 14px;cursor:pointer}
+  .item .buy.confirm{background:var(--amber);color:#1a1206;font-weight:800}
+  .item.short{opacity:.55}
+  .item.short .buy{border-color:var(--faint);color:var(--faint);cursor:default}
+  .item.owned{border-color:#1f4a2a}
+  .stamp{position:absolute;right:-34px;top:12px;transform:rotate(24deg);background:var(--toxic);
+    color:#062;font-weight:800;font-size:10px;letter-spacing:.2em;padding:2px 40px}
+  .stamp small{font-weight:400}
+  .werr{color:var(--blood);font-size:11px;margin-top:6px;min-height:13px}
+  .wled{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+  .wled .r{display:flex;gap:8px;padding:5px 12px;font-size:12px;border-bottom:1px solid #17211573}
+  .wled .r:last-child{border-bottom:0}
+  .wled .r b{flex:1;font-weight:600}
+  .wled .r.me b{color:var(--toxic)}
+  .wled .r .it{color:var(--amber)}
+  .wled .r .pr{color:var(--faint)}
 </style>
 </head>
 <body>
@@ -172,6 +204,7 @@
   </section>
   <section id="tab-open" class="hidden"><div id="openbox"></div></section>
   <section id="tab-book" class="hidden"><div id="standbox"></div><div id="resbox"></div></section>
+  <section id="tab-store" class="hidden"><div id="storebox"></div></section>
   <section id="tab-live" class="hidden">
     <div id="livebanner"></div>
     <iframe id="liveframe" title="live follow cam"></iframe>
@@ -182,7 +215,7 @@
       <ul>
         <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
         <li>Play the pre-event slate and the house stakes you <b>+50</b> live brains at kickoff.</li>
-        <li>At the draft, brains buy <b>whammies</b> — double a shot, deflect a shot, worse. Cheapest is <b>150</b>.</li>
+        <li>At the draft, brains buy <b>whammies</b> — the <b>STORE</b> tab has the menu. Cheapest is <b>150</b>.</li>
         <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
         <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
         <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
@@ -195,7 +228,8 @@
   <button data-tab="live" id="livetabbtn" class="hidden">LIVE</button>
   <button data-tab="bets">BETS<span class="bdg hidden" id="betsbdg"></span></button>
   <button data-tab="open">OPEN<span class="bdg q hidden" id="openbdg"></span></button>
-  <button data-tab="book">THE BOOK</button>
+  <button data-tab="book">BOOK</button>
+  <button data-tab="store">STORE<span class="bdg hidden" id="storebdg"></span></button>
   <button data-tab="info" class="on">INFO</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -221,8 +255,14 @@ let settledSeq = new Map();    // mkt -> fold order, so newest settles list firs
 let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
 let slips = [];                // every slip on the book: {mkt, i, stake}
-let tab = 'info';              // live | bets | open | book | info — rules first
+let tab = 'info';              // live | bets | open | book | store | info — rules first
 let liveBannerMkt = null;      // live market advertised over the map, if any
+// the whammy store: sealed = event final, redemptions open. Before the seal
+// the STORE tab is the inactive preview (menu + on-pace check).
+let sealed = false, eligible = [], redemptions = [], whammies = [];
+let confirmItem = null;        // two-tap redeem: item id awaiting the confirm tap
+let landed = false;            // first welcome may land the app on the store
+let ackedRedeems = new Map();  // item -> count applied via redeem-ack (skip the bank fold)
 let agents = [];               // latest folded snap agents
 let elim = new Set();
 let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
@@ -265,10 +305,15 @@ function onMsg(m) {
       seqCounter = 0;
       myBets = new Map((m.you.bets || []).map(b => [b.mkt, b]));
       ackedStakes = new Set();
+      ackedRedeems = new Map();
+      whammies = m.whammies || [];
       applyKey(m.key);
       for (const r of m.replay) onMsg(r);
       joined = true;
       drain(true);
+      // a sealed book IS the store now — first load lands there (deep links
+      // to /store already are; reconnects don't yank)
+      if (!landed) { landed = true; if (sealed && tab !== 'store') switchTab('store'); }
       render();
       break;
     }
@@ -301,6 +346,19 @@ function onMsg(m) {
       }
       break;
     }
+    case 'redeem-ack': {
+      const el = document.querySelector(`[data-werr="${m.item}"]`);
+      if (!m.ok) { if (el) el.textContent = m.err || 'refused'; break; }
+      // instant own-purchase path — the broadcast bank entry is skipped once
+      balances[me] = m.balance;
+      ackedRedeems.set(m.item, (ackedRedeems.get(m.item) || 0) + 1);
+      const w = whammies.find(x => x.id === m.item);
+      redemptions.push({ mgr: me, item: m.item, price: w ? w.price : 0, ts: Date.now() });
+      toast(`🥃 ${w ? w.name : m.item} — YOURS. Balance ${m.balance}.`);
+      confirmItem = null;
+      render();
+      break;
+    }
     case 'reset':
       joined = false;
       $('status').textContent = 'NEW SHOW LOADING…';
@@ -312,6 +370,9 @@ function applyKey(key) {
   lobby = key.lobby; pregame = key.pregame; ended = key.ended;
   balances = key.book.balances.slice();
   hasBet = key.book.hasBet.slice();
+  sealed = !!key.book.sealed;
+  eligible = (key.book.eligible || []).slice();
+  redemptions = (key.book.redemptions || []).slice();
   // riding counts and the slip list seed from the keyframe; bank deltas in
   // the replay only cover bets placed after the keyframe was cut
   slips = (key.book.bets || []).map(b => ({ mkt: b.mkt, i: b.i, stake: b.stake }));
@@ -352,6 +413,19 @@ function apply(m) {
       if (m.e.t === 'death') { elim.add(m.e.id); renderAgent(); }
       if (m.e.t === 'pregame') pregame = m.e.on;
       if (m.e.t === 'gameover') ended = true;
+      if (m.e.t === 'sealed') {
+        sealed = m.e.on;
+        // eligibility freezes at this exact moment: ≥1 bet and above 100.
+        // (Folded balances here == the server's balance-at-seal.)
+        eligible = balances.map((b, i) => !!hasBet[i] && b > 100);
+        if (sealed && landed) {
+          toast(me !== null && eligible[me]
+            ? '🥃 THE BOOK IS SEALED — THE WHAMMY STORE IS OPEN'
+            : '🔒 THE BOOK IS SEALED — final standings are in');
+          if (tab !== 'store') switchTab('store');
+        }
+        return true;
+      }
       return m.e.t === 'death' || m.e.t === 'gameover';
     case 'market':
       markets.set(m.m.id, structuredClone(m.m));
@@ -388,8 +462,21 @@ function apply(m) {
     }
     case 'bank': {
       for (const e of m.entries) {
+        // own redemptions applied instantly via redeem-ack skip their fold
+        const ackedR = e.why === 'redeem' && e.i === me && (ackedRedeems.get(e.mkt) || 0) > 0;
         if (e.why === 'bet' && e.i === me && ackedStakes.has(e.mkt)) ackedStakes.delete(e.mkt);
+        else if (ackedR) ackedRedeems.set(e.mkt, ackedRedeems.get(e.mkt) - 1);
         else balances[e.i] = (balances[e.i] ?? 100) + e.d;
+        if (e.why === 'redeem') {
+          if (!ackedR) {
+            redemptions.push({ mgr: e.i, item: e.mkt, price: -e.d, ts: Date.now() });
+            if (e.i !== me) {
+              const w = whammies.find(x => x.id === e.mkt);
+              toast(`🥃 ${names[e.i] ?? '?'} claimed ${w ? w.name : e.mkt}`);
+            }
+          }
+          continue;
+        }
         if (e.why === 'bet') {
           hasBet[e.i] = true;
           riding.set(e.mkt, (riding.get(e.mkt) ?? 0) + 1);
@@ -445,7 +532,9 @@ function renderHeader() {
     }
     lastBal = b;
   } else if (me === null) $('bal').textContent = '–';
-  $('status').innerHTML = lobby
+  $('status').innerHTML = sealed
+    ? 'THE BOOK IS SEALED — the whammy store is <b>OPEN</b>.'
+    : lobby
     ? 'PRE-EVENT — the slate is <b>OPEN</b>. Locks when the show starts.'
     : ended ? 'THE OUTBREAK IS OVER — final standings below.'
     : pregame ? 'HYPE TAPES ROLLING — outbreak imminent. Slate is locked.'
@@ -516,6 +605,7 @@ function marketCard(mk) {
 
 // can I put brains on this market right now?
 function bettable(mk) {
+  if (sealed) return false;            // the book is closed for good
   if (me === null || myBets.has(mk.id) || mk.status !== 'open') return false;
   if (mk.forIdx !== undefined && mk.forIdx !== me) return false;
   return mk.kind === 'live' ? (mk.locksAt === null || renderClock < mk.locksAt) : lobby;
@@ -523,13 +613,17 @@ function bettable(mk) {
 
 function switchTab(t2) {
   tab = t2;
-  for (const s of ['live', 'bets', 'open', 'book', 'info']) {
+  for (const s of ['live', 'bets', 'open', 'book', 'store', 'info']) {
     $('tab-' + s).classList.toggle('hidden', s !== t2);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
   if (t2 === 'live') ensureLiveFrame();
   liveSleep(t2 !== 'live');
   tickLiveBanner();
+  // the store is a real route — /b/<token>/store loads straight into it,
+  // and the URL follows the tab so the link people share is the one they see
+  const base = location.pathname.replace(/\/store$/, '');
+  history.replaceState(null, '', t2 === 'store' ? base + '/store' : base);
   scrollTo(0, 0);
 }
 
@@ -575,8 +669,71 @@ function render() {
   renderOpen();
   renderSettled();
   renderBook();
+  renderStore();
   renderTabs();
   renderAgent();
+}
+
+// STORE — the whammy menu. Preview while the book runs (menu + on-pace
+// check), the live redemption checklist once the producer seals the night.
+function renderStore() {
+  const bal = me !== null ? (balances[me] ?? 0) : 0;
+  const canBuy = sealed && me !== null && !!eligible[me];
+  const mine = new Map();          // item -> my redeemed count
+  for (const r of redemptions) if (r.mgr === me) mine.set(r.item, (mine.get(r.item) || 0) + 1);
+
+  let bar;
+  if (!sealed) {
+    const pace = me === null ? ''
+      : eligible[me]
+        ? `<div class="pace ok">You're ON PACE — bets down and above 100. Keep it there.</div>`
+        : hasBet[me]
+          ? `<div class="pace warn">⚠ At 100 or under the store never opens. Climb.</div>`
+          : `<div class="pace warn">⚠ You haven't bet. No bets, no whammies — that's the rule.</div>`;
+    bar = `<div class="storebar">THE STORE IS DARK — it opens when the book is sealed after the
+      outbreak. Bet the show, finish above <b>100</b>, and this page becomes your draft-night
+      menu.${pace}</div>`;
+  } else if (me === null) {
+    bar = `<div class="storebar">The store is open — for managers. Spectators can window-shop.</div>`;
+  } else if (!eligible[me]) {
+    bar = `<div class="storebar">🔒 The store never opened for you — ${hasBet[me]
+      ? 'you finished at 100 or under. The outbreak keeps the change.'
+      : 'you never placed a bet. Everyone warned you.'}</div>`;
+  } else {
+    bar = `<div class="storebar go">🥃 <b>REDEEM AT WILL</b> — tap twice to buy. Unlimited:
+      anything your brains cover, as often as you like. ADAM enforces.</div>`;
+  }
+
+  const items = whammies.map(w => {
+    const owned = mine.get(w.id) || 0;
+    const short = canBuy && bal < w.price;
+    const confirming = confirmItem === w.id;
+    let buy = '';
+    if (canBuy) {
+      buy = short
+        ? `<button class="buy">NEED ${w.price - bal} MORE</button>`
+        : `<button class="buy${confirming ? ' confirm' : ''}" data-redeem="${w.id}">${
+            confirming ? `SURE? −${w.price} 🧠` : 'REDEEM'}</button>`;
+      buy += `<div class="werr" data-werr="${w.id}"></div>`;
+    }
+    return `<div class="item${short ? ' short' : ''}${owned ? ' owned' : ''}">
+      <div class="price">${w.price} <small>🧠</small></div>
+      <div class="name">${esc(w.name)}</div>
+      <div class="fx">${esc(w.fx)}</div>${buy}
+      ${owned ? `<span class="stamp">REDEEMED${owned > 1 ? ` <small>×${owned}</small>` : ''}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  // the party ledger — every redemption, newest first, receipts for the table
+  const led = sealed && redemptions.length
+    ? `<h2>Redeemed tonight</h2><div class="wled">` + redemptions.slice().reverse().map(r => {
+        const w = whammies.find(x => x.id === r.item);
+        return `<div class="r${r.mgr === me ? ' me' : ''}"><b>${esc(names[r.mgr] ?? '#' + r.mgr)}</b>
+          <span class="it">${esc(w ? w.name : r.item)}</span><span class="pr">−${r.price}</span></div>`;
+      }).join('') + `</div>`
+    : '';
+
+  $('storebox').innerHTML = `${bar}<h2>The whammy store</h2>${items}${led}`;
 }
 
 // BETS — everything still takeable: the live window while it's open, the pre
@@ -598,9 +755,14 @@ function renderBets() {
     if (podium.length) html += `<h2>The headliners — call your shots</h2>${podium.map(marketCard).join('')}`;
     if (personal.length) html += `<h2>Your number</h2>${personal.map(marketCard).join('')}`;
     if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
+    // what all this is FOR — a storefront window next to the slate
+    if (!sealed) html += `<div class="storebar go" data-goto-store style="cursor:pointer">🥃
+      <b>THE WHAMMY STORE</b> — what your winnings buy at the draft. Browse the menu →</div>`;
   } else if (!liveM.length) {
-    html = `<div class="empty">${ended
-      ? 'The book is closed — THE BOOK has your night.'
+    html = `<div class="empty">${sealed
+      ? 'The book is sealed — the STORE is open for business.'
+      : ended
+      ? 'The book is closed — BOOK has your night.'
       : 'Nothing to bet right now. Live bets drop as the outbreak unfolds — the app pulls you back here when one opens.'}</div>`;
   }
   $('prebox').innerHTML = html;
@@ -663,6 +825,9 @@ function renderBook() {
 function renderTabs() {
   setBadge('betsbdg', [...markets.values()].filter(bettable).length);
   setBadge('openbdg', [...myBets.keys()].filter(id => markets.get(id)?.status === 'open').length);
+  // store badge = whammies you could walk away with right now
+  setBadge('storebdg', sealed && me !== null && eligible[me]
+    ? whammies.filter(w => (balances[me] ?? 0) >= w.price).length : 0);
   // spectator links have no agent to follow — no LIVE tab for them
   $('livetabbtn').classList.toggle('hidden', me === null);
 }
@@ -686,7 +851,24 @@ function renderAgent() {
 }
 
 // ---------- interaction (event delegation) ----------
+let confirmTimer = null;
 document.addEventListener('click', ev => {
+  const store = ev.target.closest('[data-redeem],[data-goto-store]');
+  if (store) {
+    if (store.dataset.gotoStore !== undefined) { switchTab('store'); return; }
+    const item = store.dataset.redeem;
+    clearTimeout(confirmTimer);
+    if (confirmItem === item) {          // the confirm tap — buy it
+      confirmItem = null;
+      store.disabled = true;
+      ws.send(JSON.stringify({ t: 'redeem', item }));
+    } else {                             // first tap arms; 4s to think it over
+      confirmItem = item;
+      confirmTimer = setTimeout(() => { confirmItem = null; renderStore(); }, 4000);
+      renderStore();
+    }
+    return;
+  }
   const t = ev.target.closest('[data-mkt],[data-chip],[data-place]');
   if (!t) return;
   if (t.dataset.mkt) {
@@ -757,6 +939,9 @@ setInterval(() => {
   });
   if (locked) render();
 }, 250);
+
+// /b/<token>/store deep-links straight into the store view
+if (location.pathname.endsWith('/store')) switchTab('store');
 
 connect();
 </script>

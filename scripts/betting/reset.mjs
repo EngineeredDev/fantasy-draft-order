@@ -14,7 +14,7 @@ catch { console.error(`${file} unreadable — use npm run book:nuke to park it a
 const bak = `${file}.bak-${new Date().toISOString().replace(/[:.]/g, '-')}`;
 copyFileSync(file, bak);
 const wagers = book.bets?.length ?? 0;
-Object.assign(book, { bets: [], ledger: [], settled: {}, matchSeq: 0, openMatch: null });
+Object.assign(book, { bets: [], ledger: [], settled: {}, matchSeq: 0, openMatch: null, sealed: null });
 writeFileSync(file, JSON.stringify(book, null, 1));
-console.log(`book wiped — ${wagers} bets gone, balances back to 100, magic links UNCHANGED (old book parked at ${bak})`);
+console.log(`book wiped — ${wagers} bets gone, balances back to 100, store unsealed, magic links UNCHANGED (old book parked at ${bak})`);
 console.log('(restart the sidecar if it is running — it holds the book in memory)');

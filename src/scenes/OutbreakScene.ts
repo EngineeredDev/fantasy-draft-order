@@ -229,6 +229,9 @@ export class OutbreakScene extends Phaser.Scene {
       el.style.display = el.style.display === 'none' ? '' : 'none';
     });
     kb.on('keydown-V', () => net.cmd('void'));   // producer veto: pull the live bet
+    // seal the book after the finale (shift+W reopens it): betting is over
+    // for good and the whammy store unlocks on every phone. Persisted.
+    kb.on('keydown-W', (ev: KeyboardEvent) => net.cmd(ev.shiftKey ? 'unseal' : 'seal'));
     kb.on('keydown-M', () => this.booth.toggleMute(msg => this.feed(msg, 'event')));
     kb.on('keydown-N', () => this.jukebox.setMuted(this.sfx.toggleMute()));
     kb.on('keydown-LEFT', () => this.cycleCam(-1));

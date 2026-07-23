@@ -127,7 +127,7 @@ export class NetClient {
     return due;
   }
 
-  cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void',
+  cmd(cmd: 'start' | 'pause' | 'resume' | 'speed' | 'restart' | 'skip' | 'void' | 'seal' | 'unseal',
       extra: { n?: number; pregame?: boolean } = {}) {
     // start is open to every view (the server enforces the same); the rest
     // of the deck stays producer-only

@@ -35,6 +35,7 @@ import { TTS_LIVE, ttsSpent } from './tts.ts';
 import { UsageMeter } from './usage.ts';
 import { Book } from './book.ts';
 import { Bookmaker } from './markets.ts';
+import { WHAMMIES } from './whammies.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
 const TURBO = process.env.TURBO === '1';
@@ -346,6 +347,9 @@ class Host {
         hasBet: this.book.hasBet(MANAGERS.length),
         markets: this.maker.marketsForState(),
         bets: this.book.allBets().map(b => ({ mkt: b.mkt, i: b.mgr, stake: b.stake, opt: b.opt })),
+        sealed: this.book.sealed,
+        eligible: this.book.eligible(MANAGERS.length),
+        redemptions: this.book.redemptions(),
       },
     };
   }
@@ -419,6 +423,7 @@ class Host {
         } : {}),
       },
       live: LIVE, tts: TTS_LIVE, model: MODEL,
+      whammies: WHAMMIES,
       key, keyStream: kf.stream, replay,
     } satisfies ServerMsg));
     // balances aren't in the replay window — hand the joiner the latest poll
@@ -452,6 +457,20 @@ class Host {
             t: 'bet-ack', ok: res.ok, mkt: msg.mkt, balance: res.balance, err: res.err,
           } satisfies ServerMsg));
           if (res.ok) log(`bet: ${MANAGERS[client.mgr].name} ${msg.stake} on ${msg.mkt}/${msg.opt}`);
+        } else if (msg.t === 'redeem') {
+          if (client.mgr === null) return;   // the store knows no spectators
+          const res = this.book.redeem(client.mgr, msg.item);
+          ws.send(JSON.stringify({
+            t: 'redeem-ack', ok: res.ok, item: msg.item,
+            balance: this.book.balance(client.mgr),
+            ...(res.ok ? {} : { err: res.err }),
+          } satisfies ServerMsg));
+          if (res.ok) {
+            // the broadcast entry updates every phone (stamps, balances, the
+            // party ledger). Streams frozen post-show fold it immediately.
+            this.broadcast({ t: 'bank', stream: this.streamMs, entries: [res.entry] });
+            log(`redeem: ${MANAGERS[client.mgr].name} bought ${msg.item} — balance ${this.book.balance(client.mgr)}`);
+          }
         } else if (msg.t === 'cmd') {
           // START is open to every joined view — the whole rig is localhost
           // and it's a no-op once the show is live. The rest stays producer.
@@ -475,7 +494,19 @@ class Host {
       // lobby → live: the same reset/rebuild/re-welcome as restart, but this
       // build fires the opening (pregame hype or PA + cold open)
       if (this.phase !== 'lobby') return;
+      if (this.book.sealed) { log('start refused — the book is sealed ([W] on the producer view unseals)'); return; }
       this.rebuild(() => this.buildMatch(msg.pregame ?? false));
+    } else if (msg.cmd === 'seal' || msg.cmd === 'unseal') {
+      // the event is final — betting closes for good, the whammy store opens.
+      // Refused mid-match: seal after the finale (or from the lobby any time
+      // later, e.g. a draft-day boot). Works in lobby, hence above that gate.
+      // The flip travels as a stream event (msgLog'd, replayed) — connected
+      // phones fold it, rejoiners replay it, fresh joins get keyframe state.
+      const on = msg.cmd === 'seal';
+      if (on && this.phase === 'live' && !this.game.ended) { log('seal refused — match still running'); return; }
+      if (on === this.book.sealed) return;
+      if (on) this.book.seal(); else this.book.unseal();
+      this.emitShow({ t: 'sealed', simMs: this.game.simNow, on });
     } else if (msg.cmd === 'restart') {
       // back to the start screen (and a fresh world roll), not straight to air
       this.rebuild(() => this.buildMatch(false, true));
@@ -507,7 +538,9 @@ class Host {
 
   http(req: IncomingMessage, res: ServerResponse) {
     const url = (req.url ?? '/').split('?')[0];
-    const bMatch = url.match(/^\/b\/([A-Za-z0-9_-]+)$/);
+    // /b/<token> = the companion app; /b/<token>/store = same app opening on
+    // the whammy store view (the page reads its path client-side)
+    const bMatch = url.match(/^\/b\/([A-Za-z0-9_-]+)(\/store)?$/);
     if (bMatch) {
       // the page itself is identical for everyone — the token in the URL is
       // read client-side and presented at the ws join; unknown tokens get the
