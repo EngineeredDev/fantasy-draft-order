@@ -643,10 +643,21 @@ we rethink before investing further.
         cam on the phone — the TV carries the storytelling. Verified:
         21-assertion playwright-core probe (zoom math at 3 viewports incl.
         rotation, follow err ≤23px, sleep/wake, banner, death ladder on a
-        risen victim), checks + both smokes green. NOT yet tried on a real
-        phone (GPU/texture headroom unproven — ground+decals are big) or
-        against a Railway-style deploy (iframe needs the vite/built client
-        served somewhere reachable).
+        risen victim), checks + both smokes green. NOT yet tried against a
+        Railway-style deploy (iframe needs the vite/built client served
+        somewhere reachable).
+  - [x] Real-phone fixes (2026-07-23, b7fd5cc): Matt's phone test (Android
+        Chrome + iOS Safari) passed functionally but caught two desktop
+        assumptions — NightLight's darkness sheet was a hardcoded 960×540
+        screen box (a floating translucent rectangle on portrait phones;
+        now sized to the live viewport, rebuilt on rotation), and
+        body.mobile only landed when main.ts ran (HUD flashed on slow
+        loads; an inline <body> script now sets it pre-paint and a #mboot
+        "TUNING IN" cover holds until the world is built — it also names a
+        dead broadcast server). The boot wait itself is inherent: vite dev
+        modules + assets + welcome over LAN. 14-assertion probe green.
+        GPU/heat verdict from the phone test: functionally fine so far; no
+        mobile quality preset needed yet.
   - [ ] Stage 4 — whammy store: draft-day redemption view with gates
         (≥1 bet placed AND final balance > 100), redeemed stamps
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
