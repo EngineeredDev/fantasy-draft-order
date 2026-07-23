@@ -456,9 +456,32 @@
       background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
       padding: 7px 14px; font-size: 12px; letter-spacing: .08em; color: var(--bone); }
     body.mobile #mchip:not(:empty) { display: block; }
+    /* boot cover: phones see this from the very first paint (the inline
+       script at the top of <body> sets .mobile before anything renders)
+       until the scene finishes building the world — it hides both the
+       desktop-HUD flash and the phaser/asset/welcome wait */
+    #mboot { display: none; }
+    body.mobile #mboot { position: fixed; inset: 0; z-index: 9000; display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: var(--night); transition: opacity .5s; }
+    body.mobile #mboot.off { opacity: 0; pointer-events: none; }
+    #mboot .mb-ring { font-size: 44px; animation: mbpulse 1.4s ease-in-out infinite; }
+    #mboot .mb-title { font-size: 17px; letter-spacing: .32em; color: var(--bone); }
+    #mboot .mb-sub { font-size: 11px; letter-spacing: .14em; color: #5c6b54; }
+    @keyframes mbpulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
   </style>
 </head>
 <body>
+  <script>
+    // paint-time twin of src/mobile.ts's MOBILE check: main.ts sets this class
+    // too, but by the time the module loads a slow phone has already flashed
+    // the desktop HUD — this runs before the rest of <body> ever renders
+    (function () {
+      const f = new URLSearchParams(location.search).get('follow');
+      if (f !== null && Number.isInteger(+f) && +f >= 0) document.body.classList.add('mobile');
+    })();
+  </script>
+  <div id="mboot"><div class="mb-ring">📡</div><div class="mb-title">TUNING IN</div><div class="mb-sub" id="mboot-sub">FINDING THE BROADCAST…</div></div>
   <div id="stage">
     <div id="game"></div>
     <div id="blackout"></div>

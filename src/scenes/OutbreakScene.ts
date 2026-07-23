@@ -108,6 +108,8 @@ export class OutbreakScene extends Phaser.Scene {
         'WAITING FOR THE BROADCAST SERVER…\nnpm run sidecar', {
           fontFamily: 'Menlo, monospace', fontSize: '16px', color: '#8fa084', align: 'center',
         }).setOrigin(0.5);
+      const sub = document.getElementById('mboot-sub');
+      if (sub) sub.textContent = 'WAITING FOR THE BROADCAST SERVER…';
       this.booth.setStatus('OFF', '#5c6b54');
       return;
     }
@@ -251,6 +253,9 @@ export class OutbreakScene extends Phaser.Scene {
     }
     if (this.sim.ended && this.sim.winner) this.showEndState();
     this.built = true;
+    // the phone boot cover lifts only now, with a real world behind it
+    const boot = document.getElementById('mboot');
+    if (boot) { boot.classList.add('off'); setTimeout(() => boot.remove(), 700); }
   }
 
   // the pre-show start screen: server is armed in the lobby, world frozen at
