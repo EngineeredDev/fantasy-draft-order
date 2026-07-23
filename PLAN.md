@@ -665,8 +665,25 @@ we rethink before investing further.
         chip bug that labeled world events "ELIMINATION CEREMONY" (chip
         per-kind copy removed; the veil covers the chip anyway). Hype
         tapes deliberately stay TV-only.
-  - [ ] Stage 4 — whammy store: draft-day redemption view with gates
-        (≥1 bet placed AND final balance > 100), redeemed stamps
+  - [x] Stage 4 — whammy store (2026-07-23, ae66ed3): STORE tab + real
+        route `/b/<token>/store` (same SPA, path-switched; URL follows the
+        tab). Pre-seal = inactive preview: menu + on-pace check against the
+        gate + a storefront promo card on BETS. The producer SEALS the
+        night ([W] producer view, shift+W reopens, `npm run book:seal`
+        offline) → persisted {ts, seq} marker in book.json; every phone
+        auto-jumps to the store; sealed books refuse bets and START.
+        Eligibility (≥1 bet AND >100) judged at the seal's pinned ledger
+        seq — store spending can't revoke it. Redemptions: unlimited,
+        two-tap confirm, instant redeem-ack + broadcast bank entry
+        (why:'redeem', matchId null — rollback-proof, reboot-derived),
+        REDEEMED ×n stamps, shared party ledger, per-verdict lockout copy.
+        Menu (Matt hand-tunes): sidecar/whammies.ts. Protocol v7.
+        Verified: 27-assert wire probe over three boots + 24-assert
+        phone-viewport browser pass + checks/smokes. Decisions (Matt,
+        2026-07-23): instant self-serve on phones, NO stream display
+        (stream is over by then); unlimited buys; producer-command seal;
+        redemption happens WAY after the live event → everything persists
+        in the book. book:reset now also unseals.
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
         the companion at a real 15s delay against Twitch (LIVE tab: decide
         how the game client is served off-LAN — vite is dev-only)
