@@ -627,10 +627,31 @@ we rethink before investing further.
         pull-driven off `net.drainBook()` at the render clock. Verified:
         23-assertion wire probe (bets/locks/settlement/live lifecycle/
         rollback), live browser pass both views, checks + smokes green
+  - [x] Companion LIVE tab — follow cam (2026-07-23): the real broadcast
+        renderer in an iframe on a new first tab, following your agent.
+        `?follow=<mgr>` puts the client in mobile mode (`src/mobile.ts`):
+        portrait-native viewport (Scale.RESIZE), camera framed in WORLD-WIDTH
+        terms — `FOLLOW_SPAN = 600` world px across the shorter screen edge,
+        zoom re-derived on every resize/rotation — desktop HUD/booth/SFX all
+        dark, one `#mchip` status line. Follow ladder: agent → named zombie
+        after the turn ("hunting former friends") → sits with the body when
+        the story ends. Iframe joins as a plain obs at the page's 15s delay
+        (zero server changes, spoiler-safe by construction); companion
+        sleeps/wakes the render loop on tab switches; live markets show a
+        tap-to-bet banner over the map instead of yanking to BETS; SETTLED
+        folded into THE BOOK to keep five tabs. Scope call (Matt): NO auto
+        cam on the phone — the TV carries the storytelling. Verified:
+        21-assertion playwright-core probe (zoom math at 3 viewports incl.
+        rotation, follow err ≤23px, sleep/wake, banner, death ladder on a
+        risen victim), checks + both smokes green. NOT yet tried on a real
+        phone (GPU/texture headroom unproven — ground+decals are big) or
+        against a Railway-style deploy (iframe needs the vite/built client
+        served somewhere reachable).
   - [ ] Stage 4 — whammy store: draft-day redemption view with gates
         (≥1 bet placed AND final balance > 100), redeemed stamps
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
-        the companion at a real 15s delay against Twitch
+        the companion at a real 15s delay against Twitch (LIVE tab: decide
+        how the game client is served off-LAN — vite is dev-only)
 - [ ] **Phase 6 — Production & dress rehearsal**
   - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
         data layer (real records/rivalries) done via the Yahoo seeding

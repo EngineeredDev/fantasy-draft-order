@@ -439,6 +439,23 @@
     .chip .it .mk { color: var(--blood); }
     .chip.dead { opacity: .35; }
     .chip.dead .nm { text-decoration: line-through; }
+
+    /* ---- mobile companion LIVE tab (?follow=N): bare map, follow cam ----
+       The TV carries the show — cards, booth, HUD all live there. The phone
+       is a clean window on your own agent, so every desktop surface goes
+       dark (!important beats the inline/class toggles the scene applies). */
+    body.mobile { touch-action: none; }
+    body.mobile #feed, body.mobile #bigboard, body.mobile #status,
+    body.mobile #captions, body.mobile #audio-arm, body.mobile #hint,
+    body.mobile #rail, body.mobile #betcard, body.mobile #booktoasts,
+    body.mobile #order, body.mobile #banner, body.mobile #ceremony,
+    body.mobile #saga, body.mobile #standby, body.mobile #lobby { display: none !important; }
+    /* follow-status chip: the one line of phone-native HUD */
+    #mchip { display: none; bottom: 10px; left: 50%; transform: translateX(-50%);
+      max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
+      padding: 7px 14px; font-size: 12px; letter-spacing: .08em; color: var(--bone); }
+    body.mobile #mchip:not(:empty) { display: block; }
   </style>
 </head>
 <body>
@@ -477,6 +494,7 @@
     <div id="betcard" class="hud"></div>
     <div id="booktoasts" class="hud"></div>
     <div id="hint" class="hud">[1/2/3] SPEED &nbsp; [P] PAUSE &nbsp; [←/→] CAMERA &nbsp; [A] AUTO-CAM &nbsp; [−/+ or WHEEL] ZOOM &nbsp; [SPACE] SKIP CARD &nbsp; [B] BOARD &nbsp; [V] PULL BET &nbsp; [M] BOOTH &nbsp; [N] SFX &nbsp; [R] LOBBY</div>
+    <div id="mchip" class="hud"></div>
     <div id="rail" class="hud"></div>
   </div>
   <script type="module" src="/src/main.ts"></script>

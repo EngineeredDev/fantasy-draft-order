@@ -9,6 +9,7 @@ import { MANAGERS } from '../data/managers';
 import { bakeLootTextures } from '../sprites';
 import { preloadHC, registerHC, faceURI, zomFaceURI } from '../hcSprites';
 import { net } from '../net/client';
+import { MOBILE, FOLLOW, followZoom } from '../mobile';
 import { ClientWorld, type RepAgent } from '../net/replica';
 import type { ShowEvent } from '../sim/protocol.ts';
 import { MAP_W, MAP_H, TOWN, POIS } from '../sim/town.ts';
@@ -79,6 +80,8 @@ export class OutbreakScene extends Phaser.Scene {
   preEstablishZoom = 1;
   nextEstablishAt = 0;
   paused = false;
+  mobileZoom = 1;       // derived from the viewport each resize (companion LIVE tab)
+  private lastChip = '';
 
   constructor() { super('outbreak'); }
 
@@ -101,7 +104,7 @@ export class OutbreakScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.booth.destroy());
 
     if (!net.ready) {
-      this.add.text(VIEW_W / 2, VIEW_H / 2,
+      this.add.text(this.scale.width / 2, this.scale.height / 2,
         'WAITING FOR THE BROADCAST SERVER…\nnpm run sidecar', {
           fontFamily: 'Menlo, monospace', fontSize: '16px', color: '#8fa084', align: 'center',
         }).setOrigin(0.5);
@@ -164,6 +167,22 @@ export class OutbreakScene extends Phaser.Scene {
     this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(6000);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
     this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
+
+    if (MOBILE) {
+      // phone follow cam: the shot is a fixed WORLD span across the short
+      // screen edge — rotate the phone and the resize event re-derives the
+      // zoom, so portrait and landscape both frame the same slice of town
+      this.mobileZoom = followZoom(this.scale.width, this.scale.height);
+      this.cameras.main.setZoom(this.mobileZoom);
+      this.scale.off('resize', this.onMobileResize, this);   // restart-safe
+      this.scale.on('resize', this.onMobileResize, this);
+      const ft = this.followTarget();
+      if (ft) this.cameras.main.centerOn(ft.x, ft.y);
+      // the TV carries every voice, sting and cue — the phone stays silent
+      this.booth.muted = true;
+      this.jukebox.setMuted(true);
+      if (!this.sfx.toggleMute()) this.sfx.toggleMute();
+    }
 
     this.feedEl.innerHTML = '';
     this.bubbles.clear();   // scene restart: the old objects died with the scene
@@ -515,8 +534,14 @@ export class OutbreakScene extends Phaser.Scene {
     // grow toward the full-town wide: 0.9× type was legible on the old map,
     // but WIDE_ZOOM shrank with the bigger map and turned it to mush
     const z = this.cameras.main.zoom;
-    const wideness = Phaser.Math.Clamp((0.9 - z) / (0.9 - WIDE_ZOOM), 0, 1);
-    this.labelScale = Math.max(1, (0.9 + 0.45 * wideness) / z);
+    if (MOBILE) {
+      // fixed zoom → one fixed counter-scale: names land ~11 CSS px on any
+      // phone (scale × zoom cancels), no wideness ramp to compute
+      this.labelScale = 1.25 / z;
+    } else {
+      const wideness = Phaser.Math.Clamp((0.9 - z) / (0.9 - WIDE_ZOOM), 0, 1);
+      this.labelScale = Math.max(1, (0.9 + 0.45 * wideness) / z);
+    }
     for (const v of this.views) v.sync(w.simNow, this.labelScale);
     for (const v of this.zViews.values()) v.sync(w.simNow, this.labelScale);
     this.updateBubbles();
@@ -608,6 +633,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   private updateCamera(dt: number) {
+    if (MOBILE) { this.mobileCamera(dt); return; }
     const w = this.sim;
     if (w.ended && !this.ceremony.active) return;
     const cam0 = this.cameras.main;
@@ -725,6 +751,73 @@ export class OutbreakScene extends Phaser.Scene {
     return 0.85;
   }
 
+  // ---------- mobile follow cam (companion LIVE tab, ?follow=N) ----------
+
+  // the follow ladder: your agent while they draw breath, your named zombie
+  // once you turn — and when the story ends (corpse that never rose, zombie
+  // put down for good) the camera sits with the body, which also lands a
+  // rejoin-after-death on the right spot instead of wherever the camera was
+  private followTarget(): { x: number; y: number } | null {
+    const a = this.sim.agents[FOLLOW];
+    if (!a) return null;
+    if (a.state !== 'dead') return a;
+    if (a.risen) {
+      const z = this.sim.zombies.find(z => z.named?.index === FOLLOW);
+      if (z) return z;   // wandering, or down for good — their story ended there
+    }
+    return a;            // corpse — the rise, if it comes, happens right here
+  }
+
+  private onMobileResize(sz: { width: number; height: number }) {
+    this.mobileZoom = followZoom(sz.width, sz.height);
+    this.cameras.main.setZoom(this.mobileZoom);
+  }
+
+  private mobileCamera(dt: number) {
+    const cam = this.cameras.main;
+    const t = this.followTarget();
+    if (t) {
+      const k = Math.min(1, dt * 3.2);
+      cam.scrollX += ((t.x - cam.width / 2) - cam.scrollX) * k;
+      cam.scrollY += ((t.y - cam.height / 2) - cam.scrollY) * k;
+    }
+    this.updateMobileChip();
+  }
+
+  private pickFor(id: number): number {
+    return this.sim.locks.find(l => l.id === id)?.pick ?? 0;
+  }
+
+  private updateMobileChip() {
+    const w = this.sim;
+    const a = w.agents[FOLLOW];
+    let txt = '';
+    if (!a) txt = '';
+    else if (w.lobby) txt = 'STANDING BY — the show hasn\'t started';
+    else if (w.pregame) txt = '📼 HYPE TAPES ROLLING — eyes on the stream';
+    else if (w.ended && w.winner) {
+      txt = w.winner.id === FOLLOW
+        ? `🏆 YOU ${w.winner.allDead ? 'FELL LAST' : 'SURVIVE'} — PICK №1 IS YOURS`
+        : `🏁 ${w.agents[w.winner.id]?.name ?? ''} takes pick №1`;
+    } else if (a.state !== 'dead') {
+      txt = this.ceremony.active
+        ? '⚰ ELIMINATION CEREMONY — eyes on the stream'
+        : `${a.name} · ${Math.max(0, Math.round(a.hp))} HP${a.state === 'down' ? ' · CRAWLING' : ''}`;
+    } else if (a.risen) {
+      const z = w.zombies.find(z => z.named?.index === FOLLOW);
+      txt = z && z.state !== 'dead'
+        ? `🧟 ☠ ${a.name} — hunting former friends`
+        : `☠ YOUR WATCH HAS ENDED — pick №${this.pickFor(FOLLOW)} locked`;
+    } else {
+      const pk = this.pickFor(FOLLOW);
+      txt = `☠ YOU FELL${pk ? ` — PICK №${pk} LOCKED` : ''}`;
+    }
+    if (txt !== this.lastChip) {
+      this.lastChip = txt;
+      document.getElementById('mchip')!.textContent = txt;
+    }
+  }
+
   // frame the fight, not just the fighter: bias toward the foe or the pack
   private aimPoint(t: RepAgent): { x: number; y: number } {
     const foe = t.target && t.target.state !== 'dead' ? t.target : null;
@@ -743,6 +836,7 @@ export class OutbreakScene extends Phaser.Scene {
   // ---------- HUD: minimap + tracker rail ----------
 
   private drawMinimap() {
+    if (MOBILE) return;   // no minimap on the phone — the map IS the view
     const g = this.minimapG;
     // the live-bet card borrows this corner; the map yields while it's up
     if (this.theBook?.cardVisible) { g.clear(); return; }
@@ -777,6 +871,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   private buildRail() {
+    if (MOBILE) { this.railChips = []; return; }   // rail is display:none — skip the DOM churn
     const rail = document.getElementById('rail')!;
     rail.innerHTML = '';
     this.railChips = this.sim.agents.map(a => {
@@ -832,6 +927,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   private updateRail() {
+    if (MOBILE) return;
     const agents = this.sim.agents;
     for (let i = 0; i < agents.length; i++) {
       const a = agents[i], c = this.railChips[i];
@@ -897,6 +993,7 @@ export class OutbreakScene extends Phaser.Scene {
   // ---------- feed & endgame ----------
 
   feed(html: string, cls = '') {
+    if (MOBILE) return;   // the ticker is hidden — skip the DOM churn
     const div = document.createElement('div');
     div.className = 'feed-item ' + cls;
     div.innerHTML = html;
@@ -907,6 +1004,7 @@ export class OutbreakScene extends Phaser.Scene {
   }
 
   updateAliveCounter() {
+    if (MOBILE) return;
     document.getElementById('alive')!.textContent = String(this.sim.livingSurvivors().length);
     document.getElementById('horde')!.textContent = String(this.sim.livingHorde());
   }
@@ -948,8 +1046,10 @@ export class OutbreakScene extends Phaser.Scene {
         `${r.kills ? ` <span style="color:#e2422c">✕${r.kills}</span>` : ''}</div>`).join('');
     orderEl.style.display = 'block';
 
-    this.cameras.main.pan(winner.x, winner.y, 1200, 'Sine.easeInOut');
-    this.cameras.main.zoomTo(1.6, 1200, 'Sine.easeInOut');
+    if (!MOBILE) {
+      this.cameras.main.pan(winner.x, winner.y, 1200, 'Sine.easeInOut');
+      this.cameras.main.zoomTo(1.6, 1200, 'Sine.easeInOut');
+    }
     this.feed(allDead
       ? `🏆 nobody made it out — <b>${winner.name}</b> outlasted them all, takes PICK №1`
       : `🚁 EXTRACTION — <b>${winner.name}</b> SURVIVES THE NIGHT, takes PICK №1`, 'good');

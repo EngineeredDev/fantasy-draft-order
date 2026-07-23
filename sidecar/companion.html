@@ -139,6 +139,16 @@
   #tabs .bdg.q{background:none;border:1px solid var(--line);color:var(--dim);line-height:14px}
   .empty{border:1px dashed var(--line);border-radius:8px;color:var(--faint);
     font-size:12px;padding:16px 12px;margin:14px 0;text-align:center}
+
+  /* LIVE — the real broadcast renderer in an iframe, following your agent.
+     Full-bleed over the header (the map IS the tab), nav stays on top. */
+  #tab-live{position:fixed;left:0;right:0;top:0;bottom:56px;z-index:20;background:var(--ink)}
+  #tab-live iframe{width:100%;height:100%;border:0;display:block}
+  #livebanner{position:absolute;top:10px;left:10px;right:10px;z-index:2;display:none;
+    background:#181207ee;border:1px solid var(--amber);border-radius:8px;color:var(--amber);
+    padding:9px 12px;font-size:13px;text-align:center;cursor:pointer;
+    animation:lbpulse 1.2s ease-in-out infinite}
+  @keyframes lbpulse{50%{opacity:.65}}
   .dis{opacity:.55;pointer-events:none}
   .hidden{display:none}
   #spectate{border:1px dashed var(--line);border-radius:8px;color:var(--dim);
@@ -161,8 +171,11 @@
     <div id="prebox"></div>
   </section>
   <section id="tab-open" class="hidden"><div id="openbox"></div></section>
-  <section id="tab-settled" class="hidden"><div id="resbox"></div></section>
-  <section id="tab-book" class="hidden"><div id="standbox"></div></section>
+  <section id="tab-book" class="hidden"><div id="standbox"></div><div id="resbox"></div></section>
+  <section id="tab-live" class="hidden">
+    <div id="livebanner"></div>
+    <iframe id="liveframe" title="live follow cam"></iframe>
+  </section>
   <section id="tab-info">
     <div class="how">
       <div class="t">HOW THIS WORKS</div>
@@ -173,14 +186,15 @@
         <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
         <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
         <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
+        <li>The <b>LIVE</b> tab follows your agent on the map — delay-synced to the stream, no spoilers. When you turn, it follows your zombie.</li>
       </ul>
     </div>
   </section>
 </div>
 <nav id="tabs">
+  <button data-tab="live" id="livetabbtn" class="hidden">LIVE</button>
   <button data-tab="bets">BETS<span class="bdg hidden" id="betsbdg"></span></button>
   <button data-tab="open">OPEN<span class="bdg q hidden" id="openbdg"></span></button>
-  <button data-tab="settled">SETTLED</button>
   <button data-tab="book">THE BOOK</button>
   <button data-tab="info" class="on">INFO</button>
 </nav>
@@ -207,7 +221,8 @@ let settledSeq = new Map();    // mkt -> fold order, so newest settles list firs
 let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
 let slips = [];                // every slip on the book: {mkt, i, stake}
-let tab = 'info';              // bets | open | settled | book | info — rules first
+let tab = 'info';              // live | bets | open | book | info — rules first
+let liveBannerMkt = null;      // live market advertised over the map, if any
 let agents = [];               // latest folded snap agents
 let elim = new Set();
 let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
@@ -340,11 +355,14 @@ function apply(m) {
       return m.e.t === 'death' || m.e.t === 'gameover';
     case 'market':
       markets.set(m.m.id, structuredClone(m.m));
-      // a live window just opened — 30 seconds is not long, pull everyone in
+      // a live window just opened — 30 seconds is not long, pull everyone in.
+      // Except off the LIVE tab: mid-follow yanks are rude, so the map gets a
+      // tap-to-bet banner instead and the viewer chooses.
       if (m.m.kind === 'live' && m.m.status === 'open'
           && (m.m.locksAt === null || renderClock < m.m.locksAt)) {
         toast('⚡ LIVE BET IS OPEN');
-        if (tab !== 'bets') switchTab('bets');
+        if (tab === 'live') { liveBannerMkt = m.m.id; tickLiveBanner(); }
+        else if (tab !== 'bets') switchTab('bets');
       }
       return true;
     case 'market-prog': {
@@ -505,12 +523,51 @@ function bettable(mk) {
 
 function switchTab(t2) {
   tab = t2;
-  for (const s of ['bets', 'open', 'settled', 'book', 'info']) {
+  for (const s of ['live', 'bets', 'open', 'book', 'info']) {
     $('tab-' + s).classList.toggle('hidden', s !== t2);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
+  if (t2 === 'live') ensureLiveFrame();
+  liveSleep(t2 !== 'live');
+  tickLiveBanner();
   scrollTo(0, 0);
 }
+
+// ---------- LIVE: the follow cam iframe ----------
+// The game client (vite, port 5173 unless ?vite= says otherwise) joins the
+// broadcast itself as a plain obs at this page's delay — same render clock,
+// same spoiler buffer, zero extra server plumbing. ?follow pins its camera.
+function ensureLiveFrame() {
+  const f = $('liveframe');
+  if (f.src || me === null) return;
+  const vite = q.get('vite') || '5173';
+  const wsPort = location.port === '5173' ? '7777' : (location.port || '7777');
+  f.src = `http://${location.hostname}:${vite}/?follow=${me}&delay=${Math.round(delayMs / 1000)}&ws=${wsPort}`;
+}
+
+// park the render loop while the map is hidden — phones thank us
+function liveSleep(asleep) {
+  const f = $('liveframe');
+  if (f.src) f.contentWindow?.postMessage(asleep ? 'sleep' : 'wake', '*');
+}
+document.addEventListener('visibilitychange', () => liveSleep(document.hidden || tab !== 'live'));
+
+// the tap-to-bet banner over the map: live countdown, gone when the window
+// shuts (or the slip is already down)
+function tickLiveBanner() {
+  const el = $('livebanner');
+  const mk = tab === 'live' && liveBannerMkt ? markets.get(liveBannerMkt) : null;
+  const s = mk && mk.status === 'open' && mk.locksAt !== null
+    ? Math.ceil((mk.locksAt - renderClock) / 1000) : 0;
+  if (!mk || mk.status !== 'open' || s <= 0 || myBets.has(mk.id)) {
+    el.style.display = 'none';
+    if (tab !== 'live') liveBannerMkt = null;
+    return;
+  }
+  el.textContent = `⚡ ${mk.title} — LOCKS :${String(s).padStart(2, '0')} · TAP TO BET`;
+  el.style.display = 'block';
+}
+$('livebanner').addEventListener('click', () => switchTab('bets'));
 
 function render() {
   renderHeader();
@@ -543,7 +600,7 @@ function renderBets() {
     if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
   } else if (!liveM.length) {
     html = `<div class="empty">${ended
-      ? 'The book is closed — SETTLED has your night.'
+      ? 'The book is closed — THE BOOK has your night.'
       : 'Nothing to bet right now. Live bets drop as the outbreak unfolds — the app pulls you back here when one opens.'}</div>`;
   }
   $('prebox').innerHTML = html;
@@ -563,7 +620,8 @@ function renderOpen() {
     : 'No open bets — hit BETS and put some brains on the line.'}</div>`;
 }
 
-// SETTLED — my finished bets only; markets I skipped never show anywhere
+// settled — my finished bets only, listed under the standings on THE BOOK;
+// markets I skipped never show anywhere
 function renderSettled() {
   const done = [...myBets.entries()]
     .map(([id, my]) => ({ id, my, mk: markets.get(id) }))
@@ -583,7 +641,7 @@ function renderSettled() {
           <div class="pick">your slip: ${my.stake} on ${esc(optL ? optL.label : my.opt)} @ ${my.odds}×</div>
           ${roast ? `<div class="roast">${esc(roast)}</div>` : ''}</div>`;
       }).join('')
-    : `<div class="empty">${me === null ? 'Spectators carry no slips.' : 'Nothing settled yet.'}</div>`;
+    : '';   // standings carry the tab — no empty-state chatter below them
 }
 
 // THE BOOK — only managers who placed at least one bet make the board;
@@ -605,6 +663,8 @@ function renderBook() {
 function renderTabs() {
   setBadge('betsbdg', [...markets.values()].filter(bettable).length);
   setBadge('openbdg', [...myBets.keys()].filter(id => markets.get(id)?.status === 'open').length);
+  // spectator links have no agent to follow — no LIVE tab for them
+  $('livetabbtn').classList.toggle('hidden', me === null);
 }
 
 function setBadge(id, n) {
@@ -682,6 +742,7 @@ $('tabs').addEventListener('click', ev => {
 // live countdown repaint + clock drain
 setInterval(() => {
   tickClock();
+  tickLiveBanner();
   // repaint countdown badges cheaply; a lock is a real transition (the card
   // leaves BETS, the badges change) so that one takes the full render
   let locked = false;

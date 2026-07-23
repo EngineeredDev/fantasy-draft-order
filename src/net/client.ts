@@ -184,6 +184,10 @@ export class NetClient {
       }
       case 'snap': {
         this.snaps.push(msg);
+        // hard cap: update() prunes at the render clock, but a slept mobile
+        // frame (companion LIVE tab hidden) never updates while the ws keeps
+        // delivering — 600 snaps ≈ 50s outlasts the deepest 45s delay
+        if (this.snaps.length > 600) this.snaps.shift();
         this.liveStream = msg.stream;
         this.lastSnapLocal = performance.now();
         break;
