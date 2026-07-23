@@ -658,6 +658,13 @@ we rethink before investing further.
         modules + assets + welcome over LAN. 14-assertion probe green.
         GPU/heat verdict from the phone test: functionally fine so far; no
         mobile quality preset needed yet.
+  - [x] Takeover cards on the phone (2026-07-23, cee45f4): eulogy memorial
+        + world-event cards now render in mobile mode (they were DOM all
+        along, just display:none'd) — sized via min() to both orientations,
+        memorial type scaled with container-query cqw units. Killed the
+        chip bug that labeled world events "ELIMINATION CEREMONY" (chip
+        per-kind copy removed; the veil covers the chip anyway). Hype
+        tapes deliberately stay TV-only.
   - [ ] Stage 4 — whammy store: draft-day redemption view with gates
         (≥1 bet placed AND final balance > 100), redeemed stamps
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
