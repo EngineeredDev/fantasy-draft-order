@@ -853,6 +853,44 @@ we rethink before investing further.
         skipped through to the outbreak, a 4-viewport fit matrix (SE 320×568
         through 430×932 and landscape), monogram fallback, betting regression,
         checks + both smokes.
+  - [x] The companion after the show (2026-07-27): once the night is over the
+        app stops being a broadcast companion and becomes the record of one —
+        people open it later for the draft order, the betting results and the
+        store, and everything that only meant something while the show was
+        live now gets out of the way. THE TRIGGER IS THE LAST CARD, NOT THE
+        LAST DEATH: `game.ended` flips at the final elimination, but the
+        broadcast runs on for CHAMPION / THE BOOK OF THE NIGHT / THE ORDER IS
+        SET, and a phone that jumped straight to the full board would spoil
+        the TV's own reveal by a minute. New wire field `FullState.over`
+        (= server phase `'over'`, the parked rig), PROTOCOL_VERSION 10;
+        connected phones flip on the `card-close` of `fin-order`, cold ones
+        read the keyframe. As built: a new **ORDER** tab — the champion slam
+        plus the 14-pick board, the thing everyone screenshots — which appears
+        the moment there is an order and is where the phone lands by itself at
+        the sign-off (and on every later visit); LIVE goes away and its iframe
+        is *released* (`about:blank` + attribute removed, so [R] can re-arm
+        it) — no reason for a parked rig to keep a Phaser game and its
+        textures alive all through draft night; BETS and OPEN go too, but only
+        once they hold nothing real (a window that somehow outlived the match,
+        a slip still waiting on settlement, both keep their tab); the agent
+        chip stops reporting HP and becomes `YOUR PICK · №10 · 5th out — bled
+        out`; INFO swaps the betting rules for what-happens-now; the store's
+        gate copy reads as a verdict instead of a forecast; and the ORDER tab
+        carries links to `/recap` and `/draft-room`, each shown only if a HEAD
+        probe finds it (the recap doesn't exist until someone renders it, and
+        the probe repeats so one rendered later still lands). One function,
+        `tabOn()`, owns which tabs exist in which mode, and a viewer standing
+        on a tab that stops existing gets bounced rather than left on a blank
+        section — which also unwinds cleanly when [R] builds the next lobby.
+        Verified: 30-assertion phone probe (`postshow-probe.mjs`) driving a
+        REAL match to the sign-off against an isolated mock sidecar — lobby
+        nav, the in-between window where LIVE survives and BETS doesn't, the
+        sign-off handover, a cold reopen that learns it all from the keyframe,
+        and the seal handing the phone to the store; checks + both smokes.
+        KNOWN GAP for Matt: the order and the standings live in server memory,
+        so a sidecar restart (a Railway redeploy) empties them — the durable
+        record is the recap dump on the volume. Persisting the night for the
+        companion is a separate call.
   - [ ] dress-test the companion at a real 15s delay against Twitch, from the
         deployed rig (full voices — the owed dress rehearsal)
 - [ ] **Phase 6 — Production & dress rehearsal**

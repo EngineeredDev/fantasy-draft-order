@@ -531,6 +531,7 @@ class Host {
       card: this.runner.cardState(),
       pregame: this.runner.pregame,
       lobby: this.phase === 'lobby',
+      over: this.phase === 'over',
       sim: g.simNow,
       book: {
         balances: this.book.balances(MANAGERS.length),

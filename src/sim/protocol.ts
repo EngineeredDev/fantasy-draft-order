@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -81,6 +81,11 @@ export interface FullState {
   card: CardState | null;             // takeover card currently on screen
   pregame: boolean;
   lobby: boolean;                     // armed and waiting — START begins the show
+  // the last card is down and the rig has parked. Distinct from `ended`: the
+  // sim is decided at the final death, but the show runs on for the champion,
+  // the book and THE ORDER IS SET. Companions only drop their live surfaces
+  // once this flips, so a phone never gets ahead of the broadcast's own finale.
+  over: boolean;
   sim: number;                        // simMs at capture
   book: BookState;                    // balances + markets as of this keyframe
 }

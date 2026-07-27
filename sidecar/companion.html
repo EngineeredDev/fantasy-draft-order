@@ -93,6 +93,7 @@
     border:1px dashed var(--line);border-radius:8px;font-size:12px;color:var(--dim)}
   .agent .dot{width:8px;height:8px;border-radius:50%;background:var(--toxic);box-shadow:0 0 8px var(--toxic)}
   .agent .dot.dead{background:var(--blood);box-shadow:0 0 8px var(--blood)}
+  .agent .dot.pick{background:var(--amber);box-shadow:0 0 8px var(--amber)}
   .agent b{color:var(--bone)}
 
   .res{margin:7px 0;padding:8px 10px;border-radius:6px;font-size:12px;
@@ -118,6 +119,21 @@
   .stand .r .pity{color:var(--blood);font-size:11px;margin-right:6px}
   /* the finished draft order — same rows, pick numbers in the show's green */
   .stand.ord .r em{color:var(--toxic)}
+
+  /* THE ORDER — what the app becomes once the show signs off: the champion
+     slam off the TV's last card, then the board everybody screenshots */
+  .fin{border:1px solid var(--line);border-radius:8px;text-align:center;
+    background:linear-gradient(180deg,#14200f,var(--panel));padding:15px 12px 13px;margin:10px 0}
+  .fin .k{font-size:10px;letter-spacing:.24em;color:var(--amber)}
+  .fin .n{font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;
+    font-size:clamp(30px,11vw,48px);line-height:1;margin:7px 0 5px;color:var(--toxic);
+    transform:skewX(-8deg);text-shadow:0 3px 0 #000a,0 0 26px #0008}
+  .fin .s{font-size:11px;letter-spacing:.16em;color:var(--dim)}
+  /* the league's report pages — only rendered once a HEAD probe finds them */
+  a.lnk{display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel);
+    padding:11px 12px;margin:8px 0;color:var(--dim);text-decoration:none;font-size:11px}
+  a.lnk b{display:block;color:var(--amber);font-size:12px;letter-spacing:.14em;margin-bottom:3px}
+  a.lnk .a{float:right;color:var(--faint)}
 
   /* pointer-events:none matters — an idle (opacity 0) toast still sits over
      the bottom of the screen and would swallow taps meant for the button
@@ -299,6 +315,7 @@
 
   <div id="agentbox" class="hidden"></div>
 
+  <section id="tab-order" class="hidden"><div id="orderbox"></div></section>
   <section id="tab-bets" class="hidden">
     <div id="livebox"></div>
     <div id="prebox"></div>
@@ -311,23 +328,11 @@
     <div id="prelive"></div>
     <iframe id="liveframe" title="live follow cam"></iframe>
   </section>
-  <section id="tab-info">
-    <div class="how">
-      <div class="t">HOW THIS WORKS</div>
-      <ul>
-        <li>Everyone starts with <b>100 brains</b>. Bet them on the outbreak.</li>
-        <li>Play the pre-event slate and the house stakes you <b>+50</b> live brains at kickoff.</li>
-        <li>At the draft, brains buy <b>whammies</b> — the <b>STORE</b> tab has the menu. Cheapest is <b>150</b>.</li>
-        <li>No bets, or finish at 100 or under → the whammy store stays locked.</li>
-        <li>Go broke and the house <b>reanimates</b> you with 20. Keep playing.</li>
-        <li>BRAIN STASHES your agent loots on the map are added to your stack.</li>
-        <li>The <b>LIVE</b> tab follows your agent on the map — delay-synced to the stream, no spoilers. When you turn, it follows your zombie.</li>
-      </ul>
-    </div>
-  </section>
+  <section id="tab-info"><div id="infobox"></div></section>
 </div>
 <nav id="tabs">
-  <button data-tab="live" id="livetabbtn" class="hidden">LIVE</button>
+  <button data-tab="live" class="hidden">LIVE</button>
+  <button data-tab="order" class="hidden">ORDER</button>
   <button data-tab="bets">BETS<span class="bdg hidden" id="betsbdg"></span></button>
   <button data-tab="open">OPEN<span class="bdg q hidden" id="openbdg"></span></button>
   <button data-tab="book">BOOK</button>
@@ -348,7 +353,11 @@ const WS = (location.protocol === 'https:' ? 'wss://' : 'ws://') +
 // ---------- state ----------
 let me = null;                 // manager index or null (spectator)
 let names = [];                // manager names by index (from markets' field options)
-let lobby = true, pregame = false, ended = false;
+// three states, not two: `ended` is the last death (the picks are all known),
+// `over` is the last CARD (the broadcast has signed off). The live surfaces
+// only leave at `over` — the TV is still running its finale in between, and
+// the phone has no business getting there first.
+let lobby = true, pregame = false, ended = false, over = false;
 let balances = [], hasBet = [];
 let markets = new Map();       // id -> MarketState (folded at render clock)
 let myBets = new Map();        // mkt -> {opt, stake, odds}
@@ -357,7 +366,11 @@ let settledSeq = new Map();    // mkt -> fold order, so newest settles list firs
 let seqCounter = 0;
 let riding = new Map();        // mkt -> count of bettors
 let slips = [];                // every slip on the book: {mkt, i, stake}
-let tab = 'info';              // live | bets | open | book | store | info — rules first
+// live | order | bets | open | book | store | info. Which of them exist depends
+// on where the night is — see tabOn(). Rules greet a first-time link-opener.
+let tab = 'info';
+const TABS = ['live', 'order', 'bets', 'open', 'book', 'store', 'info'];
+const deepStore = location.pathname.endsWith('/store');
 let liveBannerMkt = null;      // live market advertised over the map, if any
 let roster = [];               // the tale of the tape, straight off the welcome
 let preOn = false;             // pre-event hype card covering the LIVE map
@@ -431,9 +444,10 @@ function onMsg(m) {
       for (const r of m.replay) onMsg(r);
       joined = true;
       drain(true);
-      // a sealed book IS the store now — first load lands there (deep links
-      // to /store already are; reconnects don't yank)
-      if (!landed) { landed = true; if (sealed && tab !== 'store') switchTab('store'); }
+      // first load lands where the night actually is — the store once the book
+      // is sealed, the order once there is one, the rules otherwise. A /store
+      // deep link and every reconnect after the first are left alone.
+      if (!landed) { landed = true; if (!deepStore) switchTab(defaultTab()); }
       render();
       break;
     }
@@ -487,7 +501,7 @@ function onMsg(m) {
 }
 
 function applyKey(key) {
-  lobby = key.lobby; pregame = key.pregame; ended = key.ended;
+  lobby = key.lobby; pregame = key.pregame; ended = key.ended; over = !!key.over;
   balances = key.book.balances.slice();
   hasBet = key.book.hasBet.slice();
   sealed = !!key.book.sealed;
@@ -540,6 +554,17 @@ function apply(m) {
       }
       if (m.e.t === 'pregame') pregame = m.e.on;
       if (m.e.t === 'gameover') { ended = true; winner = { id: m.e.winnerId, allDead: m.e.allDead }; }
+      // THE ORDER IS SET coming down is the end of the broadcast. Everything
+      // that was only true while it ran now leaves, and the app becomes the
+      // record: the order, the book, and the store that opens on draft night.
+      if (m.e.t === 'card-close' && m.e.tag === 'fin-order' && !over) {
+        over = true;
+        if (landed) {
+          toast('🏆 THAT’S THE SHOW — THE ORDER IS SET');
+          if (winner) switchTab('order');
+        }
+        return true;
+      }
       if (m.e.t === 'sealed') {
         sealed = m.e.on;
         // eligibility freezes at this exact moment: ≥1 bet and above 100.
@@ -559,7 +584,7 @@ function apply(m) {
       // a live window just opened — 30 seconds is not long, pull everyone in.
       // Except off the LIVE tab: mid-follow yanks are rude, so the map gets a
       // tap-to-bet banner instead and the viewer chooses.
-      if (m.m.kind === 'live' && m.m.status === 'open'
+      if (m.m.kind === 'live' && m.m.status === 'open' && !postShow()
           && (m.m.locksAt === null || renderClock < m.m.locksAt)) {
         toast('⚡ LIVE BET IS OPEN');
         if (tab === 'live') { liveBannerMkt = m.m.id; tickLiveBanner(); }
@@ -659,11 +684,14 @@ function renderHeader() {
     }
     lastBal = b;
   } else if (me === null) $('bal').textContent = '–';
+  const champ = winner ? esc(names[winner.id] ?? '#' + winner.id) : '';
   $('status').innerHTML = sealed
     ? 'THE BOOK IS SEALED — the whammy store is <b>OPEN</b>.'
+    : over
+    ? (winner ? `THAT’S THE SHOW — <b>${champ}</b> PICKS FIRST.` : 'THAT’S THE SHOW — THE ORDER IS SET.')
     : lobby
     ? 'PRE-EVENT — the slate is <b>OPEN</b>. Locks when the show starts.'
-    : ended ? 'THE OUTBREAK IS OVER — final standings below.'
+    : ended ? 'THE PICKS ARE LOCKED — the finale is still on the stream.'
     : pregame ? 'HYPE TAPES ROLLING — outbreak imminent. Slate is locked.'
     : 'LIVE — watch the stream for markets. Delay-synced: no spoilers here.';
 }
@@ -732,15 +760,45 @@ function marketCard(mk) {
 
 // can I put brains on this market right now?
 function bettable(mk) {
-  if (sealed) return false;            // the book is closed for good
+  if (postShow()) return false;        // the book is closed for good
   if (me === null || myBets.has(mk.id) || mk.status !== 'open') return false;
   if (mk.forIdx !== undefined && mk.forIdx !== me) return false;
   return mk.kind === 'live' ? (mk.locksAt === null || renderClock < mk.locksAt) : lobby;
 }
 
+// ---------- which app is this, right now ----------
+// The night has an after. Once the broadcast signs off (or the producer seals
+// the book) every surface that only meant something while it was running goes
+// away, and what's left is the record: the order, the book, the store.
+function postShow() { return over || sealed; }
+
+const navBtn = t => document.querySelector(`#tabs [data-tab="${t}"]`);
+
+function tabOn(t) {
+  switch (t) {
+    // the follow cam has nothing to follow once the rig parks — and spectator
+    // links never had an agent to point it at
+    case 'live':  return me !== null && !postShow();
+    case 'order': return !!winner;
+    // both betting stacks survive past the last death only while they still
+    // hold something real: a window that somehow outlived the match, or a slip
+    // waiting on its settlement
+    case 'bets':  return !ended || [...markets.values()].some(bettable);
+    case 'open':  return !ended || [...myBets.keys()].some(id => markets.get(id)?.status === 'open');
+    default:      return true;   // book, store, info are always somewhere to be
+  }
+}
+
+// where an arriving (or bounced) viewer belongs
+function defaultTab() {
+  if (sealed) return 'store';    // a sealed book IS the store now
+  if (winner) return 'order';
+  return 'info';
+}
+
 function switchTab(t2) {
   tab = t2;
-  for (const s of ['live', 'bets', 'open', 'book', 'store', 'info']) {
+  for (const s of TABS) {
     $('tab-' + s).classList.toggle('hidden', s !== t2);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
@@ -789,6 +847,18 @@ async function ensureLiveFrame() {
   // the frame may boot straight into a sleep state (LIVE opened while the
   // pre-event card is up) — a postMessage sent before it loads is lost
   f.addEventListener('load', () => f.contentWindow?.postMessage(liveAsleep ? 'sleep' : 'wake', '*'));
+}
+
+// the show is over: the whole renderer goes, not just to sleep. A parked rig
+// sends nothing anyway, and there is no reason for a phone to keep a Phaser
+// game and 130MB of textures alive all through draft night. [R] builds a new
+// lobby and ensureLiveFrame re-arms from scratch.
+function releaseLiveFrame() {
+  const f = $('liveframe');
+  if (!f.src) return;
+  f.src = 'about:blank';
+  f.removeAttribute('src');
+  liveAsleep = true;
 }
 
 // park the render loop while the map is hidden — phones thank us. Edges
@@ -947,14 +1017,41 @@ $('livebanner').addEventListener('click', () => switchTab('bets'));
 
 function render() {
   renderHeader();
+  renderOrder();
   renderBets();
   renderOpen();
   renderSettled();
   renderBook();
   renderStore();
+  renderInfo();
   renderTabs();
   renderAgent();
   renderPreLive();
+}
+
+// INFO — the rules, and only the rules that still apply. Half of them are
+// about a show that is over by the time most people read this page again.
+function renderInfo() {
+  const live = [
+    'Everyone starts with <b>100 brains</b>. Bet them on the outbreak.',
+    'Play the pre-event slate and the house stakes you <b>+50</b> live brains at kickoff.',
+    'At the draft, brains buy <b>whammies</b> — the <b>STORE</b> tab has the menu. Cheapest is <b>150</b>.',
+    'No bets, or finish at 100 or under → the whammy store stays locked.',
+    'Go broke and the house <b>reanimates</b> you with 20. Keep playing.',
+    'BRAIN STASHES your agent loots on the map are added to your stack.',
+    'The <b>LIVE</b> tab follows your agent on the map — delay-synced to the stream, no spoilers. When you turn, it follows your zombie.',
+  ];
+  const after = [
+    'Elimination order reversed <b>is</b> the draft order — first one out picks last, the last one standing picks first.',
+    '<b>ORDER</b> has the full board. <b>BOOK</b> has the final brains and every slip you wrote.',
+    'Brains buy <b>whammies</b> at the draft — the <b>STORE</b> tab is the menu. Cheapest is <b>150</b>.',
+    'The store opens when the producer seals the book. No bets, or 100 and under, and it stays shut for you.',
+    'Redemptions are unlimited — anything your brains cover, as often as you like. ADAM enforces.',
+  ];
+  const post = postShow();
+  $('infobox').innerHTML = `<div class="how"><div class="t">${
+    post ? 'WHAT HAPPENS NOW' : 'HOW THIS WORKS'}</div><ul>${
+    (post ? after : live).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
 }
 
 // STORE — the whammy menu. Preview while the book runs (menu + on-pace
@@ -967,15 +1064,26 @@ function renderStore() {
 
   let bar;
   if (!sealed) {
+    // the same gate reads as a forecast during the show and as a verdict after
+    const done = postShow();
     const pace = me === null ? ''
       : eligible[me]
-        ? `<div class="pace ok">You're ON PACE — bets down and above 100. Keep it there.</div>`
+        ? `<div class="pace ok">${done
+            ? "You finished above 100 with slips down — you're in the moment the book is sealed."
+            : "You're ON PACE — bets down and above 100. Keep it there."}</div>`
         : hasBet[me]
-          ? `<div class="pace warn">⚠ At 100 or under the store never opens. Climb.</div>`
-          : `<div class="pace warn">⚠ You haven't bet. No bets, no whammies — that's the rule.</div>`;
-    bar = `<div class="storebar">THE STORE IS DARK — it opens when the book is sealed after the
-      outbreak. Bet the show, finish above <b>100</b>, and this page becomes your draft-night
-      menu.${pace}</div>`;
+          ? `<div class="pace warn">⚠ ${done
+            ? 'You finished at 100 or under. The outbreak keeps the change.'
+            : 'At 100 or under the store never opens. Climb.'}</div>`
+          : `<div class="pace warn">⚠ ${done
+            ? "You never placed a bet. No bets, no whammies — that was the rule."
+            : "You haven't bet. No bets, no whammies — that's the rule."}</div>`;
+    bar = done
+      ? `<div class="storebar">THE STORE IS DARK — it opens when the producer <b>seals the book</b>
+        at the draft. The menu below is what your brains will buy.${pace}</div>`
+      : `<div class="storebar">THE STORE IS DARK — it opens when the book is sealed after the
+        outbreak. Bet the show, finish above <b>100</b>, and this page becomes your draft-night
+        menu.${pace}</div>`;
   } else if (me === null) {
     bar = `<div class="storebar">The store is open — for managers. Spectators can window-shop.</div>`;
   } else if (!eligible[me]) {
@@ -1042,10 +1150,10 @@ function renderBets() {
     if (!sealed) html += `<div class="storebar go" data-goto-store style="cursor:pointer">🥃
       <b>THE WHAMMY STORE</b> — what your winnings buy at the draft. Browse the menu →</div>`;
   } else if (!liveM.length) {
-    html = `<div class="empty">${sealed
-      ? 'The book is sealed — the STORE is open for business.'
+    html = `<div class="empty">${postShow()
+      ? 'The book is closed — ORDER and BOOK have your night.'
       : ended
-      ? 'The book is closed — BOOK has your night.'
+      ? 'The book is closed. The picks are locked — the finale is still running on the stream.'
       : 'Nothing to bet right now. Live bets drop as the outbreak unfolds — the app pulls you back here when one opens.'}</div>`;
   }
   $('prebox').innerHTML = html;
@@ -1099,27 +1207,66 @@ function renderBook() {
     if (open[s.i] !== undefined && markets.get(s.mkt)?.status === 'open') open[s.i] += s.stake;
   }
   const rows = balances.map((b, i) => ({ i, b: b + open[i] })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
-  const stand = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
+  const head = postShow() ? 'Where the brains landed' : 'The book';
+  $('standbox').innerHTML = rows.length ? `<h2>${head}</h2><div class="stand">` + rows.map((r, k) => `
     <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
     ${r.b <= 20 ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>`
     : `<div class="empty">Nobody's put a brain down yet.</div>`;
-  $('standbox').innerHTML = orderHtml() + stand;
 }
 
-// The finished draft order — the actual output of the whole night, and the
-// only surface it lives on once OBS stops. Elimination order reversed: first
-// out picks last, the survivor picks first.
-function orderHtml() {
-  if (!winner) return '';
+// ---------- THE ORDER — the actual output of the whole night ----------
+// Elimination order reversed: first out picks last, the survivor picks first.
+// This is the thing everybody screenshots, so once it exists it gets its own
+// tab and the show's own slam off the final card.
+function draftOrder() {
+  if (!winner) return [];
   const icon = i => CAUSE_ICON[causes[i]] ?? '☠';
   // a winner who fell last is already in elim — drop them before reversing, or
   // they'd take both pick 1 and pick 2
   const rest = elim.filter(i => i !== winner.id).reverse();
-  const picks = [{ pick: 1, i: winner.id, ic: winner.allDead ? icon(winner.id) : '👑' }]
+  return [{ pick: 1, i: winner.id, ic: winner.allDead ? icon(winner.id) : '👑' }]
     .concat(rest.map((i, k) => ({ pick: k + 2, i, ic: icon(i) })));
-  return `<h2>The order is set</h2><div class="stand ord">` + picks.map(p => `
+}
+
+function renderOrder() {
+  if (!winner) { $('orderbox').innerHTML = ''; return; }
+  const champ = esc(names[winner.id] ?? '#' + winner.id);
+  const hero = `<div class="fin">
+    <div class="k">${winner.allDead ? '☠ NOBODY MADE IT OUT' : '👑 LAST ONE STANDING'}</div>
+    <div class="n">${champ}</div>
+    <div class="s">${winner.allDead ? 'LASTED THE LONGEST' : 'TOOK THE TOWN'} · PICK №01</div></div>`;
+  const board = `<h2>The order is set</h2><div class="stand ord">` + draftOrder().map(p => `
     <div class="r${p.i === me ? ' me' : ''}"><em>${String(p.pick).padStart(2, '0')}</em>
     <b>${esc(names[p.i] ?? '#' + p.i)}</b><span>${p.ic}</span></div>`).join('') + `</div>`;
+  $('orderbox').innerHTML = hero + board + leagueHtml();
+}
+
+// The league's report pages live on this same server — but /recap only exists
+// once somebody renders the night, so a HEAD probe decides whether the link is
+// real. Re-probed while the show is over so a recap rendered afterwards still
+// finds its way onto the phones.
+const LEAGUE = [
+  ['/recap', 'THE RECORD OF THE NIGHT', 'Every card, every call, every bet — the whole show, written down.'],
+  ['/draft-room', 'THE DRAFT ROOM', 'Five years of draft crimes: the busts, the steals, the hall of shame.'],
+];
+let leagueLinks = null, leagueAt = 0;
+async function probeLeague() {
+  const now = performance.now();
+  if (leagueLinks && (leagueLinks.length === LEAGUE.length || now - leagueAt < 60000)) return;
+  leagueAt = now;
+  const found = [];
+  for (const row of LEAGUE) {
+    try { if ((await fetch(row[0], { method: 'HEAD' })).ok) found.push(row); } catch {}
+  }
+  const changed = !leagueLinks || found.length !== leagueLinks.length;
+  leagueLinks = found;
+  if (changed) render();
+}
+function leagueHtml() {
+  if (!leagueLinks || !leagueLinks.length) return '';
+  return `<h2>The paperwork</h2>` + leagueLinks.map(([href, t, s]) =>
+    `<a class="lnk" href="${href}" target="_blank" rel="noopener"><span class="a">↗</span>
+      <b>${t}</b>${s}</a>`).join('');
 }
 
 function renderTabs() {
@@ -1128,8 +1275,11 @@ function renderTabs() {
   // store badge = whammies you could walk away with right now
   setBadge('storebdg', sealed && me !== null && eligible[me]
     ? whammies.filter(w => (balances[me] ?? 0) >= w.price).length : 0);
-  // spectator links have no agent to follow — no LIVE tab for them
-  $('livetabbtn').classList.toggle('hidden', me === null);
+  for (const t of TABS) navBtn(t).classList.toggle('hidden', !tabOn(t));
+  // standing on a tab that just stopped existing (the show ended under you) —
+  // don't leave the viewer staring at a blank section
+  if (!tabOn(tab)) switchTab(defaultTab());
+  if (postShow()) releaseLiveFrame();
 }
 
 function setBadge(id, n) {
@@ -1138,8 +1288,28 @@ function setBadge(id, n) {
   el.classList.toggle('hidden', !n);
 }
 
+const FATE = {
+  horde: 'taken by the horde', revenge: 'dragged down by a former friend',
+  finished: 'finished off', bleed: 'bled out',
+};
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th'
+  : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th');
+
 function renderAgent() {
   if (me === null || lobby) { $('agentbox').classList.add('hidden'); return; }
+  // once the board is set, HP and what your agent was doing are history. The
+  // chip carries the one line you actually came back for.
+  if (postShow() && winner) {
+    const p = draftOrder().find(x => x.i === me);
+    if (!p) { $('agentbox').classList.add('hidden'); return; }
+    const out = elim.indexOf(me);
+    const fate = p.pick === 1 && !winner.allDead ? 'last one standing'
+      : out >= 0 ? `${ordinal(out + 1)} out — ${FATE[causes[me]] ?? 'gone'}` : 'still out there';
+    $('agentbox').className = 'agent';
+    $('agentbox').innerHTML = `<span class="dot pick"></span>
+      <span>YOUR PICK · <b>№${String(p.pick).padStart(2, '0')}</b> · ${esc(fate)}</span>`;
+    return;
+  }
   const a = agents.find(x => x.i === me);
   if (!a) return;
   const dead = a.st === 'dead' || elim.includes(me);
@@ -1239,10 +1409,12 @@ setInterval(() => {
     }
   });
   if (locked) render();
+  if (winner) void probeLeague();     // self-throttled; only re-renders on a change
 }, 250);
 
 // /b/<token>/store deep-links straight into the store view
-if (location.pathname.endsWith('/store')) switchTab('store');
+if (deepStore) switchTab('store');
+renderInfo();     // the rules are readable before the socket is
 
 connect();
 </script>
