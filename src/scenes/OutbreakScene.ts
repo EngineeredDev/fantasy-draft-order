@@ -219,10 +219,12 @@ export class OutbreakScene extends Phaser.Scene {
       const m = MANAGERS[lock.id];
       this.bigBoard.lock(lock.pick, m.name, lock.icon, m.c1);
     }
-    if (net.welcomeKey?.card) {
+    if (this.sim.card) {
       // rejoin mid-card: the booth must know the card is up, or its replayed
-      // tagged lines wait for a card-open that already streamed by
-      const card = net.welcomeKey.card.card;
+      // tagged lines wait for a card-open that already streamed by. The
+      // replica (not the raw keyframe) holds the card — catch-up events have
+      // already corrected the keyframe→render-clock gap there
+      const card = this.sim.card;
       this.ceremony.open(card);
       this.booth.cardOpened(card.tag, card.kind === 'hype');
       // the jab's air moment may already be behind this viewer — show it now
@@ -270,7 +272,7 @@ export class OutbreakScene extends Phaser.Scene {
       // the EBS test card covers the tape wait — unless we're rejoining with
       // a hype card already up (the restored card outranks it)
       prefetchSagaPortraits();
-      if (!net.welcomeKey?.card) showStandby();
+      if (!this.sim.card) showStandby();
       this.feed('🎙 PREGAME — the booth is cutting the hype tapes…', 'event');
     }
     else if (this.sim.simNow < 2000 && !this.sim.ended) {

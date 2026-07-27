@@ -4,7 +4,7 @@
 // and TownArt read — they can't tell they're looking at a replay.
 import { MANAGERS, type Manager } from '../data/managers';
 import type { AgentState, DeathCause, NamedZombie, Weapon } from '../sim/types.ts';
-import type { AgentSnap, BoardLock, FullLoot, FullState, ShowEvent, SnapMsg } from '../sim/protocol.ts';
+import type { AgentSnap, BoardLock, CardPayload, FullLoot, FullState, ShowEvent, SnapMsg } from '../sim/protocol.ts';
 
 export interface RepAgent {
   kind: 'survivor';
@@ -50,6 +50,10 @@ export class ClientWorld {
   winner: { id: number; allDead: boolean } | null = null;
   pregame = false;
   lobby = false;
+  // the takeover card at the render clock. Kept here (not read off the raw
+  // keyframe) so a rejoin's catch-up drain corrects the keyframe→render-clock
+  // gap — a card that closed or opened inside it would otherwise be missed
+  card: CardPayload | null = null;
 
   initFromKey(key: FullState) {
     this.agents = key.agents.map(a => ({
@@ -83,6 +87,7 @@ export class ClientWorld {
     this.winner = key.winner;
     this.pregame = key.pregame;
     this.lobby = key.lobby;
+    this.card = key.card?.card ?? null;
   }
 
   // set the world to the render clock: scalars from s0, positions lerped
@@ -175,6 +180,12 @@ export class ClientWorld {
       }
       case 'board-lock':
         this.locks.push({ pick: e.pick, id: e.id, icon: e.icon });
+        break;
+      case 'card-open':
+        this.card = e.card;
+        break;
+      case 'card-close':
+        if (this.card?.tag === e.tag) this.card = null;
         break;
       case 'gameover':
         this.winner = { id: e.winnerId, allDead: e.allDead };
