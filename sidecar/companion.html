@@ -642,15 +642,37 @@ function switchTab(t2) {
 }
 
 // ---------- LIVE: the follow cam iframe ----------
-// The game client (vite, port 5173 unless ?vite= says otherwise) joins the
-// broadcast itself as a plain obs at this page's delay — same render clock,
-// same spoiler buffer, zero extra server plumbing. ?follow pins its camera.
-function ensureLiveFrame() {
+// The game client joins the broadcast itself as a plain obs at this page's
+// delay — same render clock, same spoiler buffer, zero extra server plumbing.
+// ?follow pins its camera. Where the client lives depends on the rig: a
+// deployed server serves the built client on this same origin (an https page
+// can't iframe http vite — mixed content); the LAN dev rig runs it off vite
+// (port 5173, ?vite= overrides).
+async function ensureLiveFrame() {
   const f = $('liveframe');
   if (f.src || me === null) return;
-  const vite = q.get('vite') || '5173';
-  const wsPort = location.port === '5173' ? '7777' : (location.port || '7777');
-  f.src = `http://${location.hostname}:${vite}/?follow=${me}&delay=${Math.round(delayMs / 1000)}&ws=${wsPort}`;
+  const rel = `/?follow=${me}&delay=${Math.round(delayMs / 1000)}`;
+  const vite = q.get('vite');
+  if (vite) {   // explicit dev knob
+    const wsPort = location.port === '5173' ? '7777' : (location.port || '7777');
+    f.src = `http://${location.hostname}:${vite}${rel}&ws=${wsPort}`;
+    return;
+  }
+  if (location.protocol !== 'https:') {
+    // http = local/LAN. Same origin only if this server has a build to serve
+    // (its / answers text/html); otherwise it's the plaintext companion hint
+    // and the client must be on vite next door.
+    let served = false;
+    try {
+      const head = await fetch('/', { method: 'HEAD' });
+      served = (head.headers.get('content-type') || '').includes('text/html');
+    } catch {}
+    if (!served) {
+      f.src = `http://${location.hostname}:5173${rel}&ws=${location.port || '7777'}`;
+      return;
+    }
+  }
+  f.src = rel;   // same origin: page, art and wss all off this server
 }
 
 // park the render loop while the map is hidden — phones thank us

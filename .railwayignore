@@ -1,0 +1,36 @@
+# What `railway up --no-gitignore` must NOT upload. (--no-gitignore is how the
+# gitignored-but-required assets/ tree gets on the train at all, so this file
+# is the only gate — treat it as security-critical.)
+
+# secrets + live state: the .env API keys, Yahoo OAuth, the REAL book (magic
+# link tokens + money) and the night records. The book lives on the Railway
+# volume (BOOK_FILE=/data/book.json), never in the image.
+.env
+.env.*
+.yahoo-tokens.json
+data/book.json
+data/book.json.tmp
+data/book.json.bak-*
+data/recaps/
+
+# rebuilt inside the image / junk
+.git/
+node_modules/
+dist/
+.DS_Store
+.playwright-mcp/
+
+# licensed source archives — the extracted trees below are what ships
+assets/*.zip
+assets/*.rar
+
+# asset subtrees nothing references at runtime (measured 2026-07-27:
+# limezu extras ~54M, auditions 4.6M; the town only reads ME_Theme_Sorter_16x16)
+assets/limezu/Modern_Exteriors_16x16/Modern_Exteriors_Complete_Singles_16x16/
+assets/limezu/Modern_Exteriors_16x16/Animated_16x16/
+assets/limezu/Modern_Exteriors_16x16/Character_Generator_Addons_16x16/
+assets/limezu/Modern_Exteriors_16x16/Autotiles_16x16/
+assets/limezu/Modern_Exteriors_16x16/Modern_Exteriors_Complete_Tileset.png
+assets/limezu/Modern_Exteriors_16x16/OLD.zip
+assets/limezu/Modern_Exteriors_16x16/desktop.ini
+assets/audio/auditions/

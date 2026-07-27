@@ -4,7 +4,8 @@
 // scheduler hangs off the same clock. Reloading the page is just a viewer
 // rejoining — the server replays enough stream to refill the buffer.
 //
-// URL knobs: ?role=producer (0 delay + command rights) · ?delay=SECONDS ·
+// URL knobs: ?role=producer (0 delay + command rights; deployed rigs also
+// need &key=PRODUCER_KEY) · ?delay=SECONDS ·
 // ?ws=PORT (dev: point at a BOOTH_PORT sidecar without disturbing the rig on 7777)
 // The sidecar host follows the page's own host, so a phone on the LAN
 // (vite --host, page at http://192.168.x.x:5173) reaches the same machine.
@@ -16,7 +17,15 @@ import { ClientWorld } from './replica';
 
 export type BookMsg = MarketMsg | MarketProgMsg | MarketResultMsg | BankMsg;
 
-const BOOTH_URL = `ws://${location.hostname || 'localhost'}:${new URLSearchParams(location.search).get('ws') ?? '7777'}`;
+// dev: vite serves the page (:5173) and the sidecar rides :7777 next door,
+// ?ws=PORT retargets it. deployed: the sidecar serves the page itself, so the
+// socket is simply the page's own origin — wss whenever the page is https.
+const WS_OVERRIDE = new URLSearchParams(location.search).get('ws');
+const BOOTH_URL =
+  WS_OVERRIDE ? `ws://${location.hostname || 'localhost'}:${WS_OVERRIDE}`
+  : location.port === '5173' ? `ws://${location.hostname}:7777`
+  : location.hostname ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
+  : 'ws://localhost:7777';
 // the real broadcast delay: viewers trail the live edge by 15s (URL ?delay=
 // overrides); the producer view rides at 0
 const DEFAULT_OBS_DELAY_S = 15;
@@ -54,6 +63,8 @@ export class NetClient {
   boothModel = '';
 
   private ws: WebSocket | null = null;
+  // producer key (?key=...) — deployed rigs demote keyless producer joins
+  private key: string | null = null;
   private view: NetView | null = null;
   private booth: BoothSink | null = null;
   // welcome restarts the scene, which replaces the Booth — lines that arrive
@@ -76,6 +87,7 @@ export class NetClient {
   constructor() {
     const q = new URLSearchParams(location.search);
     this.role = q.get('role') === 'producer' ? 'producer' : 'obs';
+    this.key = q.get('key');
     const delayS = q.has('delay') ? Number(q.get('delay')) : (this.role === 'producer' ? 0 : DEFAULT_OBS_DELAY_S);
     this.delayMs = Math.max(0, Math.min(45, isNaN(delayS) ? 0 : delayS)) * 1000;
     this.effectiveDelayMs = this.delayMs;
@@ -142,6 +154,7 @@ export class NetClient {
       this.connected = true;
       this.ws!.send(JSON.stringify({
         t: 'join', role: this.role, delayMs: this.delayMs,
+        ...(this.key ? { key: this.key } : {}),
       } satisfies ClientMsg));
     };
     ws.onmessage = ev => this.onMessage(JSON.parse(ev.data));

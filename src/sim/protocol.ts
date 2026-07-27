@@ -281,7 +281,8 @@ export type ServerMsg =
 
 export type ClientMsg =
   | { t: 'join'; role: Role; delayMs: number;
-      token?: string }                  // companion magic-link identity
+      token?: string;                   // companion magic-link identity
+      key?: string }                    // producer key (public rigs gate the controls)
   // start: lobby → live, from ANY view (the whole rig is localhost); pregame
   // picks the hype tapes. void = producer pulls the open live market.
   // seal/unseal = producer marks the event final: betting closes for good and

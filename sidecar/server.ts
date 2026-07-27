@@ -15,8 +15,8 @@
 import { WebSocketServer, type WebSocket } from 'ws';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
-import { readFileSync } from 'node:fs';
-import { join as pathJoin, dirname } from 'node:path';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { join as pathJoin, dirname, extname, resolve as pathResolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Game } from '../src/sim/game.ts';
 import { MANAGERS } from '../src/data/managers.ts';
@@ -38,12 +38,31 @@ import { Bookmaker } from './markets.ts';
 import { Recap } from './recap.ts';
 import { WHAMMIES } from './whammies.ts';
 
-const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
+// BOOTH_PORT wins (the rig's own knob), then the host's PORT (Railway and
+// friends inject it), then the 7777 everyone's muscle memory expects
+const PORT = Number(process.env.BOOTH_PORT ?? process.env.PORT ?? DEFAULT_PORT);
 const TURBO = process.env.TURBO === '1';
 const RETAIN_MS = 60000;             // keyframe + message retention (max delay + margin)
 // companion phones ride the broadcast at this delay unless their URL overrides
 const COMPANION_DELAY_MS = Number(process.env.COMPANION_DELAY_MS ?? 15000);
 const SIDECAR_DIR = dirname(fileURLToPath(import.meta.url));
+// production serving: the vite build and the (never-bundled) art/audio live
+// on this same port so one origin carries the page, the fetches and the wss
+const DIST_DIR = pathJoin(SIDECAR_DIR, '..', 'dist');
+const ASSETS_DIR = pathJoin(SIDECAR_DIR, '..', 'assets');
+// with a key set, ?role=producer must present it (?key=...) or it demotes to
+// a plain viewer — the show controls can't ride a guessable query param on a
+// public URL. Unset (local rigs) keeps the old trust-the-LAN behavior.
+const PRODUCER_KEY = process.env.PRODUCER_KEY ?? '';
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.json': 'application/json', '.map': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+  '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+};
 
 const stamp = () => new Date().toISOString().slice(11, 19);
 const log = (msg: string) => console.log(`[${stamp()}] ${msg}`);
@@ -570,8 +589,15 @@ class Host {
       try {
         if (msg.t === 'join') {
           client.role = msg.role;
+          if (PRODUCER_KEY && client.role === 'producer' && msg.key !== PRODUCER_KEY) {
+            client.role = 'obs';   // wrong/no key: the view works, the controls don't
+          }
           // companions ride the configured broadcast delay unless overridden
-          const asked = msg.delayMs < 0 && msg.role === 'companion' ? COMPANION_DELAY_MS : msg.delayMs;
+          let asked = msg.delayMs < 0 && msg.role === 'companion' ? COMPANION_DELAY_MS : msg.delayMs;
+          // key-guarded (= public) rigs also refuse live-edge peeking: a
+          // delay-0 obs view is a betting exploit (watch the outcome at the
+          // live edge, bet on your phone before ITS lock), not a preference
+          if (PRODUCER_KEY && client.role !== 'producer') asked = Math.max(asked, COMPANION_DELAY_MS);
           client.delayMs = Math.max(0, Math.min(45000, asked | 0));
           client.mgr = msg.token ? this.book.mgrForToken(msg.token) : null;
           client.joined = true;
@@ -684,6 +710,10 @@ class Host {
       }
       return;
     }
+    // the built client + art (deployed rigs; dev rigs run the client off vite
+    // and this quietly finds no dist/ to serve)
+    if ((req.method === 'GET' || req.method === 'HEAD')
+      && this.serveStatic(url, req.method === 'HEAD', res)) return;
     if (url === '/' || url === '/b' || url === '/b/') {
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('OUTBREAK NIGHT — this is the companion server. Use your personal link (/b/<your-token>).');
@@ -691,6 +721,37 @@ class Host {
     }
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('nothing here but walkers');
+  }
+
+  // Static files for the one-origin deploy: dist/ (the vite build, hashed
+  // bundle under /bundle/) and assets/ (art + audio the client fetches by URL
+  // at runtime — vite never bundles those). Only these two roots are ever
+  // exposed; anything else falls through to the 404.
+  private serveStatic(url: string, headOnly: boolean, res: ServerResponse): boolean {
+    let rel: string;
+    try { rel = decodeURIComponent(url); } catch { return false; }
+    let root: string, sub: string, cache: string;
+    if (rel === '/') {
+      root = DIST_DIR; sub = 'index.html'; cache = 'no-store';   // deploys land instantly
+    } else if (rel.startsWith('/assets/')) {
+      root = ASSETS_DIR; sub = rel.slice('/assets/'.length); cache = 'public, max-age=86400';
+    } else {
+      root = DIST_DIR; sub = rel.slice(1);
+      // vite's content-hashed bundle is immutable by construction
+      cache = rel.startsWith('/bundle/') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400';
+    }
+    const file = pathResolve(root, sub);
+    if (file !== root && !file.startsWith(root + sep)) return false;   // no ../ escapes
+    let st; try { st = statSync(file); } catch { return false; }
+    if (!st.isFile()) return false;
+    res.writeHead(200, {
+      'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'content-length': st.size,
+      'cache-control': cache,
+    });
+    if (headOnly) { res.end(); return true; }
+    createReadStream(file).pipe(res);
+    return true;
   }
 
   logLinks(base: string, title = 'companion magic links:') {
@@ -716,11 +777,18 @@ const httpServer = createServer((req, res) => host.http(req, res));
 const wss = new WebSocketServer({ server: httpServer });
 wss.on('connection', ws => host.connect(ws));
 httpServer.listen(PORT);
-host.logLinks(`http://localhost:${PORT}`);
-const lan = lanIPv4();
-if (lan) host.logLinks(`http://${lan}:${PORT}`, 'phone links (same tokens, over the LAN — keep the port!):');
+// deployed rigs (Railway sets RAILWAY_PUBLIC_DOMAIN) hand out the public
+// https links — localhost/LAN addresses mean nothing off the box
+const publicDomain = process.env.RAILWAY_PUBLIC_DOMAIN;
+const lan = publicDomain ? null : lanIPv4();
+if (publicDomain) {
+  host.logLinks(`https://${publicDomain}`, 'companion magic links (public):');
+} else {
+  host.logLinks(`http://localhost:${PORT}`);
+  if (lan) host.logLinks(`http://${lan}:${PORT}`, 'phone links (same tokens, over the LAN — keep the port!):');
+}
 
-console.log(`[broadcast] authoritative sim listening on ws://localhost:${PORT}${lan ? ` + ws://${lan}:${PORT}` : ''} (companion pages on http)`);
+console.log(`[broadcast] authoritative sim listening on ${publicDomain ? `wss://${publicDomain} (local port ${PORT})` : `ws://localhost:${PORT}${lan ? ` + ws://${lan}:${PORT}` : ''}`} (companion pages on http)`);
 console.log('[broadcast] LOBBY — waiting for the START button (any view) before the show rolls');
 console.log(LIVE
   ? `[broadcast] booth LIVE via OpenRouter — model: ${MODEL} (override with BOOTH_MODEL)`
