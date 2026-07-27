@@ -7,6 +7,7 @@ data/book.json
 data/book.json.tmp
 data/book.json.bak-*
 data/recaps/
+data/lore/the-night-of-*.html
 .git/
 node_modules/
 dist/

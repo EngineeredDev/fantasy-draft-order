@@ -12,6 +12,10 @@ data/book.json
 data/book.json.tmp
 data/book.json.bak-*
 data/recaps/
+# local fixture/rehearsal night pages must not bake into the image — the
+# deployed /recap route reads LORE_DIR on the volume, and a stale baked page
+# would be the wrong night
+data/lore/the-night-of-*.html
 
 # rebuilt inside the image / junk
 .git/

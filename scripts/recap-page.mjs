@@ -30,7 +30,9 @@ const arg = (k, d) => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.l
 // newest recap wins — draft night may restart the show, and the last complete
 // run is the one that counted
 const newestRecap = () => {
-  const dir = path.join(ROOT, 'data/recaps');
+  // same env the sidecar writes with — on the deployed rig both live on the
+  // /data volume, locally both default into the repo's data/
+  const dir = process.env.RECAP_DIR ?? path.join(ROOT, 'data/recaps');
   if (!fs.existsSync(dir)) return null;
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'))
     .map(f => path.join(dir, f))
@@ -501,7 +503,10 @@ GENERATED ${new Date().toISOString().slice(0, 10)}</footer>
 </div>
 `;
 
-const out = arg('out', path.join(ROOT, `data/lore/the-night-of-${R.endedAt.slice(0, 10)}.html`));
+// LORE_DIR = where finished pages live (the volume on a deployed rig, so the
+// page survives redeploys and the sidecar's /recap route can serve it)
+const LORE = process.env.LORE_DIR ?? path.join(ROOT, 'data/lore');
+const out = arg('out', path.join(LORE, `the-night-of-${R.endedAt.slice(0, 10)}.html`));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 if (artMissing) {

@@ -15,7 +15,7 @@
 import { WebSocketServer, type WebSocket } from 'ws';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
-import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { createReadStream, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join as pathJoin, dirname, extname, resolve as pathResolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Game } from '../src/sim/game.ts';
@@ -50,6 +50,10 @@ const SIDECAR_DIR = dirname(fileURLToPath(import.meta.url));
 // on this same port so one origin carries the page, the fetches and the wss
 const DIST_DIR = pathJoin(SIDECAR_DIR, '..', 'dist');
 const ASSETS_DIR = pathJoin(SIDECAR_DIR, '..', 'assets');
+// finished league pages (the night recaps). On a deployed rig LORE_DIR points
+// at the /data volume so pages survive redeploys; locally it's the repo dir
+// where recap:page has always written.
+const LORE_DIR = process.env.LORE_DIR ?? pathJoin(SIDECAR_DIR, '..', 'data', 'lore');
 // with a key set, ?role=producer must present it (?key=...) or it demotes to
 // a plain viewer — the show controls can't ride a guessable query param on a
 // public URL. Unset (local rigs) keeps the old trust-the-LAN behavior.
@@ -712,10 +716,26 @@ class Host {
       }
       return;
     }
-    // the built client + art (deployed rigs; dev rigs run the client off vite
-    // and this quietly finds no dist/ to serve)
-    if ((req.method === 'GET' || req.method === 'HEAD')
-      && this.serveStatic(url, req.method === 'HEAD', res)) return;
+    const headOnly = req.method === 'HEAD';
+    if (req.method === 'GET' || headOnly) {
+      // the league reports. /draft-room = the committed draft-crimes page;
+      // /recap = the newest night page recap:page rendered into LORE_DIR —
+      // explicit routes on purpose: the rest of data/ (dossiers, almanac,
+      // tapes) is league-private and stays unserved.
+      if (url === '/draft-room') {
+        if (this.sendFile(pathJoin(SIDECAR_DIR, '..', 'data', 'lore', 'draft-room.html'), 'no-store', headOnly, res)) return;
+      }
+      if (url === '/recap') {
+        const page = newestNightPage();
+        if (page && this.sendFile(page, 'no-store', headOnly, res)) return;
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('no night recorded yet — the recap appears here after a show runs (npm run recap:page).');
+        return;
+      }
+      // the built client + art (deployed rigs; dev rigs run the client off
+      // vite and this quietly finds no dist/ to serve)
+      if (this.serveStatic(url, headOnly, res)) return;
+    }
     if (url === '/' || url === '/b' || url === '/b/') {
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('OUTBREAK NIGHT — this is the companion server. Use your personal link (/b/<your-token>).');
@@ -744,6 +764,10 @@ class Host {
     }
     const file = pathResolve(root, sub);
     if (file !== root && !file.startsWith(root + sep)) return false;   // no ../ escapes
+    return this.sendFile(file, cache, headOnly, res);
+  }
+
+  private sendFile(file: string, cache: string, headOnly: boolean, res: ServerResponse): boolean {
     let st; try { st = statSync(file); } catch { return false; }
     if (!st.isFile()) return false;
     res.writeHead(200, {
@@ -762,6 +786,17 @@ class Host {
       log(`  ${MANAGERS[mgr].name.padEnd(8)} ${base}/b/${token}`);
     }
   }
+}
+
+// newest rendered night page — draft night may restart the show; the last
+// complete run is the one that counted (same rule recap-page.mjs uses)
+function newestNightPage(): string | null {
+  let names: string[];
+  try { names = readdirSync(LORE_DIR); } catch { return null; }
+  const pages = names.filter(f => /^the-night-of-.*\.html$/.test(f))
+    .map(f => pathJoin(LORE_DIR, f))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  return pages[0] ?? null;
 }
 
 // first non-internal IPv4 — the address phones on the same LAN can reach
