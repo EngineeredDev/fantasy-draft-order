@@ -7,7 +7,7 @@ import {
   b2Vec2, b2Body_GetPosition, b2Body_SetLinearVelocity, b2Body_ApplyLinearImpulseToCenter,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import { SCALE, SPEED, ATTACK_RANGE, KNOCKBACK, WEAPON_MULT, rnd } from './const.ts';
-import { MAP_W, MAP_H, poiAt, doorPoints, type LootItem, type Poi } from './town.ts';
+import { MAP_W, MAP_H, poiAt, approachPoint, hasLOS, type LootItem } from './town.ts';
 import { roadRoute } from './roads.ts';
 import { say } from './speech.ts';
 import type { SimAgent, SimZombie, SimFoe, DeathCause } from './types.ts';
@@ -50,22 +50,30 @@ export function updateAgent(g: Game, a: SimAgent, dt: number, now: number) {
     if (!t) { a.state = 'roam'; }
     else {
       const d = Math.hypot(t.x - a.x, t.y - a.y);
-      if (d <= ATTACK_RANGE) tryAttack(g, a, t, now);
+      if (d <= ATTACK_RANGE && hasLOS(a.x, a.y, t.x, t.y)) tryAttack(g, a, t, now);
       else {
-        let ang = Math.atan2(t.y - a.y, t.x - a.x);
-        if (now < a.detourUntil) ang = a.detourAngle;
+        // a foe behind a wall is reached through the door, not the wall
+        const wp = approachPoint(a.x, a.y, t);
+        const want = Math.atan2(wp.y - a.y, wp.x - a.x);
+        const ang = now < a.detourUntil ? a.detourAngle : want;
         vx = Math.cos(ang) * SPEED.run; vy = Math.sin(ang) * SPEED.run;
-        stuckCheck(a, now, Math.atan2(t.y - a.y, t.x - a.x));
+        stuckCheck(a, now, want);
       }
     }
   } else if (a.state === 'flee') {
     let ang = fleeHeading(g, a, now);
     if (now < a.detourUntil) ang = a.detourAngle;
+    else if (poiAt(a.x, a.y)) {
+      // panicking indoors: aim the panic at the doorway
+      const wp = approachPoint(a.x, a.y,
+        { x: a.x + Math.cos(ang) * 220, y: a.y + Math.sin(ang) * 220 });
+      ang = Math.atan2(wp.y - a.y, wp.x - a.x);
+    }
     sprinting = a.stamina > 4;
     const spd = sprinting ? SPEED.sprint : SPEED.jog;
     vx = Math.cos(ang) * spd; vy = Math.sin(ang) * spd;
     stuckCheck(a, now, ang);
-    if (now > a.fleeUntil && !g.zombiesNear(a.x, a.y, 260).length) {
+    if (now > a.fleeUntil && !g.visibleZombiesNear(a.x, a.y, 260).length) {
       a.state = 'roam'; clearDest(a);
     }
   } else if (a.state === 'roam') {
@@ -75,7 +83,7 @@ export function updateAgent(g: Game, a: SimAgent, dt: number, now: number) {
       if (a.route?.length && Math.hypot(a.route[0].x - a.x, a.route[0].y - a.y) < 26) {
         a.route.shift();
       }
-      const wp = routePoint(a, a.route?.[0] ?? a.dest);
+      const wp = approachPoint(a.x, a.y, a.route?.[0] ?? a.dest);
       const d = Math.hypot(a.dest.x - a.x, a.dest.y - a.y);
       if (d < 18) {
         if (a.destLoot && !a.destLoot.taken) {
@@ -109,20 +117,6 @@ function clearDest(a: SimAgent) {
   a.route = null;
 }
 
-// steer to a door first when the path to the target crosses a building wall
-function routePoint(a: SimAgent, d: { x: number; y: number }): { x: number; y: number } {
-  const inP = poiAt(a.x, a.y);
-  const destP = poiAt(d.x, d.y);
-  if (inP === destP) return d;
-  const boundary: Poi = (inP ?? destP)!;
-  let best = d, bd = Infinity;
-  for (const dp of doorPoints(boundary)) {
-    const dist = Math.hypot(dp.x - a.x, dp.y - a.y);
-    if (dist < bd) { bd = dist; best = dp; }
-  }
-  return bd > 20 ? best : d;
-}
-
 // commit to the road network when it barely costs extra distance — agents
 // filing down the highway reads purposeful; a 2x detour does not
 function planRoute(g: Game, a: SimAgent) {
@@ -149,7 +143,7 @@ function stuckCheck(a: SimAgent, now: number, desired: number) {
 function fleeHeading(g: Game, a: SimAgent, now: number): number {
   if (now >= a.fleeAngUntil) {
     a.fleeAngUntil = now + 450;
-    const zeds = g.zombiesNear(a.x, a.y, 280);
+    const zeds = g.visibleZombiesNear(a.x, a.y, 280);
     let base = a.wanderAngle;
     if (zeds.length) {
       let cx = 0, cy = 0;
@@ -193,7 +187,7 @@ function updateDown(g: Game, a: SimAgent, now: number) {
 // people (allies, grudges, prey), then upkeep (hide, regroup, reroute, talk).
 
 function think(g: Game, a: SimAgent, now: number) {
-  const zNear = g.zombiesNear(a.x, a.y, 240);
+  const zNear = g.visibleZombiesNear(a.x, a.y, 240);
   const ally = allyOf(g, a);
 
   if (surviveHorde(g, a, zNear, now)) return;
@@ -289,7 +283,7 @@ function aidOrBetrayAlly(g: Game, a: SimAgent, ally: SimAgent | null, zNear: Sim
   const pvp = ally.lastAttacker;
   const pvpThreat = !!(pvp && pvp !== a && pvp.state !== 'dead' && pvp.state !== 'down' &&
     Math.hypot(pvp.x - a.x, pvp.y - a.y) < 320);
-  const zOnAlly = g.zombiesNear(ally.x, ally.y, 200);
+  const zOnAlly = g.visibleZombiesNear(ally.x, ally.y, 200);
   const inTrouble = ally.state === 'down' ||
     (ally.state === 'fight' && (ally.hp < 55 || zOnAlly.length >= 2)) || pvpThreat;
   if (!inTrouble) return false;
@@ -299,7 +293,7 @@ function aidOrBetrayAlly(g: Game, a: SimAgent, ally: SimAgent | null, zNear: Sim
   if (pvpThreat) {
     a.state = 'fight'; a.target = pvp!;
   } else {
-    const z = zOnAlly[0] ?? g.zombiesNear(ally.x, ally.y, 260)[0];
+    const z = zOnAlly[0] ?? g.visibleZombiesNear(ally.x, ally.y, 260)[0];
     if (z) { a.state = 'fight'; a.target = z; }
     else if (d > 120) {
       clearDest(a);

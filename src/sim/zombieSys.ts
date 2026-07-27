@@ -5,7 +5,7 @@ import {
   b2Vec2, b2Body_GetPosition, b2Body_SetLinearVelocity, b2Body_ApplyLinearImpulseToCenter,
 } from 'phaser-box2d/dist/PhaserBox2D.js';
 import { SCALE, BITE_RANGE, rnd } from './const.ts';
-import { MAP_W, MAP_H } from './town.ts';
+import { MAP_W, MAP_H, approachPoint, hasLOS } from './town.ts';
 import type { SimAgent, SimZombie } from './types.ts';
 import type { Game } from './game.ts';
 import { agentTakeHit } from './agentSys.ts';
@@ -29,24 +29,27 @@ export function updateZombie(g: Game, z: SimZombie, dt: number, now: number) {
   if (z.target) {
     const t = z.target;
     const d = Math.hypot(t.x - z.x, t.y - z.y);
-    if (d <= BITE_RANGE) {
+    if (d <= BITE_RANGE && hasLOS(z.x, z.y, t.x, t.y)) {
       bite(g, z, t, now);
     } else {
-      let a = Math.atan2(t.y - z.y, t.x - z.x);
-      if (now < z.detourUntil) a = z.detourAngle;
+      // a wall between us means the doorway, not the drywall
+      const wp = approachPoint(z.x, z.y, t);
+      const want = Math.atan2(wp.y - z.y, wp.x - z.x);
+      const a = now < z.detourUntil ? z.detourAngle : want;
       vx = Math.cos(a) * z.chaseSpeed;
       vy = Math.sin(a) * z.chaseSpeed;
-      stuckCheck(z, now, Math.atan2(t.y - z.y, t.x - z.x));
+      stuckCheck(z, now, want);
     }
   } else if (z.noiseX !== null && z.noiseY !== null) {
     const d = Math.hypot(z.noiseX - z.x, z.noiseY - z.y);
     if (d < 24) { z.noiseX = z.noiseY = null; }
     else {
-      let a = Math.atan2(z.noiseY - z.y, z.noiseX - z.x);
-      if (now < z.detourUntil) a = z.detourAngle;
+      const wp = approachPoint(z.x, z.y, { x: z.noiseX, y: z.noiseY });
+      const want = Math.atan2(wp.y - z.y, wp.x - z.x);
+      const a = now < z.detourUntil ? z.detourAngle : want;
       vx = Math.cos(a) * z.chaseSpeed * 0.8;
       vy = Math.sin(a) * z.chaseSpeed * 0.8;
-      stuckCheck(z, now, a);
+      stuckCheck(z, now, want);
     }
   } else {
     if (now >= z.nextWander) {
@@ -81,10 +84,12 @@ function think(g: Game, z: SimZombie, now: number) {
       Math.hypot(z.target.x - z.x, z.target.y - z.y) > 420) z.target = null;
 
   if (!z.target) {
-    // blackout: the dark favors the dead — they sense you from farther away
-    const range = g.sirenOn ? 1e5
-      : z.sight * (g.blackoutOn ? 1.6 : 1);
-    const s = g.nearestSurvivorTo(z.x, z.y, range);
+    // blackout: the dark favors the dead — they sense you from farther away.
+    // Ordinary sight stops at walls; the siren doesn't care (endgame
+    // convergence), and indoor prey still leaks noise through the doorway.
+    const s = g.sirenOn
+      ? g.nearestSurvivorTo(z.x, z.y, 1e5)
+      : g.nearestVisibleSurvivorTo(z.x, z.y, z.sight * (g.blackoutOn ? 1.6 : 1));
     if (s) { z.target = s; return; }
     const n = g.noiseFor(z.x, z.y, now);
     if (n) { z.noiseX = n.x; z.noiseY = n.y; }

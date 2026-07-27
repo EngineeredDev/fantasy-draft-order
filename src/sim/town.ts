@@ -440,3 +440,108 @@ export function poiAt(x: number, y: number): Poi | null {
   }
   return null;
 }
+
+// every building's physics walls, precomputed once — line-of-sight and the
+// statics builder must agree on where the walls are
+export const POI_WALLS: { poi: Poi; walls: WallRect[] }[] =
+  POIS.map(p => ({ poi: p, walls: buildingWalls(p) }));
+
+// segment vs axis-aligned rect (slab test)
+function segHitsRect(x0: number, y0: number, x1: number, y1: number, r: WallRect): boolean {
+  let t0 = 0, t1 = 1;
+  for (const [p, d, lo, hi] of [
+    [x0, x1 - x0, r.x - r.hx, r.x + r.hx],
+    [y0, y1 - y0, r.y - r.hy, r.y + r.hy],
+  ] as const) {
+    if (Math.abs(d) < 1e-9) {
+      if (p < lo || p > hi) return false;
+    } else {
+      let a = (lo - p) / d, b = (hi - p) / d;
+      if (a > b) [a, b] = [b, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
+}
+
+// walls block sight; door gaps don't — a walker shambling past an open
+// doorway still catches a glimpse of whoever's inside
+export function hasLOS(x0: number, y0: number, x1: number, y1: number): boolean {
+  for (const { poi: p, walls } of POI_WALLS) {
+    const L = p.x - p.w / 2 - T, R = p.x + p.w / 2 + T;
+    const TP = p.y - p.h / 2 - T, B = p.y + p.h / 2 + T;
+    if (Math.max(x0, x1) < L || Math.min(x0, x1) > R ||
+        Math.max(y0, y1) < TP || Math.min(y0, y1) > B) continue;
+    for (const w of walls) if (segHitsRect(x0, y0, x1, y1, w)) return false;
+  }
+  return true;
+}
+
+const WALLS_BY_POI = new Map(POI_WALLS.map(pw => [pw.poi, pw.walls]));
+const STANDOFF = 22;   // steering waypoints sit this far off the wall plane
+
+const clearOf = (walls: WallRect[], x0: number, y0: number, x1: number, y1: number) =>
+  !walls.some(w => segHitsRect(x0, y0, x1, y1, w));
+
+// door point + a standoff point just outside it — approaching along a wall
+// grazes the wall rects, so outdoor steering aims at the standoff instead
+function doorNav(p: Poi) {
+  return p.doors.map(d => {
+    switch (d.side) {
+      case 'n': return { x: p.x - p.w / 2 + d.t * p.w, y: p.y - p.h / 2, wx: p.x - p.w / 2 + d.t * p.w, wy: p.y - p.h / 2 - STANDOFF };
+      case 's': return { x: p.x - p.w / 2 + d.t * p.w, y: p.y + p.h / 2, wx: p.x - p.w / 2 + d.t * p.w, wy: p.y + p.h / 2 + STANDOFF };
+      case 'w': return { x: p.x - p.w / 2, y: p.y - p.h / 2 + d.t * p.h, wx: p.x - p.w / 2 - STANDOFF, wy: p.y - p.h / 2 + d.t * p.h };
+      case 'e': return { x: p.x + p.w / 2, y: p.y - p.h / 2 + d.t * p.h, wx: p.x + p.w / 2 + STANDOFF, wy: p.y - p.h / 2 + d.t * p.h };
+    }
+  });
+}
+
+// the "route to the entrance" primitive: when the straight line to d crosses
+// a building boundary, steer for the doorway with the shortest total walk
+// instead of pushing on the wall — and when the doorway itself is around the
+// building, round the nearest corner first. Callers re-invoke every frame,
+// so multi-corner trips converge one hop at a time.
+export function approachPoint(x: number, y: number, d: { x: number; y: number }): { x: number; y: number } {
+  const inP = poiAt(x, y);
+  const destP = poiAt(d.x, d.y);
+  if (inP === destP) return d;
+  const boundary: Poi = (inP ?? destP)!;
+  const doors = doorNav(boundary);
+
+  if (inP) {
+    // heading out (or to another building — out first): the interior is
+    // convex, every door is straight-line reachable from anywhere inside
+    let best = d, bs = Infinity, bd = Infinity;
+    for (const dp of doors) {
+      const dm = Math.hypot(dp.x - x, dp.y - y);
+      const s = dm + Math.hypot(d.x - dp.x, d.y - dp.y);
+      if (s < bs) { bs = s; bd = dm; best = { x: dp.x, y: dp.y }; }
+    }
+    return bd > 20 ? best : d;
+  }
+
+  // outside, dest inside: pick the door by total walk, aim at its standoff
+  const walls = WALLS_BY_POI.get(boundary)!;
+  let W: { x: number; y: number } | null = null, bs = Infinity, bd = Infinity;
+  for (const dp of doors) {
+    const dm = Math.hypot(dp.wx - x, dp.wy - y);
+    const s = dm + Math.hypot(d.x - dp.wx, d.y - dp.wy);
+    if (s < bs) { bs = s; bd = dm; W = { x: dp.wx, y: dp.wy }; }
+  }
+  if (!W || bd <= 24) return d;   // in the gap — step through
+  if (clearOf(walls, x, y, W.x, W.y)) return W;
+  // the door is around the building: hop the visible corner that shortens
+  // the walk (skip a corner we're already standing on)
+  const m = STANDOFF + T / 2;
+  const L = boundary.x - boundary.w / 2 - m, R = boundary.x + boundary.w / 2 + m;
+  const TP = boundary.y - boundary.h / 2 - m, B = boundary.y + boundary.h / 2 + m;
+  let hop: { x: number; y: number } | null = null, hs = Infinity;
+  for (const c of [{ x: L, y: TP }, { x: R, y: TP }, { x: L, y: B }, { x: R, y: B }]) {
+    const dm = Math.hypot(c.x - x, c.y - y);
+    if (dm < 12 || !clearOf(walls, x, y, c.x, c.y)) continue;
+    const s = dm + Math.hypot(W.x - c.x, W.y - c.y);
+    if (s < hs) { hs = s; hop = c; }
+  }
+  return hop ?? W;
+}

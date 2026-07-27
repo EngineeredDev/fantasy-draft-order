@@ -12,7 +12,7 @@ import { MANAGERS, type Manager } from '../data/managers.ts';
 import { SCALE, RADIUS_PX, FIXED_DT, WALL, STALL_MS, SCENT_GRACE_MS, ZOMBIE_CAP, rnd, clamp } from './const.ts';
 import {
   MAP_W, MAP_H, TOWN, POIS, OUTDOOR_LOOT, VEHICLES, PROPS, DRESSING, FOREST, ZONES,
-  buildingWalls, poiAt, zoneAt, inWoods,
+  POI_WALLS, poiAt, zoneAt, inWoods, hasLOS,
   type LootItem, type Poi,
 } from './town.ts';
 import type { SimAgent, SimZombie, SimFoe, NamedZombie, Noise, DeathCause } from './types.ts';
@@ -158,7 +158,7 @@ export class Game {
       ...[...PROPS, ...DRESSING, ...FOREST].filter(p => p.coll)
         .map(p => ({ x: p.x, y: p.y + (p.coll!.dy ?? 0), hx: p.coll!.hx, hy: p.coll!.hy })),
     ];
-    for (const p of POIS) solids.push(...buildingWalls(p));
+    for (const pw of POI_WALLS) solids.push(...pw.walls);
     for (const s of solids) {
       CreateBoxPolygon({
         worldId: this.worldId, type: b2BodyType.b2_staticBody,
@@ -488,12 +488,25 @@ export class Game {
     return best;
   }
 
+  // LOS-gated: the anti-stall scent and siren use nearestSurvivorTo instead —
+  // those are deliberate all-knowing pressure valves, ordinary sight is not
+  nearestVisibleSurvivorTo(x: number, y: number, range: number): SimAgent | null {
+    let best: SimAgent | null = null, bd = range;
+    for (const a of this.agents) {
+      if (a.state === 'dead') continue;
+      const d = Math.hypot(a.x - x, a.y - y);
+      if (d < bd && hasLOS(x, y, a.x, a.y)) { bd = d; best = a; }
+    }
+    return best;
+  }
+
+  // rival perception (pvp, pacts): you can't size up someone you can't see
   nearestSurvivor(me: SimAgent, range: number): SimAgent | null {
     let best: SimAgent | null = null, bd = range;
     for (const a of this.agents) {
       if (a === me || a.state === 'dead' || a.state === 'down') continue;
       const d = Math.hypot(a.x - me.x, a.y - me.y);
-      if (d < bd) { bd = d; best = a; }
+      if (d < bd && hasLOS(me.x, me.y, a.x, a.y)) { bd = d; best = a; }
     }
     return best;
   }
@@ -506,6 +519,12 @@ export class Game {
       if (d < r) out.push({ z, d });
     }
     return out.sort((a, b) => a.d - b.d).map(o => o.z);
+  }
+
+  // what a survivor standing at (x,y) actually sees — walls hide the horde,
+  // and the horde outside a wall is not yet a problem
+  visibleZombiesNear(x: number, y: number, r: number): SimZombie[] {
+    return this.zombiesNear(x, y, r).filter(z => hasLOS(x, y, z.x, z.y));
   }
 
   nearestThreatTo(me: SimAgent): { x: number; y: number } | null {
