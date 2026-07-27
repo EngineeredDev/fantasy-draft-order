@@ -90,7 +90,13 @@ export class Ceremony {
     this.currentKind = null;
     if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
     this.veil.style.display = 'none';
-    this.saga.classList.remove('on', 'play');
+    this.saga.classList.remove('on', 'play', 'jab');
+  }
+
+  // Howie's on-card jab rises when Howie actually starts talking — the booth
+  // calls this off the line air, so the quote never leads the voice
+  revealJab() {
+    if (this.currentKind === 'hype') this.saga.classList.add('jab');
   }
 
   // called every frame for the countdown animation
@@ -273,6 +279,7 @@ export class Ceremony {
         `<div class="sg-jab"><b>HOWIE</b> “${p.flavor}”</div>` +
         `<div class="sg-flash"></div>` +
       `</div>`;
+    this.saga.classList.remove('jab');
     this.saga.classList.add('on');
     // restart the CSS entrance even if the previous tape just closed
     void (this.saga as HTMLElement).offsetWidth;

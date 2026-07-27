@@ -204,11 +204,15 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('banner')!.style.display = 'none';
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
-    document.getElementById('saga')!.classList.remove('on', 'play');
+    document.getElementById('saga')!.classList.remove('on', 'play', 'jab');
     document.getElementById('lobby')!.classList.remove('on');
     hideStandby();
     document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
     this.ceremony = new Ceremony(this);
+    // the saga card's Howie jab rises the moment Howie's line actually airs
+    this.booth.onAir = L => {
+      if (L.s === 'howie' && L.tag) this.ceremony.revealJab();
+    };
     this.bigBoard = new BigBoard();
     this.bigBoard.build(MANAGERS.length);
     for (const lock of this.sim.locks) {
@@ -218,10 +222,13 @@ export class OutbreakScene extends Phaser.Scene {
     if (net.welcomeKey?.card) {
       // rejoin mid-card: the booth must know the card is up, or its replayed
       // tagged lines wait for a card-open that already streamed by
-      this.ceremony.open(net.welcomeKey.card.card);
-      this.booth.cardOpened(net.welcomeKey.card.card.tag);
+      const card = net.welcomeKey.card.card;
+      this.ceremony.open(card);
+      this.booth.cardOpened(card.tag, card.kind === 'hype');
+      // the jab's air moment may already be behind this viewer — show it now
+      if (card.kind === 'hype') this.ceremony.revealJab();
       // rejoining onto a postgame board: the show is already playing out
-      if (net.welcomeKey.card.card.kind === 'board') this.outroTheme = true;
+      if (card.kind === 'board') this.outroTheme = true;
     }
     this.buildRail();
     this.updateAliveCounter();
@@ -465,7 +472,7 @@ export class OutbreakScene extends Phaser.Scene {
       case 'card-open': {
         hideStandby();                  // the tapes are rolling
         this.pendingEstablishAt = 0;
-        this.booth.cardOpened(e.card.tag);
+        this.booth.cardOpened(e.card.tag, e.card.kind === 'hype');
         this.ceremony.open(e.card);
         if (e.card.kind === 'board') this.outroTheme = true;
         break;

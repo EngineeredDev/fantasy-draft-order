@@ -26,10 +26,14 @@ const stripTags = (t: string) => t.replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2
 export class Booth {
   muted = false;
   speechActive = false;          // jukebox ducking reads this
+  // fires the moment a line starts airing — the scene syncs card visuals
+  // (the saga jab) to the real audio through this, not to canned CSS delays
+  onAir: ((L: LineMsg) => void) | null = null;
 
   private lines: LineMsg[] = [];         // pending, sorted by airAt
   private speaking: LineMsg | null = null;
   private openTag: string | null = null;
+  private quietTag: string | null = null;  // open card that draws its own text — no lower-thirds
   private closedTags = new Set<string>();
   private killcamHoldUntil = 0;          // killcam owns the air until its card opens
   private rc = 0;
@@ -91,6 +95,7 @@ export class Booth {
     this.lines = [];
     this.closedTags.clear();
     this.openTag = null;
+    this.quietTag = null;
     this.killcamHoldUntil = 0;
     this.cutCurrent();
     this.capEl.style.display = 'none';
@@ -112,8 +117,9 @@ export class Booth {
     this.hardCutUntagged();
   }
 
-  cardOpened(tag: string) {
+  cardOpened(tag: string, ownText = false) {
     this.openTag = tag;
+    this.quietTag = ownText ? tag : null;
     this.killcamHoldUntil = 0;
     // the takeover owns the air — banter dies mid-word, like a real broadcast
     this.hardCutUntagged();
@@ -121,6 +127,7 @@ export class Booth {
 
   cardClosed(tag: string, hard: boolean) {
     if (this.openTag === tag) this.openTag = null;
+    if (this.quietTag === tag) this.quietTag = null;
     this.closedTags.add(tag);
     this.lines = this.lines.filter(L => L.tag !== tag);
     // a natural close lets the speaking line finish over the resumed action —
@@ -203,11 +210,17 @@ export class Booth {
     if (this.airLog.length > 300) this.airLog.shift();
     this.speaking = L;
     this.speechActive = true;
+    this.onAir?.(L);
     const clean = stripTags(L.text);
     clearTimeout(this.capHide);
-    this.capEl.innerHTML =
-      `<div class="cap-line ${L.s}"><b>${LABEL[L.s] ?? String(L.s).toUpperCase()}</b>${clean}</div>`;
-    this.capEl.style.display = 'block';
+    if (L.tag && L.tag === this.quietTag) {
+      // the card is the caption (saga stage) — the lower-third stays down
+      this.capEl.style.display = 'none';
+    } else {
+      this.capEl.innerHTML =
+        `<div class="cap-line ${L.s}"><b>${LABEL[L.s] ?? String(L.s).toUpperCase()}</b>${clean}</div>`;
+      this.capEl.style.display = 'block';
+    }
 
     if (!this.muted && L.a && this.playAudio(L)) return;   // ElevenLabs path
     this.speakSynth(L, clean);                             // fallback path
