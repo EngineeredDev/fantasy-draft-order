@@ -20,7 +20,7 @@ shipped and verified. What's open:
 - **Phase 5's last item** — hosting + the real-delay dress test. More blocked
   than it reads; see "Hosting is the real blocker" below.
 - **Phase 6, entirely** — lore inside jokes, manager casting/colors/stat tuning,
-  OBS setup, dress rehearsal, runtime tuning (`PLAN.md:810-815`).
+  OBS setup, dress rehearsal, runtime tuning (`PLAN.md:818-823`).
 - **`ideas.md`, entirely** — deliberately parked.
 
 The one line that matters most: **nobody has heard the current show.** Every
@@ -38,7 +38,7 @@ project and it will generate its own bug list.
 ### 1. ~~The postgame — the show currently has no ending~~ — SHIPPED 2026-07-25
 
 Built as **Phase 5 Stage 5** (`PLAN.md:719-758`); four defects the build turned
-up are in the decision log (`PLAN.md:867`). The show has an ending.
+up are in the decision log (`PLAN.md:875`). The show has an ending.
 
 The reuse bet paid: it is not new machinery, it's three more entries in the
 ceremony queue (`showRunner.ts:227`), so the broadcast delay, the sim freeze,
@@ -63,8 +63,8 @@ three minutes of the show that no one has heard. The dress rehearsal is the gate
 
 ### 2. ~~Post-show artifact page — the thing that gets posted in the group chat~~ — SHIPPED 2026-07-27
 
-Built as **Phase 5 Stage 6** (`PLAN.md:759-806`); the finding that reshaped it
-is in the decision log (`PLAN.md:840`). `npm run recap:page` → `data/lore/the-night-of-<date>.html`.
+Built as **Phase 5 Stage 6** (`PLAN.md:759-814`); the finding that reshaped it
+is in the decision log (`PLAN.md:848`). `npm run recap:page` → `data/lore/the-night-of-<date>.html`.
 
 **This item's risk assessment above was wrong, and it mattered.** "Generated
 after the fact from `book.json` + the final order" assumed the night was
@@ -98,7 +98,7 @@ FULL `broadcast-smoke` now asserts the dump end to end and got its own
 **Why.** The single biggest unresolved quality question is "is the booth actually
 funny with the real lore," and the only current way to evaluate it is to sit
 through a 20–45 minute show in real time. That's not an iteration loop, and it's
-also how BOOTH_MODEL A/B (`PLAN.md:834`) stays open forever.
+also how BOOTH_MODEL A/B (`PLAN.md:842`) stays open forever.
 
 **What.** `npm run rehearse` — full match at 3–4× with `TTS_OFF`, dumping a
 timestamped transcript: every booth line with its speaker, its `who` subject, the
@@ -176,10 +176,17 @@ Not features — things that could cost the night.
   magic-link tokens and real stakes. It now seeds its own temp book.)*
 - ~~**`.gitignore` misses `data/book.json.bak-*`.**~~ Done with #1 — the
   untracked, token-bearing backup in `data/` is ignored now.
+- ~~**Nor the recap's two outputs.**~~ Done with #2 — `data/recaps/` and
+  `data/lore/the-night-of-*.html` are ignored. They're run products: the show
+  writes them, a deploy serves them, git never sees them. Which leaves a real
+  question for the hosting decision below — **the artifact page needs somewhere
+  to live.** It's 4.5 MB of inlined portraits, so it wants a bucket or a static
+  upload, not a repo file and not the sidecar serving it off Matt's laptop a
+  week later.
 
 ## Hosting is the real blocker (Phase 5's last item)
 
-`PLAN.md:807` reads like a decision. It's three unsolved problems:
+`PLAN.md:815` reads like a decision. It's three unsolved problems:
 
 1. `sidecar/server.ts:668-694` serves **only** `/b/<token>` and
    `/b/<token>/store`. The game client is never served — the LIVE tab iframe

@@ -804,6 +804,14 @@ we rethink before investing further.
         reason it got its own `BOOK_FILE` in Stage 5 — smoke runs must not
         pile fake nights into `data/` next to the real one. `KEEP=1` keeps
         both as dev fixtures.
+        **Both outputs are gitignored** (`data/recaps/`,
+        `data/lore/the-night-of-*.html`) — they're run products, not source.
+        A real deploy runs the show and then SERVES them; it doesn't commit
+        them back. Note this diverges from `draft-room.html`, which is
+        committed: that one is generated from Yahoo history that doesn't
+        change, and it's 251 KB against this page's 4.5 MB of inlined
+        portraits. Where the finished page lives after draft night (a bucket,
+        most likely) is an open hosting question, not a repo one.
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
         the companion at a real 15s delay against Twitch (LIVE tab: decide
         how the game client is served off-LAN — vite is dev-only)
