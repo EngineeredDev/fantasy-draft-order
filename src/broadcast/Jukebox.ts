@@ -78,8 +78,11 @@ export class Jukebox {
     if (this.master && this.ac) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ac.currentTime, 0.05);
   }
 
-  // called every frame: desired cue (null = silence) + whether booth VO is live
-  update(desired: Cue | null, duck: boolean) {
+  // called every frame: desired cue (null = silence) + where the score should
+  // sit right now (1 = wide open, lower = ducked under the booth). The scene
+  // picks the depth, because how far the music yields to a voice is a call
+  // about the beat being played, not about audio plumbing.
+  update(desired: Cue | null, duckTo: number) {
     if (!this.ac || this.ac.state !== 'running') {
       // keep trying: the gesture that unlocked the rest of the audio may have
       // landed before this Jukebox existed (scene restarts rebuild it), and a
@@ -91,7 +94,7 @@ export class Jukebox {
     if (!this.master) return;
     // duck under the booth (mute wins outright)
     if (!this.muted) {
-      this.master.gain.setTargetAtTime(duck ? 0.3 : 1, this.ac.currentTime, 0.35);
+      this.master.gain.setTargetAtTime(duckTo, this.ac.currentTime, 0.35);
     }
     // the fanfare is a one-shot: once it has played (or finished), stay quiet
     if (desired === 'fanfare' && this.fanfareDone) desired = this.cur?.cue === 'fanfare' ? 'fanfare' : null;

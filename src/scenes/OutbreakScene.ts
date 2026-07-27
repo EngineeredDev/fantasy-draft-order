@@ -557,6 +557,27 @@ export class OutbreakScene extends Phaser.Scene {
     return 'bed';
   }
 
+  // How far the score yields to the booth. The outbreak's banter is sparse and
+  // lands over a near-silent bed, so it can afford to flatten the music. The
+  // tale of the tape can't: it is four unbroken minutes of trailer voice, so
+  // the same duck pinned the theme at 0.3 for the ENTIRE roll — measured, not
+  // estimated: 100% of samples with a hype card up had the booth live, master
+  // never once climbing off the floor. The theme the lobby sells the show with
+  // was down 10dB the whole time the show was actually being sold. A hype
+  // package is mixed the other way round: the voice rides ON the music.
+  private musicDuck(): number {
+    if (!this.booth.speechActive || this.booth.muted) return 1;
+    return this.ceremony.showing === 'hype' ? 0.82 : 0.3;
+  }
+
+  // The world's room tone. Full whenever the world is the shot; way down under
+  // the saga stage, which is a full-bleed takeover — there is no town on camera
+  // to have wind in it. At its usual 0.195 the bed would sit level with the
+  // theme under the tapes, which is the last thing a hype package wants.
+  private ambienceLevel(): number {
+    return this.ceremony.showing === 'hype' ? 0.15 : 1;
+  }
+
   update(_: number, deltaMs: number) {
     const realDt = Math.min(deltaMs, 50) / 1000;
     this.realNow += realDt * 1000;
@@ -569,7 +590,8 @@ export class OutbreakScene extends Phaser.Scene {
     const w = this.sim;
 
     this.ceremony.update(realDt);
-    this.jukebox.update(this.musicCue(), this.booth.speechActive && !this.booth.muted);
+    this.jukebox.update(this.musicCue(), this.musicDuck());
+    this.sfx.setAmbience(this.ambienceLevel());
 
     // the veil lifts on the outro: reveal once the air has been card-free for
     // a beat. Gaps BETWEEN postgame cards are a frame long, so this only fires

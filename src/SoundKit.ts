@@ -17,6 +17,7 @@ export class SoundKit {
   private heartTimer = 0;
   private intensity = 0;
   private droneFilter: BiquadFilterNode | null = null;
+  private ambGain: GainNode | null = null;   // the bed's own fader — see setAmbience
   private samples = new Map<string, AudioBuffer[]>();
   private samplesRequested = false;
 
@@ -36,6 +37,17 @@ export class SoundKit {
     this.ac = null;
     this.master = null;
     this.droneFilter = null;
+    this.ambGain = null;
+  }
+
+  // The wind and the dread drone are the OUTBREAK's room tone: once started
+  // they ran flat out to sign-off, including under full-bleed takeovers where
+  // the town isn't on camera at all. The booth duck never touched them either
+  // — it rides the Jukebox, not this kit. The scene works this fader per frame.
+  setAmbience(level: number) {
+    if (this.ambGain && this.ac) {
+      this.ambGain.gain.setTargetAtTime(level, this.ac.currentTime, 0.4);
+    }
   }
 
   toggleMute() {
@@ -153,6 +165,12 @@ export class SoundKit {
 
   private startAmbience() {
     const ac = this.ac!;
+    // everything in the bed lands on one fader, so the show can pull the room
+    // tone down without touching the one-shots
+    const amb = ac.createGain();
+    amb.gain.value = 1;
+    amb.connect(this.master!);
+    this.ambGain = amb;
     // wind: looped noise through a slow-wobbling lowpass
     const len = ac.sampleRate * 3;
     const buf = ac.createBuffer(1, len, ac.sampleRate);
@@ -167,7 +185,7 @@ export class SoundKit {
     const wLfoG = ac.createGain(); wLfoG.gain.value = 190;
     wLfo.connect(wLfoG); wLfoG.connect(wf.frequency);
     const wg = ac.createGain(); wg.gain.value = 0.14;
-    wind.connect(wf); wf.connect(wg); wg.connect(this.master!);
+    wind.connect(wf); wf.connect(wg); wg.connect(amb);
     wind.start(); wLfo.start();
     // dread drone: two detuned saws, dark lowpass that opens with intensity
     const df = ac.createBiquadFilter();
@@ -179,7 +197,7 @@ export class SoundKit {
       o.type = 'sawtooth'; o.frequency.value = f;
       o.connect(df); o.start();
     }
-    df.connect(dg); dg.connect(this.master!);
+    df.connect(dg); dg.connect(amb);
   }
 
   // called every frame with sim context; drives moans + heartbeat + drone
