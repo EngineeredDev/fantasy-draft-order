@@ -33,7 +33,10 @@ export class Booth {
   private lines: LineMsg[] = [];         // pending, sorted by airAt
   private speaking: LineMsg | null = null;
   private openTag: string | null = null;
-  private quietTag: string | null = null;  // open card that draws its own text — no lower-thirds
+  // the open card prints one speaker's line in its own type (the saga stage's
+  // Howie jab) — that line skips the lower-third. Everyone else on the card
+  // still gets captioned: the card draws the jab, not the whole tape.
+  private quiet: { tag: string; s: Speaker } | null = null;
   private closedTags = new Set<string>();
   private killcamHoldUntil = 0;          // killcam owns the air until its card opens
   private rc = 0;
@@ -95,7 +98,7 @@ export class Booth {
     this.lines = [];
     this.closedTags.clear();
     this.openTag = null;
-    this.quietTag = null;
+    this.quiet = null;
     this.killcamHoldUntil = 0;
     this.cutCurrent();
     this.capEl.style.display = 'none';
@@ -117,9 +120,11 @@ export class Booth {
     this.hardCutUntagged();
   }
 
-  cardOpened(tag: string, ownText = false) {
+  // drawsSpeaker: the one speaker whose line this card prints itself (hype
+  // cards print Howie's jab). Null means the card draws no line copy at all.
+  cardOpened(tag: string, drawsSpeaker: Speaker | null = null) {
     this.openTag = tag;
-    this.quietTag = ownText ? tag : null;
+    this.quiet = drawsSpeaker ? { tag, s: drawsSpeaker } : null;
     this.killcamHoldUntil = 0;
     // the takeover owns the air — banter dies mid-word, like a real broadcast
     this.hardCutUntagged();
@@ -127,7 +132,7 @@ export class Booth {
 
   cardClosed(tag: string, hard: boolean) {
     if (this.openTag === tag) this.openTag = null;
-    if (this.quietTag === tag) this.quietTag = null;
+    if (this.quiet?.tag === tag) this.quiet = null;
     this.closedTags.add(tag);
     this.lines = this.lines.filter(L => L.tag !== tag);
     // a natural close lets the speaking line finish over the resumed action —
@@ -213,8 +218,8 @@ export class Booth {
     this.onAir?.(L);
     const clean = stripTags(L.text);
     clearTimeout(this.capHide);
-    if (L.tag && L.tag === this.quietTag) {
-      // the card is the caption (saga stage) — the lower-third stays down
+    if (L.tag && L.tag === this.quiet?.tag && L.s === this.quiet.s) {
+      // the card prints this one itself (the saga jab) — no lower-third echo
       this.capEl.style.display = 'none';
     } else {
       this.capEl.innerHTML =

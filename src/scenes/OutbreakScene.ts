@@ -233,7 +233,9 @@ export class OutbreakScene extends Phaser.Scene {
       // already corrected the keyframe→render-clock gap there
       const card = this.sim.card;
       this.ceremony.open(card);
-      this.booth.cardOpened(card.tag, card.kind === 'hype');
+      // the saga stage prints Howie's jab in its own type — only that line
+      // skips the lower-third; the trailer voice still gets captioned
+      this.booth.cardOpened(card.tag, card.kind === 'hype' ? 'howie' : null);
       // the jab's air moment may already be behind this viewer — show it now
       if (card.kind === 'hype') this.ceremony.revealJab();
       // rejoining onto a postgame board: the show is already playing out
@@ -507,7 +509,7 @@ export class OutbreakScene extends Phaser.Scene {
       case 'card-open': {
         hideStandby();                  // the tapes are rolling
         this.pendingEstablishAt = 0;
-        this.booth.cardOpened(e.card.tag, e.card.kind === 'hype');
+        this.booth.cardOpened(e.card.tag, e.card.kind === 'hype' ? 'howie' : null);
         this.ceremony.open(e.card);
         if (e.card.kind === 'board') this.outroTheme = true;
         break;
