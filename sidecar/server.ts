@@ -35,6 +35,7 @@ import { TTS_LIVE, ttsSpent } from './tts.ts';
 import { UsageMeter } from './usage.ts';
 import { Book } from './book.ts';
 import { Bookmaker } from './markets.ts';
+import { Recap } from './recap.ts';
 import { WHAMMIES } from './whammies.ts';
 
 const PORT = Number(process.env.BOOTH_PORT ?? DEFAULT_PORT);
@@ -82,6 +83,9 @@ class Host {
   // the champion's card copy, written under the cover of the final memorial
   // ceremony (see the death case below) so it's ready when the finale queues
   private champPrep: Promise<{ quote: string; lines: Line[] }> | null = null;
+  // the night's record, written once when THE ORDER IS SET closes — the show
+  // is the only place this data ever exists (see sidecar/recap.ts)
+  private recap!: Recap;
   private lineId = 1;
   // account balances for the producer HUD. Deliberately outside the msgLog:
   // spend is a right-now number, not part of the delayed broadcast timeline.
@@ -130,6 +134,18 @@ class Host {
       log,
     });
     if (!lobby) this.maker.beginMatch();
+
+    // the recap belongs to THIS match — a lobby build's copy is thrown away by
+    // the START rebuild, and an [R] restart starts the record over with it
+    this.recap = new Recap({
+      matchId: this.book.openMatch,
+      startedAt: new Date().toISOString(),
+      turbo: TURBO, live: LIVE, tts: TTS_LIVE, model: MODEL,
+      managers: MANAGERS.map((m, i) => ({
+        i, name: m.name, color: '#' + m.c1.toString(16).padStart(6, '0'),
+        tag: m.tape?.tag, lore: m.tape?.lore,
+      })),
+    });
 
     this.director = new Director({
       sendLine: L => this.sendLine(L),
@@ -292,6 +308,7 @@ class Host {
         if (bt) this.director.event(this.evMeta(bt.kind, bt.text, bt.tag));
       }
     }
+    this.recap.noteSim(e);
     // the bookmaker watches everything: live triggers, poisoned windows,
     // resolutions, pre-event settlements, stash credits
     this.maker.onSimEvent(e);
@@ -371,8 +388,27 @@ class Host {
       + `${nb.rows.length} on the book, ${nb.cleared} cleared the store gate`);
   }
 
+  // The record of the night, dumped as the last card comes down. Wrapped
+  // because this runs inside the ShowRunner's tick: a full disk must not throw
+  // through the timeline and take the process out on the one night it matters.
+  private writeRecap() {
+    try {
+      const file = this.recap.write({
+        markets: this.maker.marketsForState(),
+        durationSec: this.game.simNow / 1000 | 0,
+      });
+      if (file) log(`recap written — ${file} (npm run recap:page to render it)`);
+    } catch (err) {
+      log(`recap write FAILED (${err}) — the show is unaffected`);
+    }
+  }
+
   private emitShow(e: ShowEvent) {
     if (e.t === 'board-lock') this.locks.push({ pick: e.pick, id: e.id, icon: e.icon });
+    if (e.t === 'card-open') this.recap.noteCard(e.card);
+    // THE ORDER IS SET closing is the end of the show — everything the record
+    // needs exists, and nothing is waiting on this write
+    if (e.t === 'card-close' && e.tag === 'fin-order') this.writeRecap();
     // the outbreak proper begins as the last hype card closes — the
     // quarantine PA and the cold open land here for pregame runs
     if (e.t === 'pregame' && !e.on) {
@@ -384,6 +420,7 @@ class Host {
   }
 
   private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>): number {
+    this.recap.noteLine(L);
     const msg: LineMsg = { t: 'line', id: this.lineId++, stream: this.streamMs, ...L };
     this.broadcast(msg);
     return msg.id;

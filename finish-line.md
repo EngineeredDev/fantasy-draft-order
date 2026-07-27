@@ -8,18 +8,19 @@ Draft is ~late August 2026, so this is a **4–5 week** document.
 - **This file** = the proposals that came out of the audit — things that aren't
   in either doc, or that are one stale line in PLAN when they're really a
   blocked stage. It started as a menu; items get marked here as they ship and
-  the full record moves to `PLAN.md`. **#1 (the postgame) shipped 2026-07-25.**
+  the full record moves to `PLAN.md`. **#1 (the postgame) shipped 2026-07-25;
+  #2 (the artifact page) shipped 2026-07-27.**
 
 ## Where the project actually stands
 
 Phases 1–4 + the Broadcast Server v2 rewrite + The Wilds + Agent AI v2 + the
-whole betting/companion/store stack + the postgame are shipped and verified.
-What's open:
+whole betting/companion/store stack + the postgame + the recap/artifact page are
+shipped and verified. What's open:
 
-- **Phase 5's last item** — hosting + the real-delay dress test (`PLAN.md:759`).
-  More blocked than it reads; see "Hosting is the real blocker" below.
+- **Phase 5's last item** — hosting + the real-delay dress test. More blocked
+  than it reads; see "Hosting is the real blocker" below.
 - **Phase 6, entirely** — lore inside jokes, manager casting/colors/stat tuning,
-  OBS setup, dress rehearsal, runtime tuning (`PLAN.md:762-767`).
+  OBS setup, dress rehearsal, runtime tuning (`PLAN.md:810-815`).
 - **`ideas.md`, entirely** — deliberately parked.
 
 The one line that matters most: **nobody has heard the current show.** Every
@@ -37,7 +38,7 @@ project and it will generate its own bug list.
 ### 1. ~~The postgame — the show currently has no ending~~ — SHIPPED 2026-07-25
 
 Built as **Phase 5 Stage 5** (`PLAN.md:719-758`); four defects the build turned
-up are in the decision log (`PLAN.md:792`). The show has an ending.
+up are in the decision log (`PLAN.md:867`). The show has an ending.
 
 The reuse bet paid: it is not new machinery, it's three more entries in the
 ceremony queue (`showRunner.ts:227`), so the broadcast delay, the sim freeze,
@@ -60,27 +61,44 @@ and no counts.
 **Still unheard**, like everything else since 2026-07-22 — and it's now the last
 three minutes of the show that no one has heard. The dress rehearsal is the gate.
 
-### 2. Post-show artifact page — the thing that gets posted in the group chat
+### 2. ~~Post-show artifact page — the thing that gets posted in the group chat~~ — SHIPPED 2026-07-27
 
-**Why.** The draft order is what the league actually keeps. Right now it lives on
-a Big Board that disappears when OBS stops. (Less urgent since #1: THE ORDER IS
-SET holds 22s for the screenshot, and the order now persists on the companion's
-BOOK tab. Still no single page with the causes, the cards and the bets on it.)
+Built as **Phase 5 Stage 6** (`PLAN.md:759-806`); the finding that reshaped it
+is in the decision log (`PLAN.md:840`). `npm run recap:page` → `data/lore/the-night-of-<date>.html`.
 
-**What.** A generated page: final order, each manager's cause of death and their
-memorial card, bet results, whammies bought. Same pattern as
-`scripts/yahoo/draft-room-page.mjs` → `data/lore/draft-room.html`, which already
-proves the show-palette static-page approach and was published for the league.
+**This item's risk assessment above was wrong, and it mattered.** "Generated
+after the fact from `book.json` + the final order" assumed the night was
+persisted somewhere. It isn't — the order is a field on the server, the memorial
+cards are wire payloads, the eulogies are promised `Line[]`s consumed by a card
+that closes, and a live market's title exists only while the `Bookmaker` holds
+it (the ledger keeps `L3-7` and opt `y`, so even the betting section was
+unreconstructable). So this was never a "build it any time" item: the RENDERER
+is, but the CAPTURE had to exist before the show or the night is gone for good.
 
-**Risk.** Zero live-show risk — it's generated after the fact from `book.json` +
-the final order. Can be built any time, even after draft night.
+Two pieces. `sidecar/recap.ts` accumulates off paths the server already funnels
+everything through and writes ONE file when THE ORDER IS SET closes
+(`data/recaps/`, `RECAP_DIR` overridable, wrapped so a full disk can't throw
+through the ShowRunner tick). `scripts/recap-page.mjs` renders it into a single
+self-contained page in draft-room.html's palette: champion + quote, the 14-pick
+order, THE BOOK with every slip resolved to its market title and option label,
+13 memorial cards with before/after portraits and the eulogy that played over
+each, whammies bought, and the full timeline. Portraits inline (~4.5 MB).
+
+The recap is the SHOW; `book.json` stays the MONEY and is read fresh at render
+time, because redemptions land hours later at the sealed store. Slip cards tally
+out the non-slip credits (pre-slate bankroll, brain stashes, pity floor) so they
+reconcile exactly to the aired board.
+
+Verified against four fixtures incl. a nobody-survived and a nobody-bet night;
+FULL `broadcast-smoke` now asserts the dump end to end and got its own
+`RECAP_DIR` so smoke runs stop short of `data/`.
 
 ### 3. Rehearsal-in-a-box — make the booth reviewable
 
 **Why.** The single biggest unresolved quality question is "is the booth actually
 funny with the real lore," and the only current way to evaluate it is to sit
 through a 20–45 minute show in real time. That's not an iteration loop, and it's
-also how BOOTH_MODEL A/B (`PLAN.md:786`) stays open forever.
+also how BOOTH_MODEL A/B (`PLAN.md:834`) stays open forever.
 
 **What.** `npm run rehearse` — full match at 3–4× with `TTS_OFF`, dumping a
 timestamped transcript: every booth line with its speaker, its `who` subject, the
@@ -161,9 +179,9 @@ Not features — things that could cost the night.
 
 ## Hosting is the real blocker (Phase 5's last item)
 
-`PLAN.md:759` reads like a decision. It's three unsolved problems:
+`PLAN.md:807` reads like a decision. It's three unsolved problems:
 
-1. `sidecar/server.ts:630-656` serves **only** `/b/<token>` and
+1. `sidecar/server.ts:668-694` serves **only** `/b/<token>` and
    `/b/<token>/store`. The game client is never served — the LIVE tab iframe
    hardcodes `http://<hostname>:5173/` (`companion.html:645-653`), which is vite
    dev, LAN only.
@@ -198,7 +216,9 @@ Not recorded anywhere else — both will silently produce a wrong show:
 
 ~~**Postgame**~~ jumped the queue and shipped first (2026-07-25) — it was the
 biggest presentation gap and it needed no hosting and no rehearsal to build.
-What's left, in order:
+~~**The artifact page**~~ followed (2026-07-27), out of order on purpose: its
+capture half is draft-night-critical, not deferrable, which is the opposite of
+what this document said about it. What's left, in order:
 
 1. **Hosting fix** — unblocks everything downstream.
 2. **Dress rehearsal, real voices, real LLM** — it will generate its own bug
@@ -210,5 +230,10 @@ What's left, in order:
 
 Rehearsal-in-a-box (#3 in the list) is worth pulling ahead of step 2 if the
 booth's comedy is going to need more than one pass — it turns each pass from
-thirty minutes into two. `ideas.md` items and the post-show artifact page are
-both safely after draft night if the calendar tightens.
+thirty minutes into two. `ideas.md` items are safely after draft night if the
+calendar tightens.
+
+One thing the dress rehearsal now also proves: it will write a real recap. If
+`data/recaps/` is empty after the rehearsal, the artifact page has no night to
+render and something in the finale path broke — a free end-to-end check that
+costs nothing to look at.

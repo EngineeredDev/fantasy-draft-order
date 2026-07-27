@@ -756,6 +756,54 @@ we rethink before investing further.
         names the right manager and carries a quote, the order board is 14 rows,
         pick №1 locks with 👑) + a live browser pass on all three cards at
         1600×900 and the companion order block at 414×896.
+  - [x] Stage 6 — THE NIGHT OF, the post-show artifact page (2026-07-27): the
+        draft order is what the league actually keeps, and until now it lived
+        only on a Big Board that disappeared when OBS stopped. Two pieces,
+        because the audit's framing ("generate it after the fact from
+        book.json + the final order") turned out to be wrong: **nothing about
+        the night was persisted anywhere.** The order was a field on the
+        server, the memorial cards were wire payloads, the eulogies were
+        promised Lines consumed by a card that closed, and a live market's
+        title existed only while the Bookmaker held it — the ledger kept
+        `L3-7` and opt `y` and nothing else. So:
+        (1) **The capture** (`sidecar/recap.ts`) — the server accumulates the
+        night off paths it already funnels everything through (`onSimEvent`,
+        `emitShow` card payloads, `sendLine` card-tagged lines) and writes ONE
+        file when THE ORDER IS SET closes: `data/recaps/night-<date>-match<n>.json`.
+        Off the critical path by construction (the show is over), wrapped in
+        try/catch anyway so a full disk can't throw through the ShowRunner's
+        tick. `RECAP_DIR` env override. Untagged booth banter is deliberately
+        NOT kept — that's the rehearsal harness's job, not the page's.
+        (2) **The page** (`scripts/recap-page.mjs`, `npm run recap:page`) —
+        one self-contained HTML file, draft-room.html's palette and pattern:
+        champion + press-conference quote, the 14-pick order, THE BOOK with
+        every slip (market title, question, option label, odds, result), all
+        13 memorial cards with before/after portraits and the eulogy that
+        played over each, whammies bought, and a full timeline (deaths, pacts,
+        betrayals, world events). Portraits inline as data URIs (~4.5 MB;
+        assets/ is gitignored, so a checkout without it degrades to colored
+        monograms rather than breaking).
+        **The two-file split is the design, not a shortcut**: the recap is the
+        SHOW, `data/book.json` is the MONEY and is read fresh at render time —
+        whammy redemptions happen hours later at the sealed store, so the
+        ledger is always the newer truth. Slips join to the recap's market
+        snapshot; the ledger is the authority on what was actually paid.
+        Finishing totals count more than slips (pre-slate bankroll, brain
+        stashes, the reanimation clause), so each slip card tallies those out
+        and reconciles exactly to the aired board.
+        Verified: FULL broadcast-smoke now asserts the dump (14-row order with
+        the winner at pick №1, 13 obits that all kept their epitaph AND their
+        eulogy, champion quote + booth call, every slip in the book resolving
+        to a market in the recap, timeline reaching gameover) + a browser pass
+        at 1200×1000 and 414×896 over four fixtures: the real smoke output, a
+        nobody-survived night (14 obits, ☠ on pick №1), a nobody-bet night
+        (book and store sections drop cleanly), and a full-money fixture
+        covering wins/losses/voids/redemptions. Recap audited for secrets: 0
+        of 14 magic-link tokens reach it.
+        Also fixed here: broadcast-smoke got its own `RECAP_DIR` for the same
+        reason it got its own `BOOK_FILE` in Stage 5 — smoke runs must not
+        pile fake nights into `data/` next to the real one. `KEEP=1` keeps
+        both as dev fixtures.
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
         the companion at a real 15s delay against Twitch (LIVE tab: decide
         how the game client is served off-LAN — vite is dev-only)
@@ -788,6 +836,33 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-27 (the artifact page was the wrong half of a two-half job)** — The
+  audit filed the post-show page as a zero-risk, build-it-whenever item: "generated
+  after the fact from `book.json` + the final order." Reading the code to build it
+  showed that sentence was load-bearing and false. **Nothing about a night is
+  persisted anywhere.** The draft order is `server.locks`, in memory. The memorial
+  cards are `CardPayload`s that go out on the wire and are never kept. The eulogies
+  are `Promise<Line[]>` consumed by a card that closes. The champion's quote lives
+  in one `champPrep` field. And a live market's title and option labels exist only
+  as long as the `Bookmaker` holds them — the ledger records `L3-7` and opt `y`, so
+  even the betting section couldn't be reconstructed: you can derive WHO won WHICH
+  market id, but not what the market was called or what `y` meant.
+  So the item was never "deferrable until after draft night" — the RENDERER is, but
+  the CAPTURE had to ship before the show or the data is gone forever, and the show
+  is annual. That reframing is the reason this shipped now rather than in September.
+  **The split it forced is better than what was proposed**: the recap holds the
+  SHOW, `book.json` stays the MONEY and is read fresh at render time. That falls out
+  of the store's own semantics — the book is sealed and redemptions happen hours
+  after the stream ends, so a money snapshot taken at gameover would have been
+  stale about whammies the moment it was written. Two files, each read at the time
+  it's actually true.
+  Corollary worth remembering: **the aired board and per-slip P&L are different
+  numbers on purpose.** A manager's finishing balance includes the pre-slate
+  bankroll (+50), brain stashes their agent picked up (+25 each) and the pity
+  floor — none of which are slips. The page tallies them out per manager so the
+  two sections reconcile; anything that reports "what X won betting" has to make
+  the same distinction or it will be wrong by 50 for every pre-bettor.
 
 - **2026-07-25 (the postgame — and two things the read turned up)** — Building the
   ending (Phase 5 Stage 5 above) meant reading the whole finale path, which surfaced

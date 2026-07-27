@@ -2,16 +2,19 @@
 // turbo cards), joins as a delayed viewer + a producer, and asserts the
 // stream protocol end to end — welcome/keyframe/replay, 12Hz snapshots,
 // events, scheduled booth lines, cards, producer commands. FULL=1 runs a
-// whole match through gameover AND the postgame (Stage B acceptance); default
-// is a ~90s pass. Usage: node scripts/broadcast-smoke.mjs
+// whole match through gameover AND the postgame AND the recap dump (Stage B
+// acceptance); default is a ~90s pass. Usage: node scripts/broadcast-smoke.mjs
+//   KEEP=1 leaves the temp book + recap on disk (dev: real fixtures to build
+//   the artifact page against — the paths are printed on exit)
 import { spawn } from 'node:child_process';
-import { writeFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import WebSocket from 'ws';
 
 const PORT = 7791;
 const FULL = process.env.FULL === '1';
+const KEEP = process.env.KEEP === '1';
 const fail = (msg) => { console.error(`BROADCAST SMOKE FAIL: ${msg}`); process.exit(1); };
 
 // The smoke gets its OWN book. Without BOOK_FILE the sidecar defaults to
@@ -32,11 +35,20 @@ writeFileSync(BOOK_FILE, JSON.stringify({
   ledger: SEED.map((b, i) => ({ seq: i + 1, ts: 1, matchId: null, i: b.mgr, d: -b.stake, why: 'bet', mkt: b.mkt })),
   settled: {}, matchSeq: 0, openMatch: null,
 }));
-process.on('exit', () => { try { rmSync(BOOK_FILE, { force: true }); } catch { /* gone already */ } });
+// ...and its OWN recap directory, for the same reason: the sidecar dumps the
+// night's record when THE ORDER IS SET closes, and smoke runs must not pile
+// fake nights into data/recaps/ next to the real one.
+const RECAP_DIR = join(tmpdir(), `outbreak-smoke-recaps-${process.pid}`);
+process.on('exit', () => {
+  if (KEEP) { console.error(`[keep] book=${BOOK_FILE}\n[keep] recaps=${RECAP_DIR}`); return; }
+  for (const p of [BOOK_FILE, RECAP_DIR]) {
+    try { rmSync(p, { force: true, recursive: true }); } catch { /* gone already */ }
+  }
+});
 
 const server = spawn('node', ['sidecar/server.ts'], {
   env: { ...process.env, BOOTH_PORT: String(PORT), TURBO: '1', TTS_OFF: '1',
-    OPENROUTER_API_KEY: '', BOOK_FILE },
+    OPENROUTER_API_KEY: '', BOOK_FILE, RECAP_DIR },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let serverLog = '';
@@ -54,6 +66,7 @@ const stats = {
   killcams: 0, hots: 0, resets: 0, welcomes: [],   // per-welcome key.lobby flags
   // the postgame
   finOpen: new Set(), finClose: new Set(), champCard: null, boardRows: {}, pick1: null,
+  recap: null,
 };
 const viewer = new WebSocket(`ws://localhost:${PORT}`);
 viewer.on('open', () => viewer.send(JSON.stringify({ t: 'join', role: 'obs', delayMs: 2000 })));
@@ -139,6 +152,33 @@ if (FULL) {
   if (stats.locks < 14) fail(`only ${stats.locks} board locks (want 14 incl. winner)`);
   if (stats.cardOpens < 16) fail(`only ${stats.cardOpens} cards opened (want 13 obits + 3 postgame)`);
   if (stats.cardOpens !== stats.cardCloses) fail(`card open/close mismatch ${stats.cardOpens}/${stats.cardCloses}`);
+
+  // ---- the recap dump: the night's only record once the process exits ----
+  // Written server-side as fin-order closes, which the viewer saw a delay ago.
+  await wait(500);
+  const files = readdirSync(RECAP_DIR).filter(f => f.endsWith('.json'));
+  if (files.length !== 1) fail(`expected 1 recap file, found ${files.length}`);
+  const rec = JSON.parse(readFileSync(join(RECAP_DIR, files[0]), 'utf8'));
+  if (rec.order.length !== 14) fail(`recap order has ${rec.order.length} rows, want 14`);
+  if (rec.order[0].rank !== 1 || rec.order[0].id !== stats.gameover.winnerId) {
+    fail('recap pick №1 is not the winner');
+  }
+  if (rec.obits.length !== 13) fail(`recap has ${rec.obits.length} obits, want 13`);
+  const mute = rec.obits.filter(o => !o.epitaph || !o.lines.length);
+  if (mute.length) fail(`${mute.length} recap obits lost their epitaph or eulogy`);
+  if (rec.champion?.id !== stats.gameover.winnerId) fail('recap champion is not the winner');
+  if (!rec.champion.quote || !rec.champion.lines.length) fail('recap champion lost the quote or the call');
+  if (!rec.bookBoard?.rows.length) fail('recap kept no book board');
+  // the join the artifact page depends on: every slip in the book must find
+  // its market here, since the ledger only ever kept the id
+  const bookNow = JSON.parse(readFileSync(BOOK_FILE, 'utf8'));
+  const known = new Set(rec.markets.map(m => m.id));
+  const orphan = bookNow.bets.filter(b => !known.has(b.mkt));
+  if (orphan.length) fail(`${orphan.length} slips have no market in the recap (${orphan[0].mkt})`);
+  if (!rec.markets.some(m => m.kind === 'live')) fail('recap kept no live markets');
+  if (!rec.timeline.some(b => b.t === 'gameover')) fail('recap timeline never reached gameover');
+  if (rec.timeline.filter(b => b.t === 'death').length !== 13) fail('recap timeline is missing deaths');
+  stats.recap = `${rec.obits.length} obits, ${rec.markets.length} markets, ${rec.timeline.length} beats`;
 } else {
   // ~75s of match at 4x: expect deaths, cards, lines
   await wait(60000);
@@ -188,5 +228,6 @@ console.log(`BROADCAST SMOKE OK: snaps=${stats.snaps} (${avgGap.toFixed(0)}ms ca
   `killcams=${stats.killcams} hots=${stats.hots}` +
   (stats.gameover ? ` gameover=winner#${stats.gameover.winnerId}` : '') +
   (stats.champCard ? ` postgame=${[...stats.finClose].join('+')} book=${stats.boardRows['fin-book']}rows` +
-    ` quote="${stats.champCard.quote.slice(0, 48)}…"` : ''));
+    ` quote="${stats.champCard.quote.slice(0, 48)}…"` : '') +
+  (stats.recap ? ` recap=${stats.recap}` : ''));
 process.exit(0);
