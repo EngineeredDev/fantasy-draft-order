@@ -822,6 +822,37 @@ we rethink before investing further.
         via git; secrets/book excluded). Book + recaps on the `/data` volume
         (`BOOK_FILE`/`RECAP_DIR`). Run artifacts → Railway bucket is P1
         (finish-line.md 5½), after the dress test.
+  - [x] Pre-event card on the phone's LIVE tab (2026-07-27): before START the
+        tab followed a frozen world — on a phone that reads as a broken
+        stream, not as "we haven't begun". LIVE now opens on YOUR tale of the
+        tape: the saga intro's beats (speed-line burst, portrait punch-in,
+        name slam in your team color, stat bars counting up, ⟨POWER LEVEL⟩,
+        the career line, a zombie-portrait flicker teasing the turn) stacked
+        for a thumb, with a live status foot — STANDING BY + the EBS card's
+        rotating busywork in the lobby, `ON AIR IN :NN` through the delay
+        pre-roll, "THE TAPES ARE ROLLING" while the hype reel plays — and a
+        slate CTA that counts the open pre-event markets down, then flips to
+        "✓ YOUR SLATE IS IN". Client-side (`#prelive` in companion.html), one
+        additive wire field: `RosterEntry[]` on the welcome (name, team color,
+        stats, tape tag/lore — the phone can't import managers.ts; static per
+        boot, spoiler-free), PROTOCOL_VERSION 9. The map iframe still warms
+        behind the card but sleeps through the lobby and wakes at START, so
+        it's buffered by the time the card lifts. GOTCHAS worth keeping:
+        (1) the burst overhangs the card and the punch-in scales past it —
+        overflow that reaches `#prelive` makes it a scroll box, and re-showing
+        the tab scrolls the focused nav button into view, shoving the card up
+        by the overhang; both are clipped inside their own wrappers now.
+        (2) The fallback monogram was sized in vh and its glyph painted over
+        the header, eating whole words of it — sized to the frame and clipped.
+        (3) An idle (opacity 0) `.toast` still swallowed taps meant for the
+        button under it; `pointer-events:none` (that one protected the bet
+        buttons too). (4) Hiding a tab cancels CSS entrances, so returning to
+        LIVE replays the card — the stat count-up has to ride along or the
+        bars refill under numbers that already landed. Verified: 21-assertion
+        phone probe (lobby → START → pre-roll → handover), the pregame path
+        skipped through to the outbreak, a 4-viewport fit matrix (SE 320×568
+        through 430×932 and landscape), monogram fallback, betting regression,
+        checks + both smokes.
   - [ ] dress-test the companion at a real 15s delay against Twitch, from the
         deployed rig (full voices — the owed dress rehearsal)
 - [ ] **Phase 6 — Production & dress rehearsal**

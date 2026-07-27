@@ -24,7 +24,7 @@ import { boothTextFor, START_TEXT } from '../src/sim/boothText.ts';
 import {
   SNAP_HZ, KEYFRAME_MS, DEFAULT_PORT,
   type ServerMsg, type ClientMsg, type SnapMsg, type FullState, type ShowEvent,
-  type LineMsg, type BoardLock, type Role,
+  type LineMsg, type BoardLock, type Role, type RosterEntry,
 } from '../src/sim/protocol.ts';
 import type { SimEvent } from '../src/sim/events.ts';
 import { Director, type Ev, type Line } from './director.ts';
@@ -67,6 +67,16 @@ const MIME: Record<string, string> = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
+
+// the tale of the tape for the phones: the companion's pre-event card draws
+// the same copy the TV hype tapes do, but it can't import managers.ts, so the
+// roster rides the welcome. Static per boot — pure pregame lore, no spoilers.
+const ROSTER: RosterEntry[] = MANAGERS.map(m => ({
+  name: m.name,
+  color: '#' + m.c1.toString(16).padStart(6, '0'),
+  agg: m.agg, loy: m.loy, lck: m.lck, cwd: m.cwd,
+  ...(m.tape ? { tag: m.tape.tag, lore: m.tape.lore } : {}),
+}));
 
 const stamp = () => new Date().toISOString().slice(11, 19);
 const log = (msg: string) => console.log(`[${stamp()}] ${msg}`);
@@ -575,7 +585,7 @@ class Host {
         } : {}),
       },
       live: LIVE, tts: TTS_LIVE, model: MODEL,
-      whammies: WHAMMIES,
+      whammies: WHAMMIES, roster: ROSTER,
       key, keyStream: kf.stream, replay,
     } satisfies ServerMsg));
     // balances aren't in the replay window — hand the joiner the latest poll

@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -203,6 +203,17 @@ export interface RedemptionEntry { mgr: number; item: string; price: number; ts:
 // the draft-night menu — static per boot, rides the welcome (not keyframes)
 export interface WhammyItem { id: string; name: string; price: number; fx: string }
 
+// the tale of the tape, wired for the phone: the companion draws its own
+// pre-event hype card and doesn't bundle managers.ts, so the card copy rides
+// the welcome (static per boot, like the whammy menu). Spoiler-free by
+// construction — it's all pregame lore.
+export interface RosterEntry {
+  name: string;
+  color: string;                                  // '#rrggbb' team primary
+  agg: number; loy: number; lck: number; cwd: number;
+  tag?: string; lore?: string;                    // saga-card epithet + career line
+}
+
 export type BankWhy = 'bet' | 'win' | 'refund' | 'stash' | 'pity' | 'bonus' | 'redeem';
 
 export interface BankEntry { i: number; d: number; why: BankWhy; mkt?: string; opt?: string }
@@ -264,6 +275,7 @@ export type ServerMsg =
              bets?: { mkt: string; opt: string; stake: number; odds: number }[] };
       live: boolean; tts: boolean; model: string;
       whammies: WhammyItem[];           // the store menu (static per boot)
+      roster: RosterEntry[];            // the 14 as the phone's hype card draws them
       key: FullState; keyStream: number;
       replay: ServerMsg[] }             // snaps/evts/lines since the keyframe
   | SnapMsg

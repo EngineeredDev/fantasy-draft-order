@@ -119,7 +119,10 @@
   /* the finished draft order — same rows, pick numbers in the show's green */
   .stand.ord .r em{color:var(--toxic)}
 
-  .toast{position:fixed;left:50%;bottom:66px;
+  /* pointer-events:none matters — an idle (opacity 0) toast still sits over
+     the bottom of the screen and would swallow taps meant for the button
+     underneath it */
+  .toast{position:fixed;left:50%;bottom:66px;pointer-events:none;
     transform:translateX(-50%);z-index:40;
     background:#181207;border:1px solid var(--amber);border-radius:8px;color:var(--amber);
     padding:9px 16px;font-size:13px;max-width:90vw;text-align:center;
@@ -151,6 +154,102 @@
     padding:9px 12px;font-size:13px;text-align:center;cursor:pointer;
     animation:lbpulse 1.2s ease-in-out infinite}
   @keyframes lbpulse{50%{opacity:.65}}
+
+  /* PRE-EVENT CARD — what LIVE shows before the outbreak starts. A frozen
+     map on a phone just reads as a dead stream, so the tab opens on a
+     portrait cut of the TV hype tape instead: your face, your name, the tale
+     of the tape. Same beats as the saga intro (punch-in, name slam, stat
+     count-up, a zombie flicker teasing the turn), stacked for a thumb. The
+     map wakes underneath and takes over the moment the show is on air. */
+  #prelive{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;
+    overflow:hidden;background:radial-gradient(130% 70% at 50% 0%,#111b11,#070a07 72%)}
+  #prelive.on{display:flex}
+  /* the speed-line burst has to overhang the card to cover its own rotation,
+     and the punch-in scales past the frame — both are clipped INSIDE their
+     own wrappers on purpose: overflow that reaches #prelive makes it a
+     scrollable box, and re-showing the tab then scrolls the focused nav
+     button into view, shoving the whole card up by the overhang */
+  .pl-fx{position:absolute;inset:0;overflow:hidden;z-index:0}
+  .pl-burst{position:absolute;inset:-45%;
+    background:repeating-conic-gradient(from 0deg,rgba(90,255,124,.07) 0deg 2deg,transparent 2deg 11deg);
+    animation:pl-spin 26s linear infinite}
+  .pl-scan{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:repeating-linear-gradient(0deg,#00000042 0 1px,transparent 1px 3px)}
+  .pl-body{position:relative;z-index:2;flex:1;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 14px 0}
+  .pl-body>*{width:100%;max-width:420px}
+  .pl-chip{font-size:10px;letter-spacing:.3em;color:var(--toxic);opacity:0}
+  #prelive.play .pl-chip{animation:pl-rise .3s .1s forwards}
+  .pl-port{position:relative;flex:1 1 auto;min-height:92px;margin:4px 0 2px;overflow:hidden;opacity:0}
+  #prelive.play .pl-port{animation:pl-punch .45s .15s cubic-bezier(.2,1.6,.4,1) forwards}
+  .pl-port img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    object-position:center bottom;
+    -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 99%);
+    mask-image:linear-gradient(to bottom,#000 80%,transparent 99%)}
+  .pl-port img.pz{opacity:0;filter:saturate(.85) contrast(1.12)}
+  #prelive.play .pl-port img.pz{animation:pl-turn 11s 6.5s infinite}
+  /* portrait missing (never generated, or a fresh name) — the monogram sits
+     behind the image and simply shows through. Sized to stay INSIDE the
+     frame: an overflowing glyph paints over the chip above it (it did, and
+     ate whole words of the header) */
+  .pl-mono{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;
+    font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:min(26vh,44vw);
+    line-height:1;color:#16210f}
+  .pl-name{font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;
+    font-size:clamp(34px,12vw,58px);line-height:.94;letter-spacing:.01em;
+    transform:skewX(-8deg);text-shadow:0 3px 0 #000a,0 0 26px #0008;opacity:0}
+  #prelive.play .pl-name{animation:pl-slam .28s .35s cubic-bezier(.2,1.5,.4,1) forwards}
+  .pl-tag{font-size:11px;letter-spacing:.24em;color:var(--bone);margin-top:5px;opacity:0}
+  #prelive.play .pl-tag{animation:pl-rise .3s .6s forwards}
+  .pl-bars{margin:9px auto 0;display:grid;gap:5px}
+  .pl-bar{display:grid;grid-template-columns:84px 1fr 30px;gap:9px;align-items:center;
+    font-size:10px;letter-spacing:.16em;color:var(--dim);opacity:0}
+  #prelive.play .pl-bar{animation:pl-rise .25s forwards}
+  #prelive.play .pl-bar:nth-child(1){animation-delay:.75s}
+  #prelive.play .pl-bar:nth-child(2){animation-delay:.85s}
+  #prelive.play .pl-bar:nth-child(3){animation-delay:.95s}
+  #prelive.play .pl-bar:nth-child(4){animation-delay:1.05s}
+  .pl-bar span{text-align:left}
+  .pl-track{height:7px;background:#131a10;border:1px solid var(--line)}
+  .pl-fill{height:100%;width:0;background:var(--toxic);box-shadow:0 0 8px #5aff7c55}
+  #prelive.play .pl-fill{animation:pl-fill .7s .8s ease-out forwards}
+  .pl-bar b{color:var(--bone);font-weight:400;text-align:right;font-size:11px}
+  .pl-power{margin-top:8px;font-size:10px;letter-spacing:.26em;color:var(--faint);opacity:0}
+  #prelive.play .pl-power{animation:pl-pop .3s 1.5s cubic-bezier(.2,1.5,.4,1) forwards}
+  .pl-power b{font-family:Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:19px;
+    color:var(--toxic);letter-spacing:.02em;margin-left:5px}
+  .pl-lore{margin:7px 0 10px;font-size:10px;letter-spacing:.16em;color:var(--amber);
+    text-shadow:0 0 10px #000,0 1px 2px #000;opacity:0}
+  #prelive.play .pl-lore{animation:pl-rise .3s 1.7s forwards}
+
+  .pl-foot{position:relative;z-index:4;border-top:1px solid var(--line);background:#070a07e6;
+    padding:9px 14px 11px;text-align:center}
+  .pl-status{font-size:12px;letter-spacing:.1em;color:var(--toxic)}
+  .pl-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;
+    background:currentColor;box-shadow:0 0 8px currentColor;animation:lbpulse 1.6s ease-in-out infinite}
+  .pl-status.warm{color:var(--amber)}
+  .pl-sub{font-size:10px;letter-spacing:.2em;color:var(--faint);margin-top:4px;min-height:13px}
+  .pl-cta{margin-top:9px;width:100%;background:var(--amber);color:#1a1206;font-weight:800;
+    border:0;border-radius:6px;padding:9px;font-family:inherit;font-size:12px;
+    letter-spacing:.08em;cursor:pointer}
+  .pl-cta.done{background:none;border:1px dashed var(--line);color:var(--dim);font-weight:400}
+  /* landscape (and small phones): the card still has to fit without scrolling */
+  @media (max-height:540px){
+    .pl-name{font-size:clamp(26px,7vh,38px)}
+    .pl-port{min-height:64px}
+    .pl-lore,.pl-tag{display:none}
+    .pl-bars{gap:3px}
+  }
+  @keyframes pl-spin{to{transform:rotate(360deg)}}
+  @keyframes pl-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes pl-punch{from{opacity:0;transform:scale(1.9)}to{opacity:1;transform:scale(1)}}
+  @keyframes pl-pop{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+  @keyframes pl-slam{from{opacity:0;transform:scale(2) skewX(-8deg)}
+    to{opacity:1;transform:scale(1) skewX(-8deg)}}
+  @keyframes pl-fill{to{width:var(--w)}}
+  /* the end beat off the TV card: what you turn into, two flickers at a time */
+  @keyframes pl-turn{0%,84%{opacity:0}86%{opacity:.92}88%{opacity:0}90%{opacity:.8}93%{opacity:0}}
+
   .dis{opacity:.55;pointer-events:none}
   .hidden{display:none}
   #spectate{border:1px dashed var(--line);border-radius:8px;color:var(--dim);
@@ -209,6 +308,7 @@
   <section id="tab-store" class="hidden"><div id="storebox"></div></section>
   <section id="tab-live" class="hidden">
     <div id="livebanner"></div>
+    <div id="prelive"></div>
     <iframe id="liveframe" title="live follow cam"></iframe>
   </section>
   <section id="tab-info">
@@ -259,6 +359,18 @@ let riding = new Map();        // mkt -> count of bettors
 let slips = [];                // every slip on the book: {mkt, i, stake}
 let tab = 'info';              // live | bets | open | book | store | info — rules first
 let liveBannerMkt = null;      // live market advertised over the map, if any
+let roster = [];               // the tale of the tape, straight off the welcome
+let preOn = false;             // pre-event hype card covering the LIVE map
+let preBuilt = null;           // manager the card DOM was assembled for
+let preStatus = '', preSub = '';  // last painted copy — repaints restart the pulse
+let subAt = 0, subAtT = 0;     // rotating standby line + when it last turned over
+// the EBS test card's league-flavored busywork, same joke as the TV standby
+const PRE_LINES = [
+  'CUTTING THE HYPE TAPES', 'REVIEWING 14 SEASONS OF GAME FILM', 'CALIBRATING THE ODDS',
+  'POLISHING THE CHAMPIONSHIP BELT', 'POURING THE WHAMMY SHOTS', 'SHARPENING THE ROASTS',
+  'COUNTING THE BRAINS', 'SEALING THE QUARANTINE PERIMETER', 'FEEDING THE WALKERS',
+  'TESTING THE EMERGENCY SIRENS',
+];
 // the whammy store: sealed = event final, redemptions open. Before the seal
 // the STORE tab is the inactive preview (menu + on-pace check).
 let sealed = false, eligible = [], redemptions = [], whammies = [];
@@ -314,6 +426,7 @@ function onMsg(m) {
       ackedStakes = new Set();
       ackedRedeems = new Map();
       whammies = m.whammies || [];
+      roster = m.roster || [];
       applyKey(m.key);
       for (const r of m.replay) onMsg(r);
       joined = true;
@@ -632,7 +745,7 @@ function switchTab(t2) {
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t2));
   if (t2 === 'live') ensureLiveFrame();
-  liveSleep(t2 !== 'live');
+  renderPreLive(t2 === 'live');  // owns the map's sleep/wake decision
   tickLiveBanner();
   // the store is a real route — /b/<token>/store loads straight into it,
   // and the URL follows the tab so the link people share is the one they see
@@ -673,14 +786,147 @@ async function ensureLiveFrame() {
     }
   }
   f.src = rel;   // same origin: page, art and wss all off this server
+  // the frame may boot straight into a sleep state (LIVE opened while the
+  // pre-event card is up) — a postMessage sent before it loads is lost
+  f.addEventListener('load', () => f.contentWindow?.postMessage(liveAsleep ? 'sleep' : 'wake', '*'));
 }
 
-// park the render loop while the map is hidden — phones thank us
+// park the render loop while the map is hidden — phones thank us. Edges
+// only: the pre-event card re-decides this four times a second.
+let liveAsleep = true;
 function liveSleep(asleep) {
+  if (asleep === liveAsleep) return;
+  liveAsleep = asleep;
   const f = $('liveframe');
   if (f.src) f.contentWindow?.postMessage(asleep ? 'sleep' : 'wake', '*');
 }
-document.addEventListener('visibilitychange', () => liveSleep(document.hidden || tab !== 'live'));
+document.addEventListener('visibilitychange', () => renderPreLive());
+
+// ---------- LIVE: the pre-event hype card ----------
+// Before the outbreak there is nothing to follow, and a frozen map on a phone
+// reads as a broken stream. So LIVE opens on your own tale of the tape until
+// the show is genuinely on air (the map sleeps behind it through the lobby,
+// then wakes and buffers while the card rides out the pre-roll and tapes).
+
+// seconds of stream buffer still to fill — the broadcast delay runs from
+// START, so a phone at 15s has 15 seconds of nothing before its show begins
+function prerollLeft() {
+  if (!joined || lobby) return 0;
+  const liveEst = liveStream + (performance.now() - lastLocal);
+  return Math.max(0, Math.ceil((delayMs - liveEst) / 1000));
+}
+
+function buildPreLive() {
+  if (preBuilt === me) return;
+  preBuilt = me;
+  const r = roster[me] || null;
+  const name = (r && r.name) || names[me] || 'YOUR AGENT';
+  const slug = name.toLowerCase().replace(/\s+/g, '-');
+  const art = `/assets/hype-portraits/${encodeURIComponent(slug)}`;
+  const bars = r ? [['AGGRESSION', r.agg], ['LOYALTY', r.loy], ['LUCK', r.lck], ['COWARDICE', r.cwd]] : [];
+  const power = r ? r.agg + r.loy + r.lck + r.cwd : 0;
+  $('prelive').innerHTML =
+    `<div class="pl-fx"><div class="pl-burst"></div></div>` +
+    `<div class="pl-body">` +
+      `<div class="pl-chip">THE TALE OF THE TAPE</div>` +
+      `<div class="pl-port"><div class="pl-mono">${esc(name.slice(0, 1))}</div>` +
+        `<img src="${art}.jpg" onerror="this.remove()" alt="">` +
+        `<img class="pz" src="${art}-zombie.jpg" onerror="this.remove()" alt="">` +
+      `</div>` +
+      `<div class="pl-name" style="color:${r ? esc(r.color) : 'var(--toxic)'}">${esc(name)}</div>` +
+      (r && r.tag ? `<div class="pl-tag">${esc(r.tag)}</div>` : '') +
+      (bars.length ? `<div class="pl-bars">` + bars.map(([k, v]) =>
+        `<div class="pl-bar"><span>${k}</span><div class="pl-track">` +
+        `<div class="pl-fill" style="--w:${v}%"></div></div><b data-n="${v}">0</b></div>`).join('') +
+        `</div>` : '') +
+      (r ? `<div class="pl-power">⟨ POWER LEVEL ⟩<b data-n="${power}">0</b></div>` : '') +
+      (r && r.lore ? `<div class="pl-lore">${esc(r.lore)}</div>` : '') +
+    `</div>` +
+    `<div class="pl-scan"></div>` +
+    `<div class="pl-foot"><div class="pl-status" id="pl-status"></div>` +
+      `<div class="pl-sub" id="pl-sub"></div>` +
+      `<button class="pl-cta hidden" id="pl-cta"></button></div>`;
+  preStatus = preSub = '';
+  subAt = Math.random() * PRE_LINES.length | 0;
+}
+
+// (re)run the entrance and the stat count-ups, exactly like the TV card.
+// Hiding the tab cancels the CSS entrance, so coming back to LIVE replays the
+// whole thing — the count-up has to ride along or the bars refill under
+// numbers that already landed.
+let preRAF = 0;
+function playPreLive() {
+  const el = $('prelive');
+  el.classList.remove('play');
+  void el.offsetWidth;
+  el.classList.add('play');
+  el.scrollTop = 0;              // belt and braces against a stray focus scroll
+  const nums = [...el.querySelectorAll('[data-n]')];
+  const t0 = performance.now();
+  cancelAnimationFrame(preRAF);
+  const tick = t => {
+    if (!preOn) return;
+    const k = Math.min(1, Math.max(0, (t - t0 - 800) / 900));
+    for (const n of nums) n.textContent = Math.round(+n.dataset.n * (1 - (1 - k) ** 3));
+    if (k < 1) preRAF = requestAnimationFrame(tick);
+  };
+  preRAF = requestAnimationFrame(tick);
+}
+
+function renderPreLive(replay) {
+  const pre = prerollLeft();
+  const on = me !== null && !ended && (lobby || pregame || pre > 0);
+  if (on) buildPreLive();
+  if (on !== preOn) {
+    preOn = on;
+    $('prelive').classList.toggle('on', on);
+    replay = replay || on;
+  }
+  if (on && replay) playPreLive();
+  // the map only burns battery once it has something to show: dead asleep
+  // through the lobby, awake (and buffering) from START so it's warm when
+  // the card lifts
+  liveSleep(document.hidden || tab !== 'live' || (on && lobby));
+  if (!on) return;
+
+  let status, sub, warm = true;
+  if (pre > 0) {
+    status = `ON AIR IN :${String(pre).padStart(2, '0')}`;
+    sub = 'YOUR PHONE RUNS ON THE BROADCAST DELAY — NO SPOILERS';
+  } else if (pregame) {
+    status = '📼 THE TAPES ARE ROLLING';
+    sub = 'YOUR TAPE IS IN THE DECK — EYES ON THE STREAM';
+  } else {
+    const now = performance.now();
+    if (now - subAtT > 2600) { subAt = (subAt + 1) % PRE_LINES.length; subAtT = now; }
+    status = "STANDING BY — THE OUTBREAK HASN'T STARTED";
+    sub = PRE_LINES[subAt];
+    warm = false;
+  }
+  const st = $('pl-status'), sb = $('pl-sub'), cta = $('pl-cta');
+  if (status !== preStatus) {   // only on change — a repaint restarts the pulse
+    preStatus = status;
+    st.innerHTML = `<span class="pl-dot"></span>${esc(status)}`;
+    st.classList.toggle('warm', warm);
+  }
+  if (sub !== preSub) { preSub = sub; sb.textContent = sub; }
+
+  // the slate is only takeable in the lobby — nudge, then congratulate
+  const open = [...markets.values()].filter(bettable).length;
+  const mine = myBets.size;
+  if (lobby && open) {
+    cta.className = 'pl-cta';
+    cta.textContent = `PLACE YOUR SLATE — ${open} STILL OPEN`;
+  } else if (lobby && mine) {
+    cta.className = 'pl-cta done';
+    cta.textContent = `✓ YOUR SLATE IS IN — ${mine} SLIP${mine > 1 ? 'S' : ''} DOWN`;
+  } else {
+    cta.className = 'pl-cta hidden';
+  }
+}
+$('prelive').addEventListener('click', ev => {
+  if (ev.target.closest('#pl-cta')) switchTab('bets');
+});
 
 // the tap-to-bet banner over the map: live countdown, gone when the window
 // shuts (or the slip is already down)
@@ -708,6 +954,7 @@ function render() {
   renderStore();
   renderTabs();
   renderAgent();
+  renderPreLive();
 }
 
 // STORE — the whammy menu. Preview while the book runs (menu + on-pace
@@ -978,6 +1225,7 @@ $('tabs').addEventListener('click', ev => {
 setInterval(() => {
   tickClock();
   tickLiveBanner();
+  renderPreLive();     // pre-roll countdown + the rotating standby line
   // repaint countdown badges cheaply; a lock is a real transition (the card
   // leaves BETS, the badges change) so that one takes the full render
   let locked = false;
