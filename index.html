@@ -53,7 +53,10 @@
     #order .pk { color: var(--toxic); }
     #order b { color: var(--bone); font-weight: 400; }
 
-    #hint { bottom: 98px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
+    /* keybind crib sheet — operator furniture, never on stream. Kept in the
+       DOM (the keys all still work) but never painted; flip to `flex` here if
+       you're driving the rig blind and need the reminder back. */
+    #hint { display: none; bottom: 98px; left: 16px; font-size: 11px; color: #5c6b54; letter-spacing: .14em; }
 
     /* ---- the book: live-bet card ----
        Takes the minimap's corner (which stops drawing while a card is up).

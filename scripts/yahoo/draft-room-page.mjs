@@ -29,7 +29,15 @@ const short = (name) => {
   return parts.length > 1 ? `${parts[0][0]}. ${parts.slice(1).join(' ')}` : name;
 };
 const signed = (v, dp = 0) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dp)}`;
-const posline = (p) => `${p.pos}${p.pos_drafted}→${p.pos_finished ? p.pos + p.pos_finished : '?'}`;
+// Arrows come out of a font the phone actually has. Android's generic
+// monospace has no U+2192, so the browser hunts a fallback per glyph and the
+// arrow lands at some other font's size and baseline — the "→" renders huge,
+// or as tofu, mid-cell. ARROW pins it to a stack that always resolves and
+// normalises the size; posline() is the HTML form, poslineTxt() the plain one
+// for title="" attributes (which can't carry markup).
+const ARROW = '<span class="ar">→</span>';
+const poslineTxt = (p) => `${p.pos}${p.pos_drafted}→${p.pos_finished ? p.pos + p.pos_finished : '?'}`;
+const posline = (p) => `${p.pos}${p.pos_drafted}${ARROW}${p.pos_finished ? p.pos + p.pos_finished : '?'}`;
 // tint: alpha scales with |value|; capped so bone text stays readable
 const tint = (v) => v >= 0
   ? `rgba(90,255,124,${Math.min(0.30, v / 900).toFixed(3)})`
@@ -77,7 +85,7 @@ const seasonBoard = (season) => {
     const tds = order.map((m) => {
       const p = cell.get(`${m}:${r}`);
       if (!p) return '<td class="empty">—</td>';
-      const t = `#${p.pick} ${p.player} (${p.pos}) — ${p.points.toFixed(1)} pts, ${posline(p)}, ${signed(p.value, 1)} vs slot`;
+      const t = `#${p.pick} ${p.player} (${p.pos}) — ${p.points.toFixed(1)} pts, ${poslineTxt(p)}, ${signed(p.value, 1)} vs slot`;
       return `<td style="background:${tint(p.value)}" title="${esc(t)}">
         <b>${esc(short(p.player))}</b>
         <span class="mono">${posline(p)} <em class="${p.value >= 0 ? 'up' : 'dn'}">${signed(p.value)}</em></span></td>`;
@@ -102,12 +110,21 @@ const html = `<meta charset="utf-8">
     --toxic:#5aff7c; --amber:#ffb347; --amber-deep:#c97f1e; --blood:#ff4d42;
   }
   *{box-sizing:border-box}
+  /* Roboto/Noto Mono are named ahead of the generic so Android resolves a
+     font with the symbol coverage this page uses (→, −, ∪) instead of
+     scavenging one glyph at a time out of whatever it can find. */
   html,body{margin:0;background:var(--ink);color:var(--bone);
-    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono','Noto Sans Mono',monospace;
+    font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{padding:0 16px 64px}
   .wrap{max-width:1080px;margin:0 auto}
   .mono{font-variant-numeric:tabular-nums}
   .up{color:var(--toxic)} .dn{color:var(--blood)}
+  /* the arrow, from a font every phone ships, sized to sit in the line. The
+     board-cell selector is repeated because the .board td span rule below
+     outranks a bare .ar and would drop every arrow onto a line of its own. */
+  .ar,.board td span.ar{display:inline;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
+    font-size:.85em;line-height:1;padding:0 .18em;color:var(--faint);vertical-align:1%}
   header{margin:0 -16px 26px;padding:34px 16px 22px;border-bottom:1px solid var(--line);
     background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(90,255,124,.025) 3px 4px),var(--panel)}
   header .eyebrow{font-size:10px;letter-spacing:.28em;color:var(--amber)}
@@ -121,7 +138,8 @@ const html = `<meta charset="utf-8">
   .tile .t{font-size:10px;letter-spacing:.2em;color:var(--amber)}
   .tile .n{font-size:30px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
   .tile .c{color:var(--dim);font-size:12px}
-  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   table{border-collapse:collapse;width:100%}
   td,th{padding:6px 9px;text-align:left;white-space:nowrap;font-weight:400}
   thead th{font-size:10px;letter-spacing:.14em;color:var(--dim);border-bottom:1px solid var(--line)}
@@ -144,19 +162,35 @@ const html = `<meta charset="utf-8">
   .card h4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
   .card .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:2.5px 0;color:var(--dim)}
   .card .row b{color:var(--bone);font-weight:400;text-align:right}
+  /* on a narrow phone the label gives ground first — the number never clips */
+  .card .row>span{min-width:0;overflow-wrap:anywhere}
+  .card .row>b{flex:0 0 auto}
   .card .sig{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--dim)}
   .card .sig div{padding:2px 0}
   .note{color:var(--faint);font-size:12px;margin-top:10px;max-width:70ch}
   footer{margin-top:48px;color:var(--faint);font-size:11px;letter-spacing:.14em}
+
+  /* the phone is the primary rig for this page — tighten the gutters, give the
+     wide tables back the pixels, and keep every value legible at arm's length */
+  @media (max-width:600px){
+    body{padding:0 12px 56px}
+    header{margin:0 -12px 20px;padding:26px 12px 18px}
+    header .eyebrow{font-size:9.5px;letter-spacing:.22em}
+    h2{margin:30px 2px 10px}
+    td,th{padding:7px 8px}
+    .lead .bar{width:88px}
+    .tiles,.cards{gap:8px}
+    .tile{padding:12px 14px}
+    .tile .n{font-size:26px}
+    .card .row{font-size:12px}
+    footer{margin-top:36px;letter-spacing:.1em}
+  }
 </style>
 <div class="wrap">
 <header><div class="wrap">
   <div class="eyebrow">TOMS RIVER EBS — QUARANTINE RECORDS DIVISION</div>
   <h1>THE DRAFT ROOM</h1>
-  <p>Draft forensics, ${seasons[0]}–${seasons.at(-1)}. Every pick, what it cost, and what it
-  actually returned — in this league's scoring. A pick's <b>vs&nbsp;slot</b> number is season
-  points minus what that draft slot should return (the average season of the Nth-best finisher
-  at the position). <span class="dn">Red is a body.</span> <span class="up">Green got away with it.</span></p>
+  <p>${seasons[0]}–${seasons.at(-1)}</p>
 </div></header>
 
 <h2>Exhibits A–C</h2>
@@ -178,10 +212,12 @@ const html = `<meta charset="utf-8">
 <div class="scroll"><table class="lead">
   <thead><tr><th>Manager</th><th>vs league avg</th><th></th><th>rd 1–3 hits</th><th>Signature bust</th><th>Signature steal</th></tr></thead>
   <tbody>${board.map((m) => {
-    const w = Math.abs(m.vs_avg) / maxAbs * 72;
+    // percentages, not pixels: the bar track narrows on a phone and the fills
+    // have to narrow with it (50% is the zero line, 48% the longest reach)
+    const w = Math.abs(m.vs_avg) / maxAbs * 48;
     const bar = m.vs_avg >= 0
-      ? `<b style="left:75px;width:${w.toFixed(0)}px;background:var(--toxic)"></b>`
-      : `<b style="left:${(75 - w).toFixed(0)}px;width:${w.toFixed(0)}px;background:var(--blood)"></b>`;
+      ? `<b style="left:50%;width:${w.toFixed(1)}%;background:var(--toxic)"></b>`
+      : `<b style="left:${(50 - w).toFixed(1)}%;width:${w.toFixed(1)}%;background:var(--blood)"></b>`;
     const bu = m.draft.biggest_bust, st = m.draft.biggest_steal;
     return `<tr>
       <td class="mg"><i style="background:${simColor(m.key)}"></i>${esc(sim(m.key))}</td>
@@ -198,13 +234,13 @@ the league average. "Hits" = round 1–3 picks that met or beat their slot.</p>
 
 <h2>💥 Hall of Busts</h2>
 <div class="scroll"><table>
-  <thead><tr><th>Manager</th><th>Season</th><th>Rd</th><th>Player</th><th>Taken→Finish</th><th>Pts</th><th>vs slot</th></tr></thead>
+  <thead><tr><th>Manager</th><th>Season</th><th>Rd</th><th>Player</th><th>Taken${ARROW}Finish</th><th>Pts</th><th>vs slot</th></tr></thead>
   <tbody>${hallRows(hist.hall_of_busts)}</tbody>
 </table></div>
 
 <h2>💎 Hall of Steals</h2>
 <div class="scroll"><table>
-  <thead><tr><th>Manager</th><th>Season</th><th>Rd</th><th>Player</th><th>Taken→Finish</th><th>Pts</th><th>vs slot</th></tr></thead>
+  <thead><tr><th>Manager</th><th>Season</th><th>Rd</th><th>Player</th><th>Taken${ARROW}Finish</th><th>Pts</th><th>vs slot</th></tr></thead>
   <tbody>${hallRows(hist.hall_of_steals)}</tbody>
 </table></div>
 
@@ -217,11 +253,6 @@ names taken in four or more of the five seasons, ranked by how violently they sw
       <b class="mono">${posline(p)} <span class="${p.value >= 0 ? 'up' : 'dn'}">${signed(p.value)}</span></b></div>`).join('')}
   </div>`).join('')}
 </div>
-
-<h2>The boards</h2>
-<p class="note" style="margin-top:0">Columns follow that year's round-1 order. Hover any pick
-for the full line. Tint deepens with the size of the hit or the crime.</p>
-${seasons.map(seasonBoard).join('')}
 
 <h2>Rap sheets</h2>
 <div class="cards">${board.map((m) => {
@@ -240,6 +271,9 @@ ${seasons.map(seasonBoard).join('')}
   </div>`;
 }).join('')}
 </div>
+
+<h2>The boards</h2>
+${seasons.map(seasonBoard).join('')}
 
 <footer>OUTBREAK NIGHT · TR FANTASY FOOTBALL · DRAFT FORENSICS ${seasons[0]}–${seasons.at(-1)} ·
 FINISH RANKS VS DRAFTED ∪ LEAGUE TOP 200 · GENERATED ${new Date().toISOString().slice(0, 10)}</footer>

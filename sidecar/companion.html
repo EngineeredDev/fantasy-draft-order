@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>OUTBREAK NIGHT · TOMS RIVER MUTUAL</title>
+<title>OUTBREAK NIGHT · TR FANTASY FOOTBALL</title>
 <style>
   /* The show's grammar: amber owns betting, toxic green = living/wins,
      blood red = losses only, swampy night neutrals everywhere else. */
@@ -31,11 +31,17 @@
   #status b{color:var(--toxic);font-weight:400}
 
   .how{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
-    padding:10px 12px;margin:10px 0}
-  .how .t{font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:6px}
-  .how ul{margin:0;padding-left:16px;font-size:12px}
-  .how li{margin:3px 0}
+    padding:12px 14px;margin:10px 0}
+  .how .t{font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:10px}
+  .how ul{margin:0;padding-left:18px;font-size:12px;line-height:1.55}
+  .how li{margin:11px 0;padding-left:2px}
+  .how li:first-child{margin-top:0}
+  .how li:last-child{margin-bottom:0}
   .how li::marker{color:var(--amber)}
+
+  /* arrows out of a font every phone actually ships — Android's generic
+     monospace has no U+2192/U+2197 and scavenges a mismatched fallback */
+  .ar,a.lnk .a{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif}
 
   h2{font-size:11px;letter-spacing:.2em;color:var(--amber);margin:20px 2px 8px;
     display:flex;align-items:center;gap:10px;text-transform:uppercase}
@@ -277,8 +283,6 @@
     padding:10px 12px;margin:10px 0;font-size:12px;color:var(--dim)}
   .storebar b{color:var(--amber)}
   .storebar.go{border-color:var(--amber-deep)}
-  .storebar .pace{margin-top:6px;font-size:11px}
-  .storebar .pace.ok{color:var(--toxic)} .storebar .pace.warn{color:var(--blood)}
   .item{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--panel);
     padding:12px;margin:9px 0;overflow:hidden}
   .item .price{font-size:18px;font-weight:800;color:var(--amber)}
@@ -307,7 +311,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="who"><div class="t">TOMS RIVER MUTUAL</div><div class="n" id="who">CONNECTING…</div></div>
+    <div class="who"><div class="t">TR FANTASY FOOTBALL</div><div class="n" id="who">CONNECTING…</div></div>
     <div class="bal"><div class="v"><span id="bal">–</span> <small>🧠</small></div><div class="d" id="bald"></div></div>
   </header>
   <div id="status">JOINING THE BROADCAST…</div>
@@ -385,7 +389,7 @@ const PRE_LINES = [
   'TESTING THE EMERGENCY SIRENS',
 ];
 // the whammy store: sealed = event final, redemptions open. Before the seal
-// the STORE tab is the inactive preview (menu + on-pace check).
+// the STORE tab is the inactive preview — the menu with no buttons on it.
 let sealed = false, eligible = [], redemptions = [], whammies = [];
 let confirmItem = null;        // two-tap redeem: item id awaiting the confirm tap
 let landed = false;            // first welcome may land the app on the store
@@ -645,7 +649,7 @@ function apply(m) {
         }
         if (e.why === 'stash') toast(`🧠 ${names[e.i] ?? '?'}’s agent found a BRAIN STASH (+${e.d})`);
         if (e.why === 'pity' && e.i === me) toast('⚡ REANIMATED — the house tops you back to 20');
-        if (e.why === 'bonus' && e.i === me) toast(`💰 SLATE PLAYED — the house stakes you +${e.d} for the live book`);
+        if (e.why === 'bonus' && e.i === me) toast(`💰 BETS PLACED — the house stakes you +${e.d} for the live book`);
       }
       return true;
     }
@@ -690,9 +694,9 @@ function renderHeader() {
     : over
     ? (winner ? `THAT’S THE SHOW — <b>${champ}</b> PICKS FIRST.` : 'THAT’S THE SHOW — THE ORDER IS SET.')
     : lobby
-    ? 'PRE-EVENT — the slate is <b>OPEN</b>. Locks when the show starts.'
+    ? 'PRE-EVENT — the betting book is <b>OPEN</b>. Locks when the show starts.'
     : ended ? 'THE PICKS ARE LOCKED — the finale is still on the stream.'
-    : pregame ? 'HYPE TAPES ROLLING — outbreak imminent. Slate is locked.'
+    : pregame ? 'HYPE TAPES ROLLING — outbreak imminent. The betting book is locked.'
     : 'LIVE — watch the stream for markets. Delay-synced: no spoilers here.';
 }
 
@@ -981,15 +985,15 @@ function renderPreLive(replay) {
   }
   if (sub !== preSub) { preSub = sub; sb.textContent = sub; }
 
-  // the slate is only takeable in the lobby — nudge, then congratulate
+  // the pre-event bets are only takeable in the lobby — nudge, then congratulate
   const open = [...markets.values()].filter(bettable).length;
   const mine = myBets.size;
   if (lobby && open) {
     cta.className = 'pl-cta';
-    cta.textContent = `PLACE YOUR SLATE — ${open} STILL OPEN`;
+    cta.textContent = `PLACE YOUR BETS — ${open} STILL OPEN`;
   } else if (lobby && mine) {
     cta.className = 'pl-cta done';
-    cta.textContent = `✓ YOUR SLATE IS IN — ${mine} SLIP${mine > 1 ? 'S' : ''} DOWN`;
+    cta.textContent = `✓ YOUR BETS ARE IN — ${mine} SLIP${mine > 1 ? 'S' : ''} DOWN`;
   } else {
     cta.className = 'pl-cta hidden';
   }
@@ -1034,7 +1038,7 @@ function render() {
 function renderInfo() {
   const live = [
     'Everyone starts with <b>100 brains</b>. Bet them on the outbreak.',
-    'Play the pre-event slate and the house stakes you <b>+50</b> live brains at kickoff.',
+    'Place a pre-event bet and the house stakes you <b>+50</b> live brains at kickoff.',
     'At the draft, brains buy <b>whammies</b> — the <b>STORE</b> tab has the menu. Cheapest is <b>150</b>.',
     'No bets, or finish at 100 or under → the whammy store stays locked.',
     'Go broke and the house <b>reanimates</b> you with 20. Keep playing.',
@@ -1049,51 +1053,22 @@ function renderInfo() {
     'Redemptions are unlimited — anything your brains cover, as often as you like. ADAM enforces.',
   ];
   const post = postShow();
+  // the paperwork rides here too — INFO is the one tab that always exists, so
+  // it's the only place the league's other pages are findable before a show
   $('infobox').innerHTML = `<div class="how"><div class="t">${
     post ? 'WHAT HAPPENS NOW' : 'HOW THIS WORKS'}</div><ul>${
-    (post ? after : live).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    (post ? after : live).map(x => `<li>${x}</li>`).join('')}</ul></div>`
+    + leagueHtml();
 }
 
-// STORE — the whammy menu. Preview while the book runs (menu + on-pace
-// check), the live redemption checklist once the producer seals the night.
+// STORE — the whammy menu, and nothing else. The prices, the REDEEM buttons
+// and their absence say everything the explainer card used to; the rules that
+// gate it live on INFO.
 function renderStore() {
   const bal = me !== null ? (balances[me] ?? 0) : 0;
   const canBuy = sealed && me !== null && !!eligible[me];
   const mine = new Map();          // item -> my redeemed count
   for (const r of redemptions) if (r.mgr === me) mine.set(r.item, (mine.get(r.item) || 0) + 1);
-
-  let bar;
-  if (!sealed) {
-    // the same gate reads as a forecast during the show and as a verdict after
-    const done = postShow();
-    const pace = me === null ? ''
-      : eligible[me]
-        ? `<div class="pace ok">${done
-            ? "You finished above 100 with slips down — you're in the moment the book is sealed."
-            : "You're ON PACE — bets down and above 100. Keep it there."}</div>`
-        : hasBet[me]
-          ? `<div class="pace warn">⚠ ${done
-            ? 'You finished at 100 or under. The outbreak keeps the change.'
-            : 'At 100 or under the store never opens. Climb.'}</div>`
-          : `<div class="pace warn">⚠ ${done
-            ? "You never placed a bet. No bets, no whammies — that was the rule."
-            : "You haven't bet. No bets, no whammies — that's the rule."}</div>`;
-    bar = done
-      ? `<div class="storebar">THE STORE IS DARK — it opens when the producer <b>seals the book</b>
-        at the draft. The menu below is what your brains will buy.${pace}</div>`
-      : `<div class="storebar">THE STORE IS DARK — it opens when the book is sealed after the
-        outbreak. Bet the show, finish above <b>100</b>, and this page becomes your draft-night
-        menu.${pace}</div>`;
-  } else if (me === null) {
-    bar = `<div class="storebar">The store is open — for managers. Spectators can window-shop.</div>`;
-  } else if (!eligible[me]) {
-    bar = `<div class="storebar">🔒 The store never opened for you — ${hasBet[me]
-      ? 'you finished at 100 or under. The outbreak keeps the change.'
-      : 'you never placed a bet. Everyone warned you.'}</div>`;
-  } else {
-    bar = `<div class="storebar go">🥃 <b>REDEEM AT WILL</b> — tap twice to buy. Unlimited:
-      anything your brains cover, as often as you like. ADAM enforces.</div>`;
-  }
 
   const items = whammies.map(w => {
     const owned = mine.get(w.id) || 0;
@@ -1124,11 +1099,11 @@ function renderStore() {
       }).join('') + `</div>`
     : '';
 
-  $('storebox').innerHTML = `${bar}<h2>The whammy store</h2>${items}${led}`;
+  $('storebox').innerHTML = `<h2>The whammy store</h2>${items}${led}`;
 }
 
-// BETS — everything still takeable: the live window while it's open, the pre
-// slate while the lobby lasts. A market nobody can bet anymore just leaves.
+// BETS — everything still takeable: the live window while it's open, the
+// pre-event book while the lobby lasts. A market nobody can bet anymore leaves.
 function renderBets() {
   const all = [...markets.values()];
   const liveM = all.filter(m => m.kind === 'live' && m.status === 'open'
@@ -1146,9 +1121,10 @@ function renderBets() {
     if (podium.length) html += `<h2>The headliners — call your shots</h2>${podium.map(marketCard).join('')}`;
     if (personal.length) html += `<h2>Your number</h2>${personal.map(marketCard).join('')}`;
     if (props.length) html += `<h2>Prop bets</h2>${props.map(marketCard).join('')}`;
-    // what all this is FOR — a storefront window next to the slate
+    // what all this is FOR — a storefront window next to the betting book
     if (!sealed) html += `<div class="storebar go" data-goto-store style="cursor:pointer">🥃
-      <b>THE WHAMMY STORE</b> — what your winnings buy at the draft. Browse the menu →</div>`;
+      <b>THE WHAMMY STORE</b> — what your winnings buy at the draft. Browse the menu
+      <span class="ar">→</span></div>`;
   } else if (!liveM.length) {
     html = `<div class="empty">${postShow()
       ? 'The book is closed — ORDER and BOOK have your night.'
@@ -1409,12 +1385,13 @@ setInterval(() => {
     }
   });
   if (locked) render();
-  if (winner) void probeLeague();     // self-throttled; only re-renders on a change
+  void probeLeague();     // self-throttled; only re-renders on a change
 }, 250);
 
 // /b/<token>/store deep-links straight into the store view
 if (deepStore) switchTab('store');
 renderInfo();     // the rules are readable before the socket is
+void probeLeague();     // ...and so are the league's other pages
 
 connect();
 </script>
