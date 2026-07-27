@@ -812,9 +812,18 @@ we rethink before investing further.
         change, and it's 251 KB against this page's 4.5 MB of inlined
         portraits. Where the finished page lives after draft night (a bucket,
         most likely) is an open hosting question, not a repo one.
-  - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
-        the companion at a real 15s delay against Twitch (LIVE tab: decide
-        how the game client is served off-LAN — vite is dev-only)
+  - [x] ~~cloudflared tunnel or Railway deploy (Matt undecided)~~ → **Railway,
+        decided + deployed 2026-07-27** (project `outbreak-night`). The
+        one-origin hosting fix: sidecar serves `dist/` + `assets/` on its own
+        port (wss + page + art, no mixed content, LIVE-tab iframe same-origin);
+        `PRODUCER_KEY` gates `?role=producer` and floors public viewers at the
+        spoiler buffer; Dockerfile + `railway up --no-gitignore` +
+        `.railwayignore` (the gitignored licensed assets ship by upload, never
+        via git; secrets/book excluded). Book + recaps on the `/data` volume
+        (`BOOK_FILE`/`RECAP_DIR`). Run artifacts → Railway bucket is P1
+        (finish-line.md 5½), after the dress test.
+  - [ ] dress-test the companion at a real 15s delay against Twitch, from the
+        deployed rig (full voices — the owed dress rehearsal)
 - [ ] **Phase 6 — Production & dress rehearsal**
   - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
         data layer (real records/rivalries) done via the Yahoo seeding
@@ -844,6 +853,26 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-27 (hosting: Railway, and the one-origin fix that made it possible)** —
+  Matt picked Railway over the cloudflared tunnel for the deployed rehearsal (public
+  URL, bought a domain to wire later). The blocker was never Railway — it was the
+  three problems finish-line.md named: client never served, `ws://` + `:5173`
+  hardcodes, mixed-content iframe. Fixed as one stage: the sidecar serves `dist/`
+  (vite `assetsDir` moved to `/bundle/` — `/assets/` belongs to the art) and
+  `assets/` off its one port; the client's socket URL derives from the page origin
+  (wss under https, `?ws`/vite-dev fallbacks intact); the companion LIVE iframe
+  HEAD-probes `/` and goes same-origin when the server has a build (vite fallback
+  otherwise). Deploy path: `railway up --no-gitignore` + `.railwayignore` because
+  `assets/` is gitignored on license grounds — a git-based deploy can never work;
+  the ignore file is the security gate (.env, Yahoo tokens, real book all listed).
+  Volume at `/data` (NOT `/app/data` — volumes aren't overlays and would shadow the
+  committed `data/`), `BOOK_FILE`/`RECAP_DIR` pointed at it. New with the public
+  URL: `PRODUCER_KEY` demotes keyless producer joins AND floors every non-producer
+  delay at the spoiler buffer (a delay-0 obs view reads the future off the live
+  edge and beats the phone locks — LAN trust doesn't survive a public URL). Matt's
+  budget call: the deployed rehearsal is the full dress, real voices (~25k EL,
+  show month refills Aug 19). Run artifacts → bucket filed as P1 (finish-line 5½).
 
 - **2026-07-27 (the artifact page was the wrong half of a two-half job)** — The
   audit filed the post-show page as a zero-risk, build-it-whenever item: "generated

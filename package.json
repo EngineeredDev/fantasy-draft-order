@@ -7,6 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "sidecar": "node --env-file-if-exists=.env sidecar/server.ts",
+    "deploy:railway": "railway up --no-gitignore -d",
     "check": "tsc --noEmit && tsc -p sidecar --noEmit && tsc -p src/sim --noEmit && node scripts/check-sim-purity.mjs",
     "sim:smoke": "node scripts/sim-smoke.mjs",
     "odds:sim": "node scripts/odds/simulate.mjs",

@@ -132,7 +132,31 @@ which moves the death-cause mix, and horde-dominant deaths is a design pillar
 **Gate.** Any of these needs `sim-smoke` extended with a death-cause-mix
 assertion first — `ideas.md:112-116` already says so.
 
-### 5. Lore assist — turn Matt's homework into editing
+### 5½. Run artifacts to a Railway bucket — P1, after the dress rehearsal
+
+**Why.** (Matt, 2026-07-27, at the hosting call.) The night's outputs — the
+recap dump in `RECAP_DIR`, the sealed `book.json`, its `book:reset`/`book:nuke`
+backups — live on the Railway volume. The volume already survives restarts and
+redeploys, so this is NOT about pod churn; it's about the two failure modes the
+volume can't cover (volume/service deletion, human `book:nuke` regret) plus a
+place the rendered recap page can live with a shareable URL. Railway buckets
+are S3-compatible object storage with per-bucket credentials.
+
+**Shape.** Small and off the critical path, in `sidecar/` or a script:
+- Create bucket `outbreak-archive` (`railway bucket` / dashboard), inject its
+  credentials as service vars.
+- A `sidecar/archive.ts` hook mirroring `Recap.write()`'s output + the current
+  `book.json` to the bucket (S3 PUT, no SDK needed — a signed fetch is ~40
+  lines, or use the bucket's credentials with any S3 lib). Fire-and-forget
+  with the same "never throw through the ShowRunner" wrapper as the recap.
+- `npm run recap:page` learns to read from the bucket when not on the box.
+- Optional last step: the rendered `the-night-of-<date>.html` uploaded too,
+  public-read, so the group-chat link outlives everything.
+
+**Gate.** After hosting + dress rehearsal prove the volume flow; before draft
+night (the one night the data is irreplaceable).
+
+### 6. Lore assist — turn Matt's homework into editing
 
 **Why.** Five TODOs sit open in `sidecar/lore.md:265-279` (Mark trade specifics,
 which Star Wars premiere MARTIN wore the Jar Jar costume to, this year's

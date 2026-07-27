@@ -627,9 +627,11 @@ class Host {
             log(`redeem: ${MANAGERS[client.mgr].name} bought ${msg.item} — balance ${this.book.balance(client.mgr)}`);
           }
         } else if (msg.t === 'cmd') {
-          // START is open to every joined view — the whole rig is localhost
-          // and it's a no-op once the show is live. The rest stays producer.
-          if (msg.cmd !== 'start' && client.role !== 'producer') return;
+          // START is open to every joined view on a trusted (local/LAN) rig —
+          // it's a no-op once the show is live. A key-guarded public rig
+          // can't afford that: a stray visitor pressing START ignites the
+          // real LLM + TTS spend, so there even START stays producer-only.
+          if ((msg.cmd !== 'start' || PRODUCER_KEY) && client.role !== 'producer') return;
           this.command(msg, client.role);
         }
       } catch (err) {
