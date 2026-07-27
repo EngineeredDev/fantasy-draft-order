@@ -893,6 +893,28 @@ we rethink before investing further.
         companion is a separate call.
   - [ ] dress-test the companion at a real 15s delay against Twitch, from the
         deployed rig (full voices — the owed dress rehearsal)
+  - [x] Walls block sight, pursuit uses the door (2026-07-27, commit 9e9b203):
+        Matt caught zombies and survivors detecting each other THROUGH building
+        walls and standing pinned against the siding trying to reach something
+        unreachable. Sim-only fix: `hasLOS` in town.ts (segment vs the same
+        wall rects physics uses, precomputed as `POI_WALLS`; door gaps are
+        naturally see-through) gates ordinary walker sight, agent threat
+        perception (think/flee/ally reads), pvp+pact perception, bites and
+        attacks — while the siren, the anti-stall scent and breach targeting
+        stay deliberately all-knowing (they are pacing valves, not eyes). When
+        something IS known behind a wall, `approachPoint` — the shared
+        route-to-the-entrance primitive, replacing agentSys's nearest-door
+        routePoint — steers chase, noise pursuit, fight approach and indoor
+        panic at a standoff point outside the best doorway, rounding building
+        corners hop-by-hop when the door is on the far side (first cut aimed
+        at the raw door point and just recreated the wall-pin one level out).
+        Emergent win: holing up indoors genuinely hides you now, until the
+        horde files in through the door. Verified: scenario probe (no
+        through-wall acquire; forced-target zombie enters via door in ~3s from
+        the doorless side and bites inside; indoor agent stays calm), checks,
+        ~10 sim-smoke runs in band. NOTE: sim-smoke's spawn-gap assert flakes
+        ~1/10 on baseline too, and funnel-in sits one notch above the observed
+        floor of both old and new code — rerun before diagnosing either.
 - [ ] **Phase 6 — Production & dress rehearsal**
   - [ ] Lore inside-jokes layer (TODO sections in sidecar/lore.md) — needs Matt;
         data layer (real records/rivalries) done via the Yahoo seeding
