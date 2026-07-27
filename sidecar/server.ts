@@ -728,6 +728,27 @@ class Host {
     }
     const headOnly = req.method === 'HEAD';
     if (req.method === 'GET' || headOnly) {
+      // the producer's link sheet: every manager's magic link, as
+      // clipboard-ready JSON — no log spelunking. Computed fresh from the
+      // live book, so token rotation (book:nuke) can't leave a stale file
+      // behind. The links ARE betting identities, so on a key-guarded rig
+      // the sheet demands the same key as the controls.
+      if (url === '/links') {
+        const q = new URLSearchParams((req.url ?? '').split('?')[1] ?? '');
+        if (PRODUCER_KEY && q.get('key') !== PRODUCER_KEY) {
+          res.writeHead(404, { 'content-type': 'text/plain' });
+          res.end('nothing here but walkers');
+          return;
+        }
+        const proto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0] === 'https' ? 'https' : 'http';
+        const base = `${proto}://${req.headers.host ?? `localhost:${PORT}`}`;
+        const links = this.book.tokens()
+          .sort((a, b) => a.mgr - b.mgr)
+          .map(({ token, mgr }) => ({ manager: MANAGERS[mgr].name, url: `${base}/b/${token}` }));
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(links, null, 2));
+        return;
+      }
       // the league reports. /draft-room = the committed draft-crimes page;
       // /recap = the newest night page recap:page rendered into LORE_DIR —
       // explicit routes on purpose: the rest of data/ (dossiers, almanac,
