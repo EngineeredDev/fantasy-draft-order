@@ -104,21 +104,22 @@ export class AgentView {
   }
 
   // name + bars, counter-scaled against the camera so a wide shot stays legible;
-  // ls=1 reproduces the classic layout (name -52, hp -47, st -44, 22px bars)
+  // ls=1 reproduces the classic layout (name -52, hp -47, st -44, 22px bars).
+  // Resize through setSize, never by assigning .width: a bare assignment leaves
+  // _displayOrigin at its build-time 22×3 half-extents, and the renderer draws
+  // from that origin — so every bar slid right of and below its agent as ls grew
   layoutLabels(ls: number) {
     const a = this.a;
     const yb = a.y - 38;
     this.nameText.setScale(ls).setPosition(a.x, yb - 14 * ls);
     if (a.state === 'dead') return;
     const w = 22 * ls;
-    this.hpBg.setPosition(a.x, yb - 9 * ls);
-    this.hpBg.width = w; this.hpBg.height = 3 * ls;
-    this.hpBar.width = Math.max(0, w * a.hp / 100);
-    this.hpBar.height = 3 * ls;
-    this.hpBar.setPosition(a.x - w / 2 + this.hpBar.width / 2, yb - 9 * ls);
-    this.stBar.width = Math.max(0, w * a.stamina / 100);
-    this.stBar.height = 2 * ls;
-    this.stBar.setPosition(a.x - w / 2 + this.stBar.width / 2, yb - 6 * ls);
+    this.hpBg.setSize(w, 3 * ls).setPosition(a.x, yb - 9 * ls);
+    // fills grow from the left edge of the track, so the track stays centred
+    const hw = Math.max(0, w * a.hp / 100);
+    this.hpBar.setSize(hw, 3 * ls).setPosition(a.x - w / 2 + hw / 2, yb - 9 * ls);
+    const sw = Math.max(0, w * a.stamina / 100);
+    this.stBar.setSize(sw, 2 * ls).setPosition(a.x - w / 2 + sw / 2, yb - 6 * ls);
   }
 }
 

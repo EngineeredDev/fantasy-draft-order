@@ -580,7 +580,8 @@ export class OutbreakScene extends Phaser.Scene {
     // labels counter-scale once the camera zooms below 1× — a wide shot where
     // you can't tell who anyone is defeats the point of a wide shot. They also
     // grow toward the full-town wide: 0.9× type was legible on the old map,
-    // but WIDE_ZOOM shrank with the bigger map and turned it to mush
+    // but WIDE_ZOOM shrank with the bigger map and turned it to mush. Keep the
+    // ramp gentle — past ~1.15× the tags out-bulk the sprites they belong to
     const z = this.cameras.main.zoom;
     if (MOBILE) {
       // fixed zoom → one fixed counter-scale: names land ~11 CSS px on any
@@ -588,7 +589,7 @@ export class OutbreakScene extends Phaser.Scene {
       this.labelScale = 1.25 / z;
     } else {
       const wideness = Phaser.Math.Clamp((0.9 - z) / (0.9 - WIDE_ZOOM), 0, 1);
-      this.labelScale = Math.max(1, (0.9 + 0.45 * wideness) / z);
+      this.labelScale = Math.max(1, (0.9 + 0.25 * wideness) / z);
     }
     for (const v of this.views) v.sync(w.simNow, this.labelScale);
     for (const v of this.zViews.values()) v.sync(w.simNow, this.labelScale);
