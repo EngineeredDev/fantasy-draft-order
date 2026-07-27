@@ -256,6 +256,19 @@ we rethink before investing further.
         https://claude.ai/code/artifact/b213b934-2bff-4b95-ad7b-08ea95012072
         CAVEAT for the booth: season totals ≠ "points while rostered" — a
         bust is a draft-day crime, never "carried him to the playoffs".
+  - [x] Lore corrections (2026-07-27, Matt): JOSH is the league's MAYOR, not
+        the bard — he makes friends with everybody, talks to everybody,
+        always knows everybody (supersedes the "bard" framing above; the
+        preamble authorship is still his). Bamboo is PAST TENSE: ADAM and
+        BIG HUT *used to* own it, the bar no longer exists — never "Adam's
+        bar," never present-tense ownership. Applied to `sidecar/lore.md`,
+        JOSH's tale-of-the-tape tag in `src/data/managers.ts` (THE MAYOR OF
+        TOMS RIVER) and his hype-tape line in `data/hype-tapes.json` — that
+        one line is now a TTS cache miss and gets voiced live at pregame
+        (every other line still hits the cache). NOTE: do NOT re-run
+        `scripts/audio/pregen-broadcast.mjs` to warm it — that script
+        rewrites hype-tapes.json from a fresh LLM pass and would discard the
+        hand edit.
 - [x] **Voice acting, SFX & score — the broadcast gets real audio (2026-07-19, Matt provided ELEVENLABS_API_KEY + OPENROUTER_API_KEY)**
   - [x] Casting (Matt's calls: classic-NFL-booth texture; all three extra
         roles; full score; sharp-but-loving roast level): BRICK = Matt's

@@ -38,7 +38,7 @@ export const MANAGERS: Manager[] = [
   { name: 'J-MART', yahoo: 'j-mart',           c1: 0xe07a7a, c2: 0xad5151, hc: 24, agg: 61, loy: 61, lck: 69, cwd: 59,
     tape: { tag: 'THE COMMISSIONER', lore: '14 SEASONS · 92–95 · ZERO RINGS · STILL IN CHARGE' } },
   { name: 'JOSH',   yahoo: 'josh sternlieb',   c1: 0xc977c9, c2: 0x9a4f9a, hc: 10, agg: 39, loy: 72, lck: 14, cwd: 84,
-    tape: { tag: 'THE BARD OF TOMS RIVER', lore: 'AUTHOR OF THE MARK SWINDLE · 90–97 CAREER' } },
+    tape: { tag: 'THE MAYOR OF TOMS RIVER', lore: 'AUTHOR OF THE MARK SWINDLE · 90–97 CAREER' } },
   { name: 'BIG HUT', yahoo: 'Bryan',           c1: 0xd98a4a, c2: 0xa8642e, hc: 5,  agg: 25, loy: 77, lck: 52, cwd: 57,
     tape: { tag: 'THE PATRIARCH', lore: '14 SEASONS · ZERO RINGS · THE BOY HAS THREE' } },
   { name: 'MATT',   yahoo: 'Matthew',          c1: 0x6db3d9, c2: 0x4a86ad, hc: 8,  agg: 54, loy: 63, lck: 82, cwd: 18,

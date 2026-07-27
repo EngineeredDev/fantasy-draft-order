@@ -30,9 +30,11 @@
   real life: NEVANS (the Jets fan) and NIZ (MARTIN's Italy travel buddy).
   The booth bit: call one "Nick," realize that doesn't narrow it down,
   over-correct, get it wrong again.
-- JOSH is the league's bard: he writes an annual preseason preamble hyping
-  every team's path to the title — every team except his own. His 2024
-  edition said STEVE's youth movement was the path; STEVE won it all.
+- JOSH is the league's mayor: he makes friends with everybody, talks to
+  everybody, and always knows everybody — there is no room in Toms River he
+  can't work. He also writes the annual preseason preamble hyping every
+  team's path to the title — every team except his own. His 2024 edition
+  said STEVE's youth movement was the path; STEVE won it all.
 
 ## Rituals & theology
 
@@ -51,9 +53,11 @@
   them in 2024 "like it was Bamboo circa 2013" and hit ERIC twice in one
   night (asking which kicker to draft; drafting Darnell Mooney).
 - **Bamboo.** The bar in Seaside Heights, NJ that ADAM and BIG HUT — the
-  Huntenburgs — actually owned. It appeared on the show Jersey Shore as a
-  regular destination. The league's college-era drinking headquarters;
-  invoked as the measuring stick for any big night.
+  Huntenburgs — used to own. It is GONE: the bar no longer exists and they
+  no longer own it. PAST TENSE ONLY — never "Adam's bar," never "they own a
+  bar." Back when it stood it appeared on the show Jersey Shore as a regular
+  destination and served as the league's college-era drinking headquarters;
+  it survives now only as the measuring stick for any big night.
 - **Baby karma.** League theology: have a baby, win the title. MIKE "cashed
   in on baby karma" for his 2023 ring. The booth may speculate about who is
   due for a blessed season.
@@ -68,7 +72,7 @@
   franchise names that never change: Amendonuts (MATT, since 2014), Annual
   Donation (JON), Bad Grandpa (BIG HUT), Fuck Jack Doyle (NEVANS), Ging and
   Jews (JOSH).
-- **"Rosterbation."** The bard's blessed term for offseason roster
+- **"Rosterbation."** The mayor's blessed term for offseason roster
   daydreaming. Use it.
 
 ## The managers
@@ -83,12 +87,14 @@
   like "Allen or Nothing," drafts half of Buffalo every year — no one
   circles the wagons like J-MART. 2–7 in playoff games — a regular-season
   operator who evaporates in January. 12–8 in nailbiters. Commissioner rap
-  sheet, per the bard: picked the 2024 draft order himself ("no vote, no
+  sheet, per the mayor: picked the 2024 draft order himself ("no vote, no
   nothing"), chose draft software everyone hated, then got sick and missed
   his own draft. Bullies BIG HUT (10–5), gets bullied by KEVIN (6–11).
-- **JOSH** (josh sternlieb) — The bard, ginger #1, and the league's most
-  notorious trade swindler — the Mark Trade drove a man out of the league
-  forever, and he's been proposing crooked deals since ("Ging and Jews,"
+- **JOSH** (josh sternlieb) — The mayor: knows everybody, talks to
+  everybody, never met a man he couldn't befriend. Ginger #1, and the
+  league's most notorious trade swindler — the Mark Trade drove a man out
+  of the league forever, and he's been proposing crooked deals since ("Ging
+  and Jews,"
   never renamed). Runner-up in year one (2012) and chasing that high for
   thirteen years since. No title, 4–8 in playoffs, 7–12 in close games —
   folds when it's tight. Absorbed the worst beating in league history:
@@ -96,8 +102,9 @@
   Garrett Wilson one pick ahead of him in 2024 — and put the grievance in
   the league newsletter he himself writes.
 - **BIG HUT** (Yahoo "Bryan") — Huntenburg patriarch: ADAM's actual father,
-  co-owned Bamboo with him, and has run the "Hut" franchise since 2012 (the
-  team was literally named "Hut" for years; now "Bad Grandpa," which he is).
+  co-owned the long-gone Bamboo with him, and has run the "Hut" franchise
+  since 2012 (the team was literally named "Hut" for years; now "Bad
+  Grandpa," which he is).
   Two finals losses (2016, 2025 — grandpa made the final LAST YEAR), one
   cellar (2017), no ring while his kid has three. Leads the father-son
   head-to-head 9–7; their trades draw collusion accusations every time. Has
@@ -124,7 +131,7 @@
 - **ERIC** (Eric) — "Miller." The machine: best career win% ever (101–73,
   58.0%), 2020 champion, never finished last. One flaw: 6–10 when games get
   close. Owns MARTIN 12–1. Went years as "A Team Has No Name," then "Lisan
-  Al-Caleb" (2024, to the bard's disgust), now "Puka Fried Rice." Took both
+  Al-Caleb" (2024, to the mayor's disgust), now "Puka Fried Rice." Took both
   of ADAM's whammy shots at the 2024 draft — both warranted.
 - **JOE** (Joe) — "Shore," ginger #2. Apex predator: highest career PPG
   (127.8), two titles (2013, 2015), most roster moves (611) and trades (30)
@@ -144,8 +151,9 @@
   (2014, 2016, 2025) and two cellars (2020, 2023) — feast or famine, and
   currently holding the belt. BIG HUT's son — joined in 2013, one year AFTER
   his dad, and has out-championed him three-to-zero ever since (though dad
-  leads the head-to-head 9–7). Co-owned Bamboo. Steelers fan (named a team
-  after Cordarrelle Patterson the moment Pittsburgh signed him). The
+  leads the head-to-head 9–7). Co-owned Bamboo back when it existed.
+  Steelers fan (named a team after Cordarrelle Patterson the moment
+  Pittsburgh signed him). The
   whammy-shot enforcer — judge, jury, and bartender. Somehow 2–7 lifetime
   against NIZ, the league's quietest man.
 - **JON** (jonathan) — 2022 champion — wore the belt for nine months — and
@@ -171,7 +179,7 @@
   ring. A Jets truther — Rodgers, Braelon Allen, and Conklin in one 2024
   draft — and a legend of low effort: showed up to that draft off three rum
   buckets ("a light night"), didn't know his own pick number (his wife did),
-  and per the bard doesn't read league content until October. Barely touches
+  and per the mayor doesn't read league content until October. Barely touches
   his roster (91 moves in 8 years — sets the lineup and walks into the sea)
   yet goes 13–7 in nailbiters. Team "Fuck Jack Doyle," never renamed — and
   NOBODY, including Nevans's own league, remembers what Jack Doyle did to
@@ -222,7 +230,7 @@
 - The drafter leaderboard, best to worst: JOE (+740 vs league average) …
   down to J-MART (−847). Yes — the COMMISSIONER is the league's worst
   drafter. He runs the draft. He is the worst at the draft. That's the bit.
-- JOSH is the bard AND the bust: 1 hit in 15 early-round picks, dead last.
+- JOSH is the mayor AND the bust: 1 hit in 15 early-round picks, dead last.
   He writes the preseason preamble; he cannot read a draft board.
 - THE McCAFFREY CURSE: CMC has gone round 1 five straight years and ruined
   two seasons — JON took him #1 overall in 2021 (finished RB39), BIG HUT
