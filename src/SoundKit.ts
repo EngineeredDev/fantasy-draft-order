@@ -20,10 +20,22 @@ export class SoundKit {
   private samples = new Map<string, AudioBuffer[]>();
   private samplesRequested = false;
 
+  private kick = () => { this.ensure(); void this.ac?.resume(); };
+
   constructor() {
-    const kick = () => { this.ensure(); this.ac?.resume(); };
-    window.addEventListener('pointerdown', kick);
-    window.addEventListener('keydown', kick);
+    window.addEventListener('pointerdown', this.kick);
+    window.addEventListener('keydown', this.kick);
+  }
+
+  // scene restarts build a fresh kit — the old ambience loops forever unless
+  // its context goes with it
+  destroy() {
+    window.removeEventListener('pointerdown', this.kick);
+    window.removeEventListener('keydown', this.kick);
+    void this.ac?.close().catch(() => { /* already gone */ });
+    this.ac = null;
+    this.master = null;
+    this.droneFilter = null;
   }
 
   toggleMute() {

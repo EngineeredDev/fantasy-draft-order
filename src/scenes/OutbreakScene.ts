@@ -104,7 +104,14 @@ export class OutbreakScene extends Phaser.Scene {
       onWelcome: () => this.scene.restart(),
       onStatus: (text, color) => this.booth.setStatus(text, color),
     }, this.booth);
-    this.events.once('shutdown', () => this.booth.destroy());
+    // a welcome restarts the scene and rebuilds all three audio owners — the
+    // outgoing ones must close their contexts or every reconnect stacks
+    // another ambience bed (and another music cue) on top of the last
+    this.events.once('shutdown', () => {
+      this.booth.destroy();
+      this.jukebox?.destroy();
+      this.sfx?.destroy();
+    });
 
     if (!net.ready) {
       this.add.text(this.scale.width / 2, this.scale.height / 2,

@@ -19,12 +19,29 @@ export class Jukebox {
   private muted = false;
   private loading = false;
   private fanfareDone = false;
+  private nextArm = 0;   // throttle for the update() re-arm (perf.now ms)
+  private kick = () => this.ensure();
 
   constructor() {
-    // autoplay policy: build + resume on the first gesture, like SoundKit
-    const kick = () => this.ensure();
-    window.addEventListener('pointerdown', kick);
-    window.addEventListener('keydown', kick);
+    // Arm immediately, like the Booth: an OBS browser source (or any kiosk
+    // rig) hands us a running context with zero gestures, and waiting on a
+    // click there means the show never gets a score. Normal tabs stay
+    // suspended until the gesture below — or until update() retries.
+    this.ensure();
+    window.addEventListener('pointerdown', this.kick);
+    window.addEventListener('keydown', this.kick);
+    window.addEventListener('touchstart', this.kick);
+  }
+
+  // a welcome restarts the scene, which builds a fresh Jukebox — the old one
+  // has to take its cue and its listeners with it, or the beds stack up
+  destroy() {
+    window.removeEventListener('pointerdown', this.kick);
+    window.removeEventListener('keydown', this.kick);
+    window.removeEventListener('touchstart', this.kick);
+    if (this.cur) { try { this.cur.src.stop(); } catch { /* ended */ } this.cur = null; }
+    void this.ac?.close().catch(() => { /* already gone */ });
+    this.ac = null;
   }
 
   private ensure() {
@@ -63,7 +80,15 @@ export class Jukebox {
 
   // called every frame: desired cue (null = silence) + whether booth VO is live
   update(desired: Cue | null, duck: boolean) {
-    if (!this.ac || !this.master || this.ac.state !== 'running') return;
+    if (!this.ac || this.ac.state !== 'running') {
+      // keep trying: the gesture that unlocked the rest of the audio may have
+      // landed before this Jukebox existed (scene restarts rebuild it), and a
+      // gestureless OBS source has no click coming at all
+      const now = performance.now();
+      if (now >= this.nextArm) { this.nextArm = now + 1000; this.ensure(); }
+      return;
+    }
+    if (!this.master) return;
     // duck under the booth (mute wins outright)
     if (!this.muted) {
       this.master.gain.setTargetAtTime(duck ? 0.3 : 1, this.ac.currentTime, 0.35);
