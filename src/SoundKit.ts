@@ -3,8 +3,9 @@
 // bank is present; the original procedural synthesis remains the fallback for
 // every slot, so the show is never silent without the assets. The ambience bed
 // (wind + drone) stays procedural by design — it loops forever and reacts to
-// intensity. AudioContext resumes on the first user gesture (browser autoplay
-// policy); until then every call is a silent no-op. [N] toggles SFX mute.
+// intensity. The context arms on construction and keeps retrying, like the
+// Booth's and the Jukebox's — an OBS browser source never produces a gesture,
+// and this kit used to wait for one. [N] toggles SFX mute.
 
 type Weapon = 'fists' | 'bat' | 'machete';
 
@@ -21,9 +22,16 @@ export class SoundKit {
   private samples = new Map<string, AudioBuffer[]>();
   private samplesRequested = false;
 
-  private kick = () => { this.ensure(); void this.ac?.resume(); };
+  private nextArm = 0;   // throttle for the update() re-arm (perf.now ms)
+
+  private kick = () => { this.ensure(); };
 
   constructor() {
+    // Arm immediately, like the Booth and the Jukebox. Waiting for a gesture
+    // meant an OBS source got no room tone and no one-shots until the first
+    // kill of the night happened to call ok() — and every scene restart threw
+    // the armed kit away, so the whole pregame ran dry on every rig.
+    this.ensure();
     window.addEventListener('pointerdown', this.kick);
     window.addEventListener('keydown', this.kick);
   }
@@ -57,18 +65,22 @@ export class SoundKit {
   }
 
   private ensure(): boolean {
-    if (this.ac) return this.ac.state === 'running';
-    try {
-      this.ac = new AudioContext();
-      const comp = this.ac.createDynamicsCompressor();
-      comp.threshold.value = -18;
-      comp.connect(this.ac.destination);
-      this.master = this.ac.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.5;
-      this.master.connect(comp);
-      this.startAmbience();
-      void this.loadSamples();
-    } catch { return false; }
+    if (!this.ac) {
+      try {
+        this.ac = new AudioContext();
+        const comp = this.ac.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.connect(this.ac.destination);
+        this.master = this.ac.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.5;
+        this.master.connect(comp);
+        this.startAmbience();
+        void this.loadSamples();
+      } catch { return false; }
+    }
+    // a context built while the tab was still autoplay-locked stays suspended
+    // forever unless something asks it to run again — this is that something
+    if (this.ac.state === 'suspended') void this.ac.resume();
     return this.ac.state === 'running';
   }
 
@@ -202,7 +214,14 @@ export class SoundKit {
 
   // called every frame with sim context; drives moans + heartbeat + drone
   update(dt: number, horde: number, siren: boolean) {
-    if (!this.ac || this.ac.state !== 'running' || !this.master) return;
+    if (!this.ac || this.ac.state !== 'running' || !this.master) {
+      // keep trying, on the Jukebox's throttle: a rig that couldn't start audio
+      // at construction may be able to a second later, and nothing else here
+      // will ever ask again on a source that has no gestures coming
+      const now = performance.now();
+      if (now >= this.nextArm) { this.nextArm = now + 1000; this.ensure(); }
+      return;
+    }
     this.intensity = Math.min(1, horde / 55) + (siren ? 0.35 : 0);
     if (this.droneFilter) this.droneFilter.frequency.value = 90 + this.intensity * 220;
 
