@@ -101,8 +101,9 @@ class Host {
   paused = false;
   private snapCount = 0;
   // lobby: world armed, clock frozen, booth silent — nothing streams but the
-  // boot keyframe until a START command builds the real match
-  private phase: 'lobby' | 'live' = 'lobby';
+  // boot keyframe until a START command builds the real match.
+  // over: the last card came down — the whole rig parks (see endShow)
+  private phase: 'lobby' | 'live' | 'over' = 'lobby';
   private lastW = performance.now();
   private clients = new Set<Client>();
   // seq disambiguates messages logged in the same millisecond as a keyframe
@@ -128,12 +129,18 @@ class Host {
     this.buildMatch(false, true);
     this.usage.start();
     setInterval(() => this.tick(), 10);
-    // all three idle in the lobby: the world can't change (no snaps to send,
-    // no state worth keyframing — unbounded logs otherwise) and the director
-    // must not fill pre-show silence with banter (or LLM spend)
+    // all four idle outside the live phase: in the lobby the world can't change
+    // (no snaps to send, no state worth keyframing — unbounded logs otherwise)
+    // and the director must not fill pre-show silence with banter (or LLM
+    // spend); after the last card the same is true of post-show silence.
     setInterval(() => { if (this.phase === 'live') this.sendSnap(); }, 1000 / SNAP_HZ);
     setInterval(() => { if (this.phase === 'live') this.keyframe(); }, KEYFRAME_MS);
-    setInterval(() => { if (this.phase === 'live') this.director.tick(); }, 2500);
+    // the booth goes off the air at the LAST DEATH, not at the last card: from
+    // that moment the postgame ceremony carries every remaining line (champion,
+    // book, order), so ambient banter here is pure spend with nothing to call.
+    setInterval(() => {
+      if (this.phase === 'live' && !this.game.ended) this.director.tick();
+    }, 2500);
     setInterval(() => { if (this.phase === 'live') this.maker.tick(); }, 1000);
   }
 
@@ -271,7 +278,7 @@ class Host {
     const nowW = performance.now();
     const dt = Math.min(nowW - this.lastW, 50);
     this.lastW = nowW;
-    if (this.paused || this.phase === 'lobby') return;
+    if (this.paused || this.phase !== 'live') return;
     this.streamMs += dt;
     this.runner.update();            // phases + presentation time-scale
     this.game.step(dt / 1000);
@@ -421,6 +428,24 @@ class Host {
       + `${nb.rows.length} on the book, ${nb.cleared} cleared the store gate`);
   }
 
+  // The last card is down and the record is written — the show is over, so the
+  // rig parks instead of idling at full tilt forever. The clock stops (the
+  // stream freezes at this instant, which is where every delayed viewer's
+  // render clock comes to rest), the sim stops stepping, and the snapshot,
+  // keyframe, banter and market heartbeats all fall silent with it. Nothing
+  // resumes until [R] builds the next lobby.
+  private endShow() {
+    if (this.phase !== 'live') return;
+    this.phase = 'over';
+    // one last snap + keyframe AT the frozen stream: the final frame is what
+    // late joiners land on, and post-show bank entries (whammy redemptions)
+    // are stamped with this same streamMs — a client whose render clock stops
+    // one snapshot short would never fold them in
+    this.sendSnap();
+    this.keyframe();
+    log('show over — sim frozen, booth off the air (no further LLM/TTS spend). [R] for a new lobby.');
+  }
+
   // The record of the night, dumped as the last card comes down. Wrapped
   // because this runs inside the ShowRunner's tick: a full disk must not throw
   // through the timeline and take the process out on the one night it matters.
@@ -450,6 +475,9 @@ class Host {
     }
     this.broadcast({ t: 'evt', stream: this.streamMs, e });
     this.maker.onShowEvent(e);   // obit card-close is the NEXT OUT trigger
+    // ...and with that same close the broadcast is finished. Park the rig only
+    // once the event is on the wire, so the freeze lands behind it.
+    if (e.t === 'card-close' && e.tag === 'fin-order') this.endShow();
   }
 
   private sendLine(L: Omit<LineMsg, 't' | 'id' | 'stream'>): number {
@@ -681,7 +709,7 @@ class Host {
     } else if (msg.cmd === 'restart') {
       // back to the start screen (and a fresh world roll), not straight to air
       this.rebuild(() => this.buildMatch(false, true));
-    } else if (this.phase === 'lobby') {
+    } else if (this.phase !== 'live') {
       return;                          // frozen clock — nothing to command
     } else if (msg.cmd === 'pause') {
       this.paused = true;

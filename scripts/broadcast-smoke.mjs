@@ -135,6 +135,19 @@ if (FULL) {
   // as long as its lines take to air, and canned mock-mode copy is wordy
   const t1 = Date.now();
   while (!stats.finClose.has('fin-order') && Date.now() - t1 < 150000) await wait(500);
+
+  // ---- and then the rig parks ----
+  // THE ORDER IS SET closing is the end of the night: no more booth lines (each
+  // one is real LLM + TTS money), no more sim, no more stream. The freeze rides
+  // out with the close event, so sample the counters right here. One trailing
+  // snapshot is expected — the server sends a final frame at the frozen stream
+  // so late joiners and post-show redemptions land on it.
+  const parked = { lines: stats.lines, snaps: stats.snaps, stream: stats.snapStreams.at(-1) ?? 0 };
+  await wait(20000);
+  if (stats.lines > parked.lines) fail(`booth wrote ${stats.lines - parked.lines} line(s) after the show ended`);
+  if (stats.snaps > parked.snaps + 1) fail(`${stats.snaps - parked.snaps} snapshots streamed after the show ended`);
+  if ((stats.snapStreams.at(-1) ?? 0) - parked.stream > 250) fail('the stream clock kept running after the show ended');
+
   for (const tag of ['fin-champ', 'fin-book', 'fin-order']) {
     if (!stats.finOpen.has(tag)) fail(`postgame card ${tag} never opened`);
     if (!stats.finClose.has(tag)) fail(`postgame card ${tag} never closed`);
