@@ -363,30 +363,117 @@
     @keyframes sg-fill { to { width: var(--w); } }
     @keyframes sg-glitches { 0%, 24%, 55%, 100% { opacity: 0; } 12%, 40% { opacity: 1; } }
 
-    /* lobby: the pre-show start screen — the frozen treeline tableau ghosts
-       through the veil; START begins the broadcast for every view at once */
-    #lobby { inset: 0; z-index: 55; display: none; align-items: center;
-      justify-content: center; background: rgba(4,6,4,.82); }
+    /* lobby: the pre-show title card. This is what the stream sits on while
+       Matt talks, so it carries no rig detail — the whole HUD hides behind
+       body.lobby and the war-map wide shot plays underneath the vignette.
+       START begins the broadcast for every view at once. */
+    #lobby { inset: 0; z-index: 55; display: none; align-items: center; overflow: hidden;
+      justify-content: center; flex-direction: column; text-align: center;
+      background: radial-gradient(ellipse 92% 82% at 50% 48%,
+        rgba(4,6,4,.42), rgba(3,5,3,.88) 76%); }
     #lobby.on { display: flex; }
-    #lobby-card { width: 460px; text-align: center; background: var(--panel);
-      border: 1px solid var(--line); border-top: 4px solid var(--toxic);
-      padding: 26px 30px 22px; }
-    .lb-kicker { font-size: 12px; color: var(--toxic); letter-spacing: .35em; }
-    .lb-title { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 52px;
-      letter-spacing: .06em; color: var(--bone); text-shadow: 0 3px 0 #000; margin-top: 8px; }
-    .lb-sub { font-size: 13px; color: var(--dim); letter-spacing: .14em; margin-top: 6px; }
-    .lb-status { font-size: 11px; color: #5c6b54; letter-spacing: .1em; margin-top: 14px;
-      border-top: 1px solid var(--line); padding-top: 10px; }
-    .lb-status b { color: var(--amber); font-weight: 400; }
-    .lb-btn { display: block; width: 100%; margin-top: 16px; pointer-events: auto;
-      cursor: pointer; font-family: inherit; letter-spacing: .18em;
-      background: rgba(143,226,63,.12); color: var(--toxic); border: 1px solid var(--toxic);
-      border-radius: 2px; padding: 13px 10px; font-size: 15px; }
-    .lb-btn:hover { background: rgba(143,226,63,.25); }
-    .lb-btn.quick { margin-top: 10px; padding: 8px 10px; font-size: 11px; letter-spacing: .12em;
-      background: transparent; color: var(--dim); border-color: var(--line); }
-    .lb-btn.quick:hover { color: var(--bone); border-color: var(--dim); }
-    .lb-btn:disabled { opacity: .4; cursor: default; }
+    /* CRT texture over the whole card — same broadcast language as #standby */
+    #lobby::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+      opacity: .5; }
+    #lobby-card { position: relative; z-index: 1; width: min(1240px, 90vw);
+      transform-origin: center; }
+    /* soft scrim under the lockup: the town runs bright behind the lower lines
+       (the market front, the hospital), and one gradient beats plating each row */
+    #lobby-card::before { content: ''; position: absolute; inset: -14% -6%; z-index: -1;
+      background: radial-gradient(ellipse at 50% 50%,
+        rgba(3,5,3,.88), rgba(3,5,3,.6) 52%, transparent 76%); }
+    .lb-slug { display: inline-flex; align-items: center; gap: 10px; font-size: 11px;
+      color: var(--toxic); letter-spacing: .34em; border: 1px solid rgba(143,226,63,.35);
+      border-radius: 2px; padding: 6px 14px; background: rgba(7,9,7,.6); }
+    .lb-slug i { font-style: normal; font-size: 13px; animation: lb-throb 2.6s ease-in-out infinite; }
+    /* the wordmark holds one line at any window — it's a logo, not a headline */
+    .lb-title { font-family: Impact, 'Arial Narrow Bold', sans-serif;
+      font-size: clamp(44px, 5.8vw, 108px); white-space: nowrap;
+      line-height: 1.04; letter-spacing: .04em; color: var(--bone); margin-top: 16px;
+      text-shadow: 0 6px 0 #000, 0 0 46px rgba(143,226,63,.28);
+      animation: lb-flicker 9s infinite; }
+    /* hairlines flanking the premise line — broadcast furniture, not a box */
+    .lb-rule { display: flex; align-items: center; justify-content: center; gap: 16px;
+      margin-top: 16px; }
+    .lb-rule::before, .lb-rule::after { content: ''; height: 1px; width: 90px;
+      background: linear-gradient(90deg, transparent, var(--line)); }
+    .lb-rule::after { background: linear-gradient(90deg, var(--line), transparent); }
+    /* the town runs bright in places (the market front, the hospital) — every
+       line below the wordmark carries its own shadow so none of it washes out */
+    .lb-sub { font-size: 14px; color: var(--bone); letter-spacing: .26em;
+      text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+    .lb-sub b { color: var(--toxic); font-weight: 400; }
+    .lb-year { margin-top: 12px; font-size: 12px; color: var(--dim); letter-spacing: .22em;
+      text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+    .lb-acts { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .lb-btn { pointer-events: auto; cursor: pointer; font-family: inherit;
+      letter-spacing: .24em; background: rgba(6,10,5,.78); color: var(--toxic);
+      border: 1px solid var(--toxic); border-radius: 2px; padding: 16px 46px; font-size: 17px;
+      box-shadow: 0 0 0 rgba(143,226,63,0); transition: background .2s, box-shadow .2s; }
+    .lb-btn:hover { background: rgba(143,226,63,.2); box-shadow: 0 0 26px rgba(143,226,63,.25); }
+    .lb-btn.quick { padding: 7px 16px; font-size: 11px; letter-spacing: .18em;
+      background: transparent; color: var(--dim); border-color: transparent;
+      text-shadow: 0 2px 8px #000, 0 0 4px #000; }
+    .lb-btn.quick:hover { color: var(--bone); box-shadow: none; background: transparent; }
+    .lb-btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+    /* preflight: three lamps instead of a model slug. Reads as rack gear on
+       stream; still tells the producer whether the booth and voices are real */
+    .lb-pre { position: absolute; top: 18px; left: 20px; z-index: 1;
+      display: flex; gap: 20px; font-size: 10px; letter-spacing: .26em; color: #55684c;
+      text-shadow: 0 1px 4px #000; }
+    .lb-pre span { display: inline-flex; align-items: center; gap: 7px; }
+    .lb-pre span::before { content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: #33402c; box-shadow: 0 0 6px rgba(0,0,0,0); }
+    .lb-pre span.live::before { background: var(--toxic); box-shadow: 0 0 8px rgba(143,226,63,.8); }
+    .lb-pre span.mock::before { background: var(--amber); box-shadow: 0 0 8px rgba(232,178,60,.7); }
+    @keyframes lb-throb { 50% { opacity: .45; } }
+    @keyframes lb-flicker { 0%, 96.5%, 97.4%, 98.2%, 100% { opacity: 1; }
+      96.9% { opacity: .55; } 97.9% { opacity: .8; } }
+    /* START: the card powers down like a CRT losing its feed, then #curtain
+       takes the screen while the server rebuilds the match behind it.
+       The blackout is INSTANT and untransitioned on purpose — the rebuild
+       lands ~120ms after the click, so anything that eases here (a gradient
+       flips discretely, mid-transition) shows the new world through the fade.
+       The collapsing card carries the continuity; the backdrop just goes. */
+    #lobby.go { background: #000; }
+    #lobby.go::after, #lobby.go .lb-pre { opacity: 0; transition: opacity .25s; }
+    /* the field dips under the black with the card — it outranks #lobby in the
+       stack while the title card is up, so it needs standing down explicitly */
+    #lobby.go ~ #rail { z-index: 10; opacity: 0; transition: opacity .3s; }
+    #lobby.go #lobby-card { animation: lb-off .46s cubic-bezier(.5,0,.6,1) forwards; }
+    /* the card itself lights up as it collapses — type alone squashed to a
+       half-pixel averages out to nothing, and then the click reads as the
+       screen simply blinking off rather than a set powering down */
+    @keyframes lb-off {
+      0% { transform: scale(1,1); background-color: transparent; opacity: 1; }
+      36% { transform: scale(1,.3); background-color: rgba(233,229,211,.5); opacity: 1; }
+      58% { transform: scale(1.015,.005); background-color: rgba(255,255,255,.92); opacity: 1; }
+      78% { transform: scale(1.015,.005); background-color: rgba(255,255,255,.92); opacity: 1; }
+      100% { transform: scale(.05,.004); background-color: #fff; opacity: 0; } }
+
+    /* the curtain: black between the title card and whatever the show puts up
+       next. Above everything — the swap must happen out of sight. */
+    #curtain { position: absolute; inset: 0; z-index: 70; background: #000; opacity: 0;
+      pointer-events: none; display: flex; align-items: center; justify-content: center;
+      transition: opacity .9s ease; }
+    #curtain.on { opacity: 1; transition: opacity .42s ease; }
+    /* carries the CRT line the card collapsed into across the black and out */
+    #curtain i { display: block; width: 46%; height: 2px; background: var(--toxic);
+      box-shadow: 0 0 20px rgba(143,226,63,.7); transform: scaleX(0); opacity: 0; }
+    #curtain.on i { animation: cr-line 1.4s ease-out .28s; }
+    @keyframes cr-line { 0% { transform: scaleX(0); opacity: 0; }
+      16% { transform: scaleX(1); opacity: .85; }
+      55% { transform: scaleX(1); opacity: .22; }
+      100% { transform: scaleX(1); opacity: 0; } }
+
+    /* pre-show: the HUD is rig furniture — speed, buffer, keybinds, an empty
+       board — and none of it belongs on stream over the title card. The rail
+       stays: fourteen faces IS the pre-show content, so it rides above the veil */
+    body.lobby #status, body.lobby #hint, body.lobby #audio-arm,
+    body.lobby #bigboard, body.lobby #feed, body.lobby #booktoasts,
+    body.lobby #betcard { display: none !important; }
+    body.lobby #rail { z-index: 56; }
 
     /* standby: the Township's EBS test card. Covers the hype-tape wait —
        START (tapes path) until the first card opens — so nobody stares at a
@@ -502,7 +589,8 @@
     body.mobile #captions, body.mobile #audio-arm, body.mobile #hint,
     body.mobile #rail, body.mobile #betcard, body.mobile #booktoasts,
     body.mobile #order, body.mobile #banner,
-    body.mobile #saga, body.mobile #standby, body.mobile #lobby { display: none !important; }
+    body.mobile #saga, body.mobile #standby, body.mobile #lobby,
+    body.mobile #curtain { display: none !important; }
     /* takeover cards (eulogy + world events) DO play on the phone — the sim
        freezes underneath while one is up, so the card IS the show. The veil
        (z-index 50) covers #mchip; hype tapes stay TV-only (#saga above). */
@@ -588,14 +676,20 @@
     <div id="bigboard" class="hud"></div>
     <div id="ceremony" class="hud"><div id="obit"></div></div>
     <div id="saga" class="hud"></div>
-    <div id="lobby" class="hud"><div id="lobby-card">
-      <div class="lb-kicker">QUARANTINE BROADCAST — STANDING BY</div>
-      <div class="lb-title">OUTBREAK NIGHT</div>
-      <div class="lb-sub">14 MANAGERS · LAST ONE STANDING TAKES PICK №1</div>
-      <div class="lb-status" id="lobby-status">connecting…</div>
-      <button class="lb-btn" id="lobby-start">▶ START THE SHOW — HYPE TAPES, THEN THE OUTBREAK</button>
-      <button class="lb-btn quick" id="lobby-quick">SKIP THE TAPES — STRAIGHT TO THE OUTBREAK</button>
-    </div></div>
+    <div id="lobby" class="hud">
+      <div id="lobby-card">
+        <div class="lb-slug"><i>☣</i> TOMS RIVER · QUARANTINE BROADCAST · CH 14</div>
+        <div class="lb-title">OUTBREAK NIGHT</div>
+        <div class="lb-rule"><div class="lb-sub">FOURTEEN MANAGERS · ONE TOWN · <b>ONE NIGHT</b></div></div>
+        <div class="lb-year">LAST ONE STANDING TAKES PICK №1 — THE DRAFT ORDER IS SET TONIGHT</div>
+        <div class="lb-acts">
+          <button class="lb-btn" id="lobby-start">▶ START THE SHOW</button>
+          <button class="lb-btn quick" id="lobby-quick">skip the tale of the tape — straight to the outbreak</button>
+        </div>
+      </div>
+      <div class="lb-pre" id="lobby-pre"></div>
+    </div>
+    <div id="curtain"><i></i></div>
     <div id="standby" class="hud">
       <div class="sb-ring"><span class="sb-bio">☣</span></div>
       <div class="sb-kicker">TOMS RIVER EMERGENCY BROADCAST SYSTEM</div>

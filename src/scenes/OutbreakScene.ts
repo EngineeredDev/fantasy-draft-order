@@ -22,6 +22,7 @@ import { BigBoard } from '../broadcast/BigBoard';
 import { Booth } from '../broadcast/Booth';
 import { TheBook } from '../broadcast/TheBook';
 import { showStandby, hideStandby } from '../broadcast/Standby';
+import { curtainDown, curtainUp, curtainBusy, phaseChanged } from '../broadcast/Transition';
 import { renderCostMeter } from '../broadcast/CostMeter';
 import { AgentView, ZombieView, railTint } from '../render/views';
 
@@ -71,6 +72,7 @@ export class OutbreakScene extends Phaser.Scene {
   camHoldUntil = 0;
   camPickAt = 0;
   autoCam = true;
+  lobbyDrift = 0;      // seconds of title-card camera drift
   manualIdx = 0;
   targetZoom = 1;
   manualZoom = false;   // wheel/keys pin the zoom until [A] hands it back to auto
@@ -205,7 +207,12 @@ export class OutbreakScene extends Phaser.Scene {
     document.getElementById('order')!.style.display = 'none';
     document.getElementById('ceremony')!.style.display = 'none';
     document.getElementById('saga')!.classList.remove('on', 'play', 'jab');
-    document.getElementById('lobby')!.classList.remove('on');
+    // a START in flight owns the title card: it stays up (opaque, under the
+    // curtain) until the black is full, or the new world shows through the fade
+    if (!curtainBusy()) {
+      document.getElementById('lobby')!.classList.remove('on', 'go');
+      document.body.classList.remove('lobby');   // the HUD comes back with the show
+    }
     hideStandby();
     document.getElementById('blackout')!.classList.toggle('on', this.sim.blackoutOn);
     this.ceremony = new Ceremony(this);
@@ -265,6 +272,11 @@ export class OutbreakScene extends Phaser.Scene {
     this.input.on('wheel',
       (_p: unknown, _o: unknown, _dx: number, dy: number) => this.zoomBy(dy > 0 ? 1 / 1.12 : 1.12));
 
+    // START and [R] both come back as a full rebuild, so the phase flip is only
+    // visible here: drop the curtain over the swap and fade up on the far side
+    const showPhase = this.sim.lobby ? 'lobby' : 'live';
+    if (!MOBILE && phaseChanged(showPhase)) curtainUp(showPhase === 'live');
+
     if (this.sim.lobby) {
       prefetchSagaPortraits();
       this.showLobby();
@@ -285,27 +297,48 @@ export class OutbreakScene extends Phaser.Scene {
     if (boot) { boot.classList.add('off'); setTimeout(() => boot.remove(), 700); }
   }
 
-  // the pre-show start screen: server is armed in the lobby, world frozen at
-  // the treeline behind the veil. Either button starts the broadcast for
-  // every connected view at once (server-side reset + fresh welcome).
+  // the pre-show title card: server is armed in the lobby, world frozen at the
+  // treeline behind the vignette. Either button starts the broadcast for every
+  // connected view at once (server-side reset + fresh welcome).
+  //
+  // The stream sits on this screen while Matt talks, so it says nothing about
+  // the rig — no model slug, no delay, no keybinds. The preflight survives as
+  // three lamps: green all the way across means the booth and the voices are
+  // real, amber means this is a rehearsal on canned lines.
   private showLobby() {
-    document.getElementById('lobby-status')!.innerHTML =
-      `BOOTH <b>${net.boothLive ? `LIVE · ${net.boothModel}` : 'MOCK (canned lines)'}</b>` +
-      ` · VOICES <b>${net.boothTts ? 'ELEVENLABS' : 'BROWSER'}</b>` +
-      (net.role === 'producer' ? '' : ` · VIEW DELAY <b>${net.delayMs / 1000}s</b>`);
-    const wire = (id: string, label: string, pregame: boolean) => {
+    const lamp = (label: string, live: boolean) =>
+      `<span class="${live ? 'live' : 'mock'}">${label}</span>`;
+    document.getElementById('lobby-pre')!.innerHTML =
+      lamp('SIGNAL', true) + lamp('BOOTH', net.boothLive) + lamp('VOICES', net.boothTts);
+
+    const wire = (id: string, pregame: boolean) => {
       const b = document.getElementById(id) as HTMLButtonElement;
       b.disabled = false;
-      b.textContent = label;
       b.onclick = () => {
         net.cmd('start', { pregame });
-        b.textContent = 'STARTING…';
         document.querySelectorAll<HTMLButtonElement>('#lobby button').forEach(x => x.disabled = true);
+        curtainDown();   // the card powers down now; the rebuild lands behind the black
       };
     };
-    wire('lobby-start', '▶ START THE SHOW — HYPE TAPES, THEN THE OUTBREAK', true);
-    wire('lobby-quick', 'SKIP THE TAPES — STRAIGHT TO THE OUTBREAK', false);
+    wire('lobby-start', true);
+    wire('lobby-quick', false);
     document.getElementById('lobby')!.classList.add('on');
+    document.body.classList.add('lobby');
+    // open on the war map instead of wherever the camera director last parked:
+    // the whole town, lamps lit, fourteen names waiting at the treeline
+    this.cameras.main.setZoom(WIDE_ZOOM);
+    this.targetZoom = WIDE_ZOOM;
+    this.cameras.main.centerOn(MAP_W / 2, MAP_H / 2);
+  }
+
+  // the title-card shot: locked wide, drifting slowly enough that it reads as
+  // a held frame rather than a pan. The sim is frozen in the lobby, so without
+  // this the picture is a still photograph.
+  private lobbyCamera(dt: number) {
+    const cam = this.cameras.main;
+    cam.setZoom(cam.zoom + (WIDE_ZOOM - cam.zoom) * Math.min(1, dt * 3));
+    this.lobbyDrift += dt;
+    cam.centerOn(MAP_W / 2 + Math.sin(this.lobbyDrift * 0.16) * 300, MAP_H / 2);
   }
 
   // ---------- stream event fan-in ----------
@@ -684,6 +717,7 @@ export class OutbreakScene extends Phaser.Scene {
   private updateCamera(dt: number) {
     if (MOBILE) { this.mobileCamera(dt); return; }
     const w = this.sim;
+    if (w.lobby) { this.lobbyCamera(dt); return; }
     if (w.ended && !this.ceremony.active) return;
     const cam0 = this.cameras.main;
 
@@ -887,8 +921,9 @@ export class OutbreakScene extends Phaser.Scene {
   private drawMinimap() {
     if (MOBILE) return;   // no minimap on the phone — the map IS the view
     const g = this.minimapG;
-    // the live-bet card borrows this corner; the map yields while it's up
-    if (this.theBook?.cardVisible) { g.clear(); return; }
+    // the live-bet card borrows this corner; the map yields while it's up.
+    // The title card owns the whole screen, so it yields there too.
+    if (this.theBook?.cardVisible || this.sim.lobby) { g.clear(); return; }
     const s = 180 / MAP_W;
     // scrollFactor(0) pins position but zoom still scales the object — counter it
     // so the minimap stays the same size at the same corner at any zoom

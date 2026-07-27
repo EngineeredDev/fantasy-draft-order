@@ -945,6 +945,31 @@ we rethink before investing further.
 
 ## Decision log
 
+- **2026-07-27 (the start screen becomes a title card, and START stops jump-cutting)** —
+  Matt: the pre-show screen carried rig detail viewers don't care about, and START
+  cut straight to the world. The lobby is now the thing the stream sits on while he
+  talks: `body.lobby` hides the status readout, the keybind hint, the empty Big
+  Board, the feed and the minimap; the camera holds the war-map wide shot with a
+  slow drift (the sim is frozen in the lobby, so without it the backdrop is a
+  photograph); the survivor rail STAYS and rides above the veil, because fourteen
+  faces is the one piece of genuine pre-show content. The preflight line (model
+  slug, TTS vendor, view delay) became three lamps — SIGNAL / BOOTH / VOICES, green
+  live, amber mock — which reads as rack gear on stream and still answers the only
+  question worth asking before spending credits. Copy lost the jargon ("hype tapes"
+  → "the tale of the tape"). The transition is a CRT power-down: the card collapses
+  into a bright line, a toxic hairline sweeps the black, the world fades up.
+  ARCHITECTURE NOTE for anyone touching it: START is the restart path, so the
+  rebuild lands ~120ms after the click — well inside any fade. Two consequences,
+  both load-bearing. (1) `#lobby.go`'s blackout is INSTANT and untransitioned; a
+  gradient→solid transition flips discretely mid-way and showed the new world
+  through the half-black. (2) `Transition.curtainBusy()` makes create() leave the
+  title card standing (opaque, under the curtain) until the black is full — create()
+  tearing it down on its own schedule was the same leak one level out. Verified by
+  sampling computed styles on rAF through the swap: 82 post-rebuild frames, zero
+  uncovered. `curtainUp(intoShow)` takes the direction because on show→lobby ([R])
+  create() has just BUILT the card behind the black and clearing it wipes the
+  reveal. Phone (`?follow=`) opts out entirely — its own pre-live card owns that job.
+
 - **2026-07-27 (hosting: Railway, and the one-origin fix that made it possible)** —
   Matt picked Railway over the cloudflared tunnel for the deployed rehearsal (public
   URL, bought a domain to wire later). The blocker was never Railway — it was the
