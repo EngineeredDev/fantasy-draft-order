@@ -8,8 +8,8 @@
 // no browser-side hold negotiation.
 import type { Game } from '../src/sim/game.ts';
 import type { SimEvent } from '../src/sim/events.ts';
-import type { CardPayload, CardState, LineMsg, ShowEvent } from '../src/sim/protocol.ts';
-import type { DeathCause } from '../src/sim/types.ts';
+import type { BoardRow, CardPayload, CardState, LineMsg, ShowEvent } from '../src/sim/protocol.ts';
+import type { DeathCause, Weapon } from '../src/sim/types.ts';
 import { lineDur, type Director, type Line } from './director.ts';
 
 type DeathEvent = Extract<SimEvent, { t: 'death' }>;
@@ -69,10 +69,32 @@ const EVT_FLAVOR: Record<string, string[]> = {
 interface Item {
   payload: CardPayload;
   killcamId: number | null;         // obit: victim to punch in on
+  lapMs?: number;                   // punch-in length; defaults to T.killcam
   minMs: number;                    // minimum card time
   capMs: number;                    // max extra hold waiting for audio
   count: boolean;                   // obit countdown after the card
   blocks: Promise<Line[]>[];        // audio blocks to play over the card, in order
+}
+
+// Timing knobs. `lap`/`champ`/`board`/`order`/`holdFin` are the postgame's.
+interface Timings {
+  killcam: number; card: number; count: number; event: number;
+  holdObit: number; holdEvent: number;
+  lap: number; champ: number; board: number; order: number; holdFin: number;
+}
+
+// Everything the postgame needs, built by the host (it owns the book and the
+// roster) and handed over fully formed so card assembly and timing stay here.
+export interface FinaleCards {
+  champ: {
+    id: number; allDead: boolean;
+    simSec: number; zKills: number; kills: number; weapon: Weapon;
+    quote: string; blocks: Promise<Line[]>[];
+  };
+  // null when nobody in the league placed a single bet — no board beats an
+  // empty one
+  book: { rows: BoardRow[]; notes: string[]; blocks: Promise<Line[]>[] } | null;
+  order: { rows: BoardRow[]; footer: string; blocks: Promise<Line[]>[] };
 }
 
 export interface ShowRunnerDeps {
@@ -90,8 +112,7 @@ export class ShowRunner {
   pregame = false;
 
   private deps: ShowRunnerDeps;
-  private T: { killcam: number; card: number; count: number; event: number;
-    holdObit: number; holdEvent: number };
+  private T: Timings;
   private queue: Item[] = [];
   private phase: 'idle' | 'killcam' | 'card' | 'count' = 'idle';
   private current: Item | null = null;
@@ -105,8 +126,10 @@ export class ShowRunner {
   constructor(deps: ShowRunnerDeps) {
     this.deps = deps;
     this.T = deps.turbo
-      ? { killcam: 450, card: 1100, count: 700, event: 800, holdObit: 1500, holdEvent: 800 }
-      : { killcam: 1700, card: 5600, count: 2400, event: 3400, holdObit: 40000, holdEvent: 18000 };
+      ? { killcam: 450, card: 1100, count: 700, event: 800, holdObit: 1500, holdEvent: 800,
+          lap: 600, champ: 1200, board: 1000, order: 1400, holdFin: 2000 }
+      : { killcam: 1700, card: 5600, count: 2400, event: 3400, holdObit: 40000, holdEvent: 18000,
+          lap: 3500, champ: 6000, board: 5000, order: 22000, holdFin: 40000 };
   }
 
   get active() { return this.phase !== 'idle'; }
@@ -196,8 +219,59 @@ export class ShowRunner {
     });
   }
 
+  // The postgame: three takeover cards on the same queue every ceremony rides,
+  // so the delay, the sim freeze, [SPACE] and rejoin-mid-card all come free.
+  // CHAMPION leads with a slow-mo hero lap on the last one standing; THE BOOK
+  // OF THE NIGHT pays off the betting layer; THE ORDER IS SET holds long
+  // enough to be read — and photographed — before the veil lifts.
+  enqueueFinale(f: FinaleCards) {
+    this.queue.push({
+      payload: {
+        kind: 'champ', tag: 'fin-champ',
+        id: f.champ.id, allDead: f.champ.allDead, simSec: f.champ.simSec,
+        zKills: f.champ.zKills, kills: f.champ.kills, weapon: f.champ.weapon,
+        quote: f.champ.quote,
+      },
+      // the champion gets the same slow-mo push-in the fallen get — the
+      // killcam phase is the mechanism here, not a claim about who died (and
+      // when nobody survived, it is in fact a body)
+      killcamId: f.champ.id, lapMs: this.T.lap,
+      minMs: this.T.champ, capMs: this.T.holdFin, count: false,
+      blocks: f.champ.blocks,
+    });
+    if (f.book) {
+      this.queue.push({
+        payload: {
+          kind: 'board', tag: 'fin-book', board: 'book',
+          title: 'THE BOOK OF THE NIGHT', rows: f.book.rows, notes: f.book.notes,
+        },
+        killcamId: null, minMs: this.T.board, capMs: this.T.holdFin, count: false,
+        blocks: f.book.blocks,
+      });
+    }
+    this.queue.push({
+      payload: {
+        kind: 'board', tag: 'fin-order', board: 'order',
+        title: 'THE ORDER IS SET', rows: f.order.rows, footer: f.order.footer,
+      },
+      killcamId: null, minMs: this.T.order, capMs: this.T.holdFin, count: false,
+      blocks: f.order.blocks,
+    });
+    this.deps.log(`postgame queued — champion + ${f.book ? 'book + ' : ''}order`);
+  }
+
   skip() {
     if (this.phase !== 'idle') this.finish(true);
+  }
+
+  // the pick a card is responsible for putting on the Big Board, if any
+  private lockFor(p: CardPayload): { pick: number; id: number; icon: string } | null {
+    if (p.kind === 'obit') return { pick: p.pickNo, id: p.id, icon: BOARD_ICON[p.cause] };
+    // pick №1 lands with the crown on the champion card, on the same beat and
+    // the same gong as every other pick — unless nobody survived, in which
+    // case the winner's own obituary locked it a minute ago
+    if (p.kind === 'champ' && !p.allDead) return { pick: 1, id: p.id, icon: '👑' };
+    return null;
   }
 
   // ---- the timeline ----
@@ -244,9 +318,10 @@ export class ShowRunner {
     this.current = item;
     this.opened = false;
     if (item.killcamId !== null) {
+      const ms = item.lapMs ?? this.T.killcam;
       this.phase = 'killcam';
-      this.phaseEnd = this.deps.streamNow() + this.T.killcam;
-      this.deps.emitShow({ t: 'killcam', simMs: this.deps.game.simNow, id: item.killcamId, ms: this.T.killcam });
+      this.phaseEnd = this.deps.streamNow() + ms;
+      this.deps.emitShow({ t: 'killcam', simMs: this.deps.game.simNow, id: item.killcamId, ms });
     } else {
       this.openCard();
     }
@@ -261,12 +336,8 @@ export class ShowRunner {
     this.lineEnd = now + 400;      // first line leads in shortly after the card
     this.resolved = 0;
     this.closeAt = null;
-    if (item.payload.kind === 'obit') {
-      this.deps.emitShow({
-        t: 'board-lock', simMs: this.deps.game.simNow,
-        pick: item.payload.pickNo, id: item.payload.id, icon: BOARD_ICON[item.payload.cause],
-      });
-    }
+    const lock = this.lockFor(item.payload);
+    if (lock) this.deps.emitShow({ t: 'board-lock', simMs: this.deps.game.simNow, ...lock });
     this.deps.emitShow({ t: 'card-open', simMs: this.deps.game.simNow, card: item.payload });
 
     // chain the audio blocks onto the card as each one resolves. Lines anchor
@@ -302,12 +373,11 @@ export class ShowRunner {
 
   private finish(hard = false) {
     const item = this.current!;
-    // an early skip still locks the pick — the board never misses a death
-    if (!this.opened && item.payload.kind === 'obit') {
-      this.deps.emitShow({
-        t: 'board-lock', simMs: this.deps.game.simNow,
-        pick: item.payload.pickNo, id: item.payload.id, icon: BOARD_ICON[item.payload.cause],
-      });
+    // an early skip still locks the pick — the board never misses a death,
+    // or the crown
+    if (!this.opened) {
+      const lock = this.lockFor(item.payload);
+      if (lock) this.deps.emitShow({ t: 'board-lock', simMs: this.deps.game.simNow, ...lock });
     }
     if (this.opened) {
       this.deps.emitShow({ t: 'card-close', simMs: this.deps.game.simNow, tag: item.payload.tag, hard });

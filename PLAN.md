@@ -24,7 +24,11 @@ The stream is a broadcast with a sim at the center, not a raw sim:
    **Elimination Ceremony**: obituary graphic, slow-mo killcam, AI eulogy-roast,
    draft slot locked on the Big Board. 14 ceremonies are the skeleton of the show.
 3. **Endgame** — horde squeezes the final few onto one screen; last survivor takes
-   pick 1; championship press-conference quote; final prediction-contest standings.
+   pick 1.
+4. **Postgame** — a slow-mo hero lap on the last one standing, then three takeover
+   cards: CHAMPION (with the press-conference quote), THE BOOK OF THE NIGHT
+   (betting payoff), THE ORDER IS SET (the finished draft board). Shipped
+   2026-07-25 — see Phase 5 Stage 5.
 
 ## Locked decisions
 
@@ -712,6 +716,46 @@ we rethink before investing further.
         (stream is over by then); unlimited buys; producer-command seal;
         redemption happens WAY after the live event → everything persists
         in the book. book:reset now also unseals.
+  - [x] Stage 5 — THE POSTGAME (2026-07-25): the show had no ending. Thirteen
+        full memorial ceremonies, then a banner — the weakest sixty seconds
+        were the last thing the league saw, and the betting layer's payoff
+        never reached the screen at all. Now three server-run takeover cards on
+        the SAME ShowRunner queue every ceremony rides, so the broadcast delay,
+        the sim freeze, [SPACE] skip and rejoin-mid-card all come free:
+        a slow-mo **HERO LAP** on the last one standing (the killcam phase,
+        longer — new per-item `lapMs`), then **CHAMPION** (the memorial card
+        inverted: living portrait never turns, team color holds instead of
+        bleeding to red, 👑 stamps where the ☠ goes, press-conference quote in
+        the epitaph's slot — and PICK №1 locks HERE with the gong, on the same
+        beat as every other pick, instead of silently at gameover), **THE BOOK
+        OF THE NIGHT** (final balances against the 100 everyone started with —
+        the same number the store gate is drawn at — plus biggest cash and
+        worst beat off the settled markets), **THE ORDER IS SET** (all 14 picks,
+        22s minimum hold: the one artifact of the whole broadcast the league
+        keeps). Booth: one `champion()` call writes the quote AND the reaction
+        together so Howie answers the quote instead of talking past it, kicked
+        off at the LAST DEATH under cover of that memorial card so it's warm
+        when the lap ends; `bookBoard()` and `orderRoll()` (MORT closes the book
+        on the thirteen, BRICK signs off) resolve while the earlier cards play.
+        Two new scripted PA bulletins bookend it. Protocol v8 (ChampCard +
+        BoardCard/BoardRow; one client renderer, two board skins). Companion:
+        the finished draft order now lives on the BOOK tab — the phone had NO
+        draft order anywhere before this. Nobody bet → the book board is
+        skipped rather than shipped empty.
+        **Decisions (Matt, 2026-07-25):** all three beats; the quote is card
+        text the booth reacts to (no new voice casting, no extra TTS); the
+        whammy store gets exactly ONE on-air mention, no names and no counts
+        (the PA bulletin leading THE BOOK) — the 2026-07-23 "no stream display"
+        call was about redemptions, not about telling people the store exists;
+        draft order on the phone.
+        The banner and the corner order panel are now HELD behind the postgame
+        and revealed when the veil lifts — see the decision log for why that
+        matters more than it sounds.
+        Verified: check + sim:smoke + quick smoke + FULL smoke (asserts all
+        three finale cards open AND close after gameover, the champion payload
+        names the right manager and carries a quote, the order board is 14 rows,
+        pick №1 locks with 👑) + a live browser pass on all three cards at
+        1600×900 and the companion order block at 414×896.
   - [ ] cloudflared tunnel or Railway deploy (Matt undecided) + dress-test
         the companion at a real 15s delay against Twitch (LIVE tab: decide
         how the game client is served off-LAN — vite is dev-only)
@@ -744,6 +788,45 @@ we rethink before investing further.
 - [ ] Weighted odds by last season's finish, or pure chaos? (League decision — engine supports either via personality/luck stats)
 
 ## Decision log
+
+- **2026-07-25 (the postgame — and two things the read turned up)** — Building the
+  ending (Phase 5 Stage 5 above) meant reading the whole finale path, which surfaced
+  two defects worth recording separately from the feature.
+  **(1) The final memorial card was playing the victory fanfare.** `game.ended` flips
+  true at the THIRTEENTH DEATH (`onAgentDeath`, the moment one survivor remains), not
+  at the finale — and `musicCue()` tested `sim.ended` BEFORE the obit cue, so from the
+  last elimination onward the jukebox wanted 'fanfare'. The most loaded ceremony of the
+  night got a celebration instead of the dirge, every single run. Fixed by gating on
+  `sim.winner`, which only the gameover event sets; the fanfare now belongs to the
+  champion beat alone and the boards ride the title theme out.
+  **(2) `broadcast-smoke.mjs` was running against the real `data/book.json`.** No
+  `BOOK_FILE` override, so every smoke run bumped the match counter in the file that
+  holds the league's live magic-link tokens and real stakes (that's why matchSeq had
+  crept to 6). It now writes a seeded temp book — which also gives the new BOOK OF THE
+  NIGHT board real slips to settle, including both sides of one market so the
+  biggest-cash AND worst-beat branches are exercised.
+  **Two more the browser pass caught, both invisible to a headless smoke:**
+  (3) The winner banner and the corner DRAFT ORDER panel were shown the instant
+  gameover fired — and at 80% veil opacity a 64px Impact banner ghosts straight
+  through a takeover card. Worse, the corner panel printed the entire draft order a
+  full minute before THE ORDER IS SET got to reveal it: the finale spoiled itself.
+  Both are now built at gameover but held; `update()` lifts them once the air has been
+  card-free for 1.5s. That threshold is deliberately dumb — the gaps BETWEEN postgame
+  cards are one frame long, so it only fires when the last card is done, and a server
+  that queues no postgame at all still gets its banner a beat after the finale.
+  (4) The order board's cause icons are a MIX of color emoji (🧟💀🩸👑) and plain
+  glyphs (✕ for a PvP kill). `.bd-ic` inherited no color, so the emoji rendered fine
+  and every ✕ came out black on a black card — four of fourteen picks silently lost
+  their icon. Same family as the Phase 4 `#obit img` specificity gotcha: on these cards,
+  assume nothing about inherited color.
+  **Design notes worth keeping:** the postgame is *not* new machinery — it is three
+  more entries in the ceremony queue, which is why it inherits the delay, the freeze,
+  skip and rejoin for nothing. The champion's copy is generated at the last DEATH, not
+  at gameover, because the memorial card that follows a death is 20-40s of natural
+  cover; by the time the hero lap ends the quote is already on the card. The BOOK
+  board, by contrast, has to be built at gameover and only AFTER `maker.onSimEvent`
+  runs — the last pre-event markets (podium, pacifist, revenge, Italy) settle in that
+  call, so reading balances a line earlier would print a stale board.
 
 - **2026-07-22 (Phase 5 spike: the betting economy + companion direction)** — Matt's
   brief: live-bet for whammy credits, cash in at the draft (double a shot, redirect a

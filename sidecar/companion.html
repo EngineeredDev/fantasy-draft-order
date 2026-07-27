@@ -116,6 +116,8 @@
   .stand .r.me{background:#15200f}
   .stand .r.me b{color:var(--toxic)}
   .stand .r .pity{color:var(--blood);font-size:11px;margin-right:6px}
+  /* the finished draft order — same rows, pick numbers in the show's green */
+  .stand.ord .r em{color:var(--toxic)}
 
   .toast{position:fixed;left:50%;bottom:66px;
     transform:translateX(-50%);z-index:40;
@@ -264,7 +266,12 @@ let confirmItem = null;        // two-tap redeem: item id awaiting the confirm t
 let landed = false;            // first welcome may land the app on the store
 let ackedRedeems = new Map();  // item -> count applied via redeem-ack (skip the bank fold)
 let agents = [];               // latest folded snap agents
-let elim = new Set();
+// elimination ORDER, not just membership — reversed it is the draft order,
+// which is the whole point of the night and the one thing everyone screenshots
+let elim = [];
+let winner = null;             // {id, allDead} once the outbreak is over
+let causes = {};               // manager index -> death cause, for the order icons
+const CAUSE_ICON = { horde: '🧟', revenge: '💀', finished: '✕', bleed: '🩸' };
 let liveStream = 0, lastLocal = 0, delayMs = 0, renderClock = 0;
 let queue = [];                // stream-stamped msgs awaiting the render clock
 let ws = null, joined = false;
@@ -377,7 +384,10 @@ function applyKey(key) {
   // the replay only cover bets placed after the keyframe was cut
   slips = (key.book.bets || []).map(b => ({ mkt: b.mkt, i: b.i, stake: b.stake }));
   for (const b of slips) riding.set(b.mkt, (riding.get(b.mkt) ?? 0) + 1);
-  elim = new Set(key.elim);
+  elim = (key.elim || []).slice();
+  winner = key.winner || null;
+  causes = {};
+  for (const a of key.agents) if (a.deathCause) causes[a.id] = a.deathCause;
   agents = key.agents.map(a => ({ i: a.id, hp: a.hp, st: a.state, rs: a.risen ? 1 : 0 }));
   for (const mk of key.book.markets) markets.set(mk.id, structuredClone(mk));
   // manager names come off any field market (option labels by index)
@@ -410,9 +420,13 @@ function apply(m) {
       renderAgent();
       return false;
     case 'evt':
-      if (m.e.t === 'death') { elim.add(m.e.id); renderAgent(); }
+      if (m.e.t === 'death') {
+        if (!elim.includes(m.e.id)) elim.push(m.e.id);
+        causes[m.e.id] = m.e.cause;
+        renderAgent();
+      }
       if (m.e.t === 'pregame') pregame = m.e.on;
-      if (m.e.t === 'gameover') ended = true;
+      if (m.e.t === 'gameover') { ended = true; winner = { id: m.e.winnerId, allDead: m.e.allDead }; }
       if (m.e.t === 'sealed') {
         sealed = m.e.on;
         // eligibility freezes at this exact moment: ≥1 bet and above 100.
@@ -816,10 +830,27 @@ function renderBook() {
     if (open[s.i] !== undefined && markets.get(s.mkt)?.status === 'open') open[s.i] += s.stake;
   }
   const rows = balances.map((b, i) => ({ i, b: b + open[i] })).filter(r => hasBet[r.i]).sort((x, y) => y.b - x.b);
-  $('standbox').innerHTML = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
+  const stand = rows.length ? `<h2>The book</h2><div class="stand">` + rows.map((r, k) => `
     <div class="r${r.i === me ? ' me' : ''}"><em>${k + 1}</em><b>${esc(names[r.i] ?? '#' + r.i)}</b>
     ${r.b <= 20 ? '<span class="pity">⚡</span>' : ''}<span>${r.b}</span></div>`).join('') + `</div>`
     : `<div class="empty">Nobody's put a brain down yet.</div>`;
+  $('standbox').innerHTML = orderHtml() + stand;
+}
+
+// The finished draft order — the actual output of the whole night, and the
+// only surface it lives on once OBS stops. Elimination order reversed: first
+// out picks last, the survivor picks first.
+function orderHtml() {
+  if (!winner) return '';
+  const icon = i => CAUSE_ICON[causes[i]] ?? '☠';
+  // a winner who fell last is already in elim — drop them before reversing, or
+  // they'd take both pick 1 and pick 2
+  const rest = elim.filter(i => i !== winner.id).reverse();
+  const picks = [{ pick: 1, i: winner.id, ic: winner.allDead ? icon(winner.id) : '👑' }]
+    .concat(rest.map((i, k) => ({ pick: k + 2, i, ic: icon(i) })));
+  return `<h2>The order is set</h2><div class="stand ord">` + picks.map(p => `
+    <div class="r${p.i === me ? ' me' : ''}"><em>${String(p.pick).padStart(2, '0')}</em>
+    <b>${esc(names[p.i] ?? '#' + p.i)}</b><span>${p.ic}</span></div>`).join('') + `</div>`;
 }
 
 function renderTabs() {
@@ -842,7 +873,7 @@ function renderAgent() {
   if (me === null || lobby) { $('agentbox').classList.add('hidden'); return; }
   const a = agents.find(x => x.i === me);
   if (!a) return;
-  const dead = a.st === 'dead' || elim.has(me);
+  const dead = a.st === 'dead' || elim.includes(me);
   const doing = dead ? (a.rs ? 'RISEN — hunting former friends' : 'DOWN FOR GOOD')
     : ({ roam: 'on the move', loot: 'scavenging', fight: 'FIGHTING', flee: 'RUNNING', hide: 'holed up', down: 'CRAWLING' })[a.st] ?? a.st;
   $('agentbox').className = 'agent';

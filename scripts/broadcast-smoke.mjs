@@ -2,17 +2,41 @@
 // turbo cards), joins as a delayed viewer + a producer, and asserts the
 // stream protocol end to end — welcome/keyframe/replay, 12Hz snapshots,
 // events, scheduled booth lines, cards, producer commands. FULL=1 runs a
-// whole match to gameover (Stage B acceptance); default is a ~90s pass.
-// Usage: node scripts/broadcast-smoke.mjs
+// whole match through gameover AND the postgame (Stage B acceptance); default
+// is a ~90s pass. Usage: node scripts/broadcast-smoke.mjs
 import { spawn } from 'node:child_process';
+import { writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import WebSocket from 'ws';
 
 const PORT = 7791;
 const FULL = process.env.FULL === '1';
 const fail = (msg) => { console.error(`BROADCAST SMOKE FAIL: ${msg}`); process.exit(1); };
 
+// The smoke gets its OWN book. Without BOOK_FILE the sidecar defaults to
+// data/book.json — the real one, holding the league's magic-link tokens and
+// real stakes — and every smoke run was bumping its matchSeq. Seeded with four
+// pre-event slips (both sides of THE ITALY BOYS, so exactly one of them cashes)
+// to give the postgame's BOOK OF THE NIGHT board something real to settle.
+const BOOK_FILE = join(tmpdir(), `outbreak-smoke-book-${process.pid}.json`);
+const seedBet = (mgr, mkt, opt, stake, odds) => ({ mgr, mkt, opt, stake, odds, ts: 1, matchId: null });
+const SEED = [
+  seedBet(2, 'p-italy', 'y', 30, 3.4),
+  seedBet(3, 'p-italy', 'n', 20, 1.1),
+  seedBet(0, 'p-blood', '1', 40, 17.7),
+  seedBet(1, 'p-podium1', '5', 25, 16.3),
+];
+writeFileSync(BOOK_FILE, JSON.stringify({
+  v: 1, tokens: {}, bets: SEED,
+  ledger: SEED.map((b, i) => ({ seq: i + 1, ts: 1, matchId: null, i: b.mgr, d: -b.stake, why: 'bet', mkt: b.mkt })),
+  settled: {}, matchSeq: 0, openMatch: null,
+}));
+process.on('exit', () => { try { rmSync(BOOK_FILE, { force: true }); } catch { /* gone already */ } });
+
 const server = spawn('node', ['sidecar/server.ts'], {
-  env: { ...process.env, BOOTH_PORT: String(PORT), TURBO: '1', TTS_OFF: '1', OPENROUTER_API_KEY: '' },
+  env: { ...process.env, BOOTH_PORT: String(PORT), TURBO: '1', TTS_OFF: '1',
+    OPENROUTER_API_KEY: '', BOOK_FILE },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let serverLog = '';
@@ -28,6 +52,8 @@ const stats = {
   snaps: 0, evts: 0, lines: 0, deaths: 0, cardOpens: 0, cardCloses: 0,
   locks: 0, welcome: null, snapStreams: [], lineAirDeltas: [], gameover: null,
   killcams: 0, hots: 0, resets: 0, welcomes: [],   // per-welcome key.lobby flags
+  // the postgame
+  finOpen: new Set(), finClose: new Set(), champCard: null, boardRows: {}, pick1: null,
 };
 const viewer = new WebSocket(`ws://localhost:${PORT}`);
 viewer.on('open', () => viewer.send(JSON.stringify({ t: 'join', role: 'obs', delayMs: 2000 })));
@@ -41,9 +67,17 @@ viewer.on('message', raw => {
     stats.evts++;
     const e = m.e;
     if (e.t === 'death') stats.deaths++;
-    if (e.t === 'card-open') stats.cardOpens++;
-    if (e.t === 'card-close') stats.cardCloses++;
-    if (e.t === 'board-lock') stats.locks++;
+    if (e.t === 'card-open') {
+      stats.cardOpens++;
+      if (e.card.tag.startsWith('fin-')) stats.finOpen.add(e.card.tag);
+      if (e.card.kind === 'champ') stats.champCard = e.card;
+      if (e.card.kind === 'board') stats.boardRows[e.card.tag] = e.card.rows.length;
+    }
+    if (e.t === 'card-close') {
+      stats.cardCloses++;
+      if (e.tag.startsWith('fin-')) stats.finClose.add(e.tag);
+    }
+    if (e.t === 'board-lock') { stats.locks++; if (e.pick === 1) stats.pick1 = e.icon; }
     if (e.t === 'killcam') stats.killcams++;
     if (e.t === 'hot') stats.hots++;
     if (e.t === 'gameover') stats.gameover = e;
@@ -81,8 +115,29 @@ if (FULL) {
   }
   if (!stats.gameover) fail(`no gameover within 12 minutes (deaths=${stats.deaths} cards=${stats.cardOpens}/${stats.cardCloses} locks=${stats.locks})`);
   if (stats.deaths < 13) fail(`only ${stats.deaths} deaths at gameover`);
+
+  // ---- the postgame: hero lap, then CHAMPION / THE BOOK / THE ORDER ----
+  // all three land AFTER gameover, and pick №1 lands with them
+  // generous: TURBO shortens the MINIMUM card time, but a card still holds for
+  // as long as its lines take to air, and canned mock-mode copy is wordy
+  const t1 = Date.now();
+  while (!stats.finClose.has('fin-order') && Date.now() - t1 < 150000) await wait(500);
+  for (const tag of ['fin-champ', 'fin-book', 'fin-order']) {
+    if (!stats.finOpen.has(tag)) fail(`postgame card ${tag} never opened`);
+    if (!stats.finClose.has(tag)) fail(`postgame card ${tag} never closed`);
+  }
+  if (!stats.champCard) fail('no champion card on the wire');
+  if (stats.champCard.id !== stats.gameover.winnerId) fail('champion card names the wrong manager');
+  if (!stats.champCard.quote) fail('champion card shipped without a press-conference quote');
+  if (stats.boardRows['fin-order'] !== 14) fail(`order board has ${stats.boardRows['fin-order']} rows, want 14`);
+  if (!stats.boardRows['fin-book']) fail('book board shipped with no rows (seeded slips did not settle?)');
+  if (!stats.pick1) fail('pick №1 never locked on the board');
+  // the crown belongs to a survivor; a winner who fell last keeps their own
+  // obituary's cause icon (that lock fired a card earlier)
+  if (!stats.gameover.allDead && stats.pick1 !== '👑') fail(`pick №1 locked with ${stats.pick1}, want 👑`);
+
   if (stats.locks < 14) fail(`only ${stats.locks} board locks (want 14 incl. winner)`);
-  if (stats.cardOpens < 13) fail(`only ${stats.cardOpens} cards opened`);
+  if (stats.cardOpens < 16) fail(`only ${stats.cardOpens} cards opened (want 13 obits + 3 postgame)`);
   if (stats.cardOpens !== stats.cardCloses) fail(`card open/close mismatch ${stats.cardOpens}/${stats.cardCloses}`);
 } else {
   // ~75s of match at 4x: expect deaths, cards, lines
@@ -131,5 +186,7 @@ if (stats.lineAirDeltas.some(d => d < -12500)) fail('a line was scheduled beyond
 console.log(`BROADCAST SMOKE OK: snaps=${stats.snaps} (${avgGap.toFixed(0)}ms cadence) evts=${stats.evts} ` +
   `lines=${stats.lines} deaths=${stats.deaths} cards=${stats.cardOpens}/${stats.cardCloses} locks=${stats.locks} ` +
   `killcams=${stats.killcams} hots=${stats.hots}` +
-  (stats.gameover ? ` gameover=winner#${stats.gameover.winnerId}` : ''));
+  (stats.gameover ? ` gameover=winner#${stats.gameover.winnerId}` : '') +
+  (stats.champCard ? ` postgame=${[...stats.finClose].join('+')} book=${stats.boardRows['fin-book']}rows` +
+    ` quote="${stats.champCard.quote.slice(0, 48)}…"` : ''));
 process.exit(0);

@@ -7,3 +7,4 @@ assets/
 .yahoo-tokens.json
 data/book.json
 data/book.json.tmp
+data/book.json.bak-*

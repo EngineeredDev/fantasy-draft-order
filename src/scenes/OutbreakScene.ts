@@ -80,6 +80,9 @@ export class OutbreakScene extends Phaser.Scene {
   preEstablishZoom = 1;
   nextEstablishAt = 0;
   paused = false;
+  outroTheme = false;   // a postgame board has opened — the show plays out on the theme
+  endShown = false;     // the winner banner + order panel have been revealed
+  endQuiet = 0;         // ms of card-free air since the finale — see revealEnd()
   mobileZoom = 1;       // derived from the viewport each resize (companion LIVE tab)
   private lastChip = '';
 
@@ -165,6 +168,9 @@ export class OutbreakScene extends Phaser.Scene {
     this.preEstablishZoom = 1;
     this.nextEstablishAt = 30000;
     this.paused = false;
+    this.outroTheme = false;
+    this.endShown = false;
+    this.endQuiet = 0;
 
     this.minimapG = this.add.graphics().setScrollFactor(0).setDepth(6000);
     this.cameras.main.setBounds(0, 0, MAP_W, MAP_H);
@@ -207,6 +213,8 @@ export class OutbreakScene extends Phaser.Scene {
       // tagged lines wait for a card-open that already streamed by
       this.ceremony.open(net.welcomeKey.card.card);
       this.booth.cardOpened(net.welcomeKey.card.card.tag);
+      // rejoining onto a postgame board: the show is already playing out
+      if (net.welcomeKey.card.card.kind === 'board') this.outroTheme = true;
     }
     this.buildRail();
     this.updateAliveCounter();
@@ -452,6 +460,7 @@ export class OutbreakScene extends Phaser.Scene {
         this.pendingEstablishAt = 0;
         this.booth.cardOpened(e.card.tag);
         this.ceremony.open(e.card);
+        if (e.card.kind === 'board') this.outroTheme = true;
         break;
       }
       case 'card-count':
@@ -481,13 +490,19 @@ export class OutbreakScene extends Phaser.Scene {
 
   // ---------- main loop ----------
 
-  // which music cue the moment calls for: winner fanfare > ceremony dirge >
-  // pregame/hype title theme > the low tension bed under gameplay
+  // Which music cue the moment calls for. NOTE the winner test is `winner`,
+  // not `ended`: `ended` flips true at the THIRTEENTH DEATH, so gating on it
+  // played the victory fanfare over the final memorial card — the most loaded
+  // ceremony of the night got a celebration instead of the dirge. The winner
+  // isn't real until the gameover event lands. From there the fanfare belongs
+  // to the champion beat alone; the postgame boards and the outro shot ride
+  // the title theme out.
   private musicCue(): Cue | null {
-    if (this.sim.ended) return 'fanfare';
     const c = this.ceremony.showing;
     if (c === 'obit') return 'dirge';
     if (this.sim.lobby || this.sim.pregame || c === 'hype') return 'title';
+    if (this.outroTheme) return 'title';
+    if (this.sim.winner) return 'fanfare';
     return 'bed';
   }
 
@@ -504,6 +519,15 @@ export class OutbreakScene extends Phaser.Scene {
 
     this.ceremony.update(realDt);
     this.jukebox.update(this.musicCue(), this.booth.speechActive && !this.booth.muted);
+
+    // the veil lifts on the outro: reveal once the air has been card-free for
+    // a beat. Gaps BETWEEN postgame cards are a frame long, so this only fires
+    // when the last one is done — and a server that queues no postgame at all
+    // still gets its banner 1.5s after the finale.
+    if (this.sim.winner && !this.endShown) {
+      this.endQuiet = this.ceremony.active ? 0 : this.endQuiet + realDt * 1000;
+      if (this.endQuiet > 1500) this.revealEnd();
+    }
 
     const t = w.simNow / 1000 | 0;
     document.getElementById('clock')!.textContent =
@@ -1034,6 +1058,19 @@ export class OutbreakScene extends Phaser.Scene {
     this.endGame(w.id, w.allDead, order);
   }
 
+  // The banner and the draft-order panel are BUILT at gameover but not shown:
+  // the postgame cards own the screen for the next minute, and at 80% veil
+  // opacity a 64px winner banner ghosts straight through them — worse, the
+  // corner panel would print the whole draft order before THE ORDER IS SET
+  // gets to reveal it. update() lifts them once the cards are done (or 1.5s
+  // after gameover if no postgame ever arrives).
+  private revealEnd() {
+    if (this.endShown) return;
+    this.endShown = true;
+    document.getElementById('banner')!.style.display = 'block';
+    document.getElementById('order')!.style.display = 'block';
+  }
+
   private endGame(winnerId: number, allDead: boolean,
                   order: { id: number; zKills: number; kills: number }[]) {
     const winner = this.sim.agents[winnerId];
@@ -1041,7 +1078,6 @@ export class OutbreakScene extends Phaser.Scene {
 
     document.getElementById('winner')!.textContent =
       winner.name + (allDead ? ' FELL LAST' : ' SURVIVES');
-    document.getElementById('banner')!.style.display = 'block';
 
     const rows = allDead
       ? order.slice().reverse()
@@ -1052,7 +1088,6 @@ export class OutbreakScene extends Phaser.Scene {
         `<div><span class="pk">${String(i + 1).padStart(2, '0')}</span> <b>${MANAGERS[r.id].name}</b>` +
         `${r.zKills ? ` <span style="color:#8fe23f">🧟${r.zKills}</span>` : ''}` +
         `${r.kills ? ` <span style="color:#e2422c">✕${r.kills}</span>` : ''}</div>`).join('');
-    orderEl.style.display = 'block';
 
     if (!MOBILE) {
       this.cameras.main.pan(winner.x, winner.y, 1200, 'Sine.easeInOut');

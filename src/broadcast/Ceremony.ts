@@ -23,6 +23,12 @@ const portraitSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-');
 const portraitURL = (name: string, zombie = false) =>
   `assets/hype-portraits/${portraitSlug(name)}${zombie ? '-zombie' : ''}.jpg`;
 
+// the postgame cards carry LLM-authored copy (the champion's quote, the book's
+// superlatives). Everything else on a card is hand-written, but a stray angle
+// bracket must not be able to break the last card of the night.
+const esc = (s: string) =>
+  s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
 // warm the browser cache while the lobby / standby screen is up so tape №1's
 // portrait doesn't pop in late
 let prefetched = false;
@@ -40,7 +46,7 @@ export class Ceremony {
   private card = document.getElementById('obit')!;
   private saga = document.getElementById('saga')!;
   private currentTag: string | null = null;
-  private currentKind: 'obit' | 'event' | 'hype' | null = null;
+  private currentKind: 'obit' | 'event' | 'hype' | 'champ' | 'board' | null = null;
   private countLeft = 0;
   private countTotal = 0;
   private lastCount = -1;
@@ -51,28 +57,25 @@ export class Ceremony {
   get active() { return this.currentTag !== null; }
 
   // what kind of takeover is on screen — drives the jukebox cue
-  get showing(): 'obit' | 'hype' | 'event' | null { return this.currentKind; }
+  get showing(): 'obit' | 'hype' | 'event' | 'champ' | 'board' | null { return this.currentKind; }
 
   open(p: CardPayload) {
     this.currentTag = p.tag;
     this.countLeft = 0;
     this.lastCount = -1;
     if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
-    this.card.classList.remove('evt', 'mem', 'turned');
+    this.card.classList.remove('evt', 'mem', 'turned', 'champ', 'brd');
     if (p.kind === 'hype') {
       // hype tapes take the full-bleed saga stage, not the card veil
       this.currentKind = 'hype';
       this.showSaga(p);
       return;
     }
-    if (p.kind === 'obit') {
-      this.currentKind = 'obit';
-      this.showObit(p);
-    } else {
-      this.currentKind = p.kind;
-      this.card.classList.add('evt');
-      this.showEvent(p);
-    }
+    this.currentKind = p.kind;
+    if (p.kind === 'obit') this.showObit(p);
+    else if (p.kind === 'champ') this.showChamp(p);
+    else if (p.kind === 'board') { this.card.classList.add('brd'); this.showBoard(p); }
+    else { this.card.classList.add('evt'); this.showEvent(p); }
     this.veil.style.display = 'flex';
   }
 
@@ -150,6 +153,73 @@ export class Ceremony {
       this.turnTimer = null;
       if (this.currentKind === 'obit') this.card.classList.add('turned');
     }, 1500);
+  }
+
+  // The champion card: showObit's frame with the turn taken out. The portrait
+  // never flips, the team color holds instead of bleeding to blood-red, and a
+  // crown stamps where the ☠ would — the same card read as a coronation. The
+  // press-conference quote takes the epitaph's slot.
+  private showChamp(p: Extract<CardPayload, { kind: 'champ' }>) {
+    const def = MANAGERS[p.id];
+    const mm = `${p.simSec / 60 | 0}:${String(p.simSec % 60).padStart(2, '0')}`;
+    const cells = [`<div><b>${mm}</b>SURVIVED</div>`];
+    if (p.zKills) cells.push(`<div><b>${p.zKills}</b>WALKER${p.zKills > 1 ? 'S' : ''}</div>`);
+    if (p.kills) cells.push(`<div><b>${p.kills}</b>PVP</div>`);
+    if (p.weapon !== 'fists') cells.push(`<div><b>${p.weapon.toUpperCase()}</b>IN HAND</div>`);
+
+    let pixel = '';
+    try { pixel = faceURI(this.scene, p.id, 1); } catch { /* optional */ }
+    const fall = `this.onerror=null;${pixel
+      ? `this.src='${pixel}';this.classList.add('pix2')` : `this.style.display='none'`}`;
+
+    const hex = '#' + def.c1.toString(16).padStart(6, '0');
+    this.card.classList.add('mem', 'champ');
+    this.card.innerHTML =
+      `<div class="mem-card" style="--mc:${hex}">` +
+        `<div class="mem-face">` +
+          `<div class="mem-inner">` +
+            `<div class="mem-set"><span>OUTBREAK NIGHT '26 · <b>CHAMPION</b></span>` +
+              `<span>PICK №01/${MANAGERS.length}</span></div>` +
+            `<div class="mem-port">` +
+              `<img class="ml" src="${portraitURL(def.name)}" onerror="${fall}" alt="">` +
+            `</div>` +
+            `<div class="mem-name">${def.name}</div>` +
+            (def.tape ? `<div class="mem-tag">${def.tape.tag}</div>` : '') +
+            `<div class="mem-cause">${p.allDead
+              ? 'NOBODY SURVIVED — THEY FELL <b>LAST</b>'
+              : 'THE <b>LAST ONE STANDING</b>'}</div>` +
+            `<div class="mem-stats">${cells.join('')}</div>` +
+            `<div class="mem-epitaph">“${esc(p.quote)}”</div>` +
+            `<div class="mem-pick">PICK №1 <b>LOCKED</b></div>` +
+          `</div>` +
+          `<div class="mem-stamp">👑 CHAMPION</div>` +
+        `</div>` +
+        `<div class="mem-sheen"></div>` +
+      `</div>`;
+  }
+
+  // The postgame boards — one renderer, two skins. Rows arrive as manager
+  // indexes, so names and team colors come from MANAGERS here and the wire
+  // stays small. Icon column = the draft order; value/delta = the book.
+  private showBoard(p: Extract<CardPayload, { kind: 'board' }>) {
+    const rows = p.rows.map(r => {
+      const def = MANAGERS[r.id];
+      const hex = '#' + def.c1.toString(16).padStart(6, '0');
+      const right = r.icon !== undefined
+        ? `<i class="bd-ic">${r.icon}</i>`
+        : `<i class="bd-v">${r.value ?? ''}</i>` + (r.delta === undefined ? ''
+          : `<i class="bd-d ${r.delta >= 0 ? 'up' : 'dn'}">${r.delta >= 0 ? '▲ +' : '▼ '}${r.delta}</i>`);
+      return `<div class="bd-row"><span class="bd-rk">${String(r.rank).padStart(2, '0')}</span>` +
+        `<b style="color:${hex}">${def.name}</b>${right}</div>`;
+    }).join('');
+    this.card.innerHTML =
+      `<div class="bd-title">${esc(p.title)}</div>` +
+      // two columns past seven rows, filled column-first (01-07 | 08-14)
+      `<div class="bd-rows${p.rows.length > 7 ? ' two' : ''}" ` +
+        `style="--rows:${Math.ceil(p.rows.length / 2)}">${rows}</div>` +
+      (p.notes?.length
+        ? `<div class="bd-notes">${p.notes.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : '') +
+      (p.footer ? `<div class="bd-foot">${esc(p.footer)}</div>` : '');
   }
 
   private showEvent(p: Extract<CardPayload, { kind: 'event' | 'hype' }>) {

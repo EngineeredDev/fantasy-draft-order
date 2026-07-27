@@ -12,7 +12,7 @@ import type { AgentState, DeathCause, NamedZombie, Weapon } from './types.ts';
 import type { LootType } from './town.ts';
 import type { SimEvent } from './events.ts';
 
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 export const DEFAULT_PORT = 7777;
 export const SNAP_HZ = 12;
 export const KEYFRAME_MS = 5000;
@@ -106,7 +106,38 @@ export interface EventCardP {
   tagline?: string;
   lore?: string;
 }
-export type CardPayload = ObitCard | EventCardP;
+// The champion card: the memorial card inverted. Same 5:7 frame and the same
+// entrance, but the living portrait never turns, the team color holds instead
+// of bleeding to red, and a crown stamps where the ☠ would. `quote` is the
+// press-conference line written in the winner's own voice — card chrome the
+// booth answers, never something the booth reads aloud.
+export interface ChampCard {
+  kind: 'champ'; tag: string;
+  id: number; allDead: boolean;
+  simSec: number; zKills: number; kills: number; weapon: Weapon;
+  quote: string;
+}
+
+// The postgame boards — one renderer, two skins: what the night did to the
+// book, and the finished draft order. Rows carry manager INDEXES; names and
+// colors come from the client's MANAGERS table, so the wire stays small.
+export interface BoardRow {
+  rank: number;             // standings place / pick number
+  id: number;               // manager index
+  value?: string;           // '412' — the book board's balance column
+  delta?: number;           // net against the 100 everyone started with
+  icon?: string;            // cause icon — the order board's right column
+}
+export interface BoardCard {
+  kind: 'board'; tag: string;
+  board: 'book' | 'order';
+  title: string;
+  rows: BoardRow[];
+  notes?: string[];         // superlative lines under the rule (book)
+  footer?: string;
+}
+
+export type CardPayload = ObitCard | EventCardP | ChampCard | BoardCard;
 export interface CardState { card: CardPayload; openedAt: number }
 
 // ---------- show events: sim events + presentation beats ----------

@@ -27,7 +27,7 @@ import {
   type LineMsg, type BoardLock, type Role,
 } from '../src/sim/protocol.ts';
 import type { SimEvent } from '../src/sim/events.ts';
-import { Director, type Ev } from './director.ts';
+import { Director, type Ev, type Line } from './director.ts';
 import { Attention } from './attention.ts';
 import { ShowRunner } from './showRunner.ts';
 import { LIVE, MODEL } from './llm.ts';
@@ -79,6 +79,9 @@ class Host {
   private keyframes: { stream: number; seq: number; state: FullState }[] = [];
   private locks: BoardLock[] = [];
   private winner: { id: number; allDead: boolean } | null = null;
+  // the champion's card copy, written under the cover of the final memorial
+  // ceremony (see the death case below) so it's ready when the finale queues
+  private champPrep: Promise<{ quote: string; lines: Line[] }> | null = null;
   private lineId = 1;
   // account balances for the producer HUD. Deliberately outside the msgLog:
   // spend is a right-now number, not part of the delayed broadcast timeline.
@@ -110,6 +113,7 @@ class Host {
     this.keyframes = [];
     this.locks = [];
     this.winner = null;
+    this.champPrep = null;
     this.paused = false;
 
     // an incomplete previous match rolls back wholesale (its live bets,
@@ -252,6 +256,21 @@ class Host {
         // and the obit card own the air from this stream moment on
         this.director.onDeathBeat(this.streamMs);
         this.director.event(this.evMeta('death', boothTextFor(e)!.text));
+        // this elimination decided the champion. Start writing their card NOW,
+        // under the cover of the memorial ceremony that's about to run (20-40s
+        // of it), so the press-conference quote is on the card the instant the
+        // hero lap ends. game.finale isn't set until after this event returns,
+        // so read the survivor off the roster instead.
+        if (e.aliveLeft <= 1) {
+          const survivor = this.game.livingSurvivors()[0] ?? null;
+          const wa = this.game.agents[survivor?.id ?? e.id];   // nobody left => the last to fall
+          const def = MANAGERS[wa.id];
+          this.champPrep = this.director.champion({
+            name: def.name, allDead: !survivor, simSec: this.game.simNow / 1000 | 0,
+            zKills: wa.zKills, kills: wa.kills, weapon: wa.weapon,
+            tag: def.tape?.tag, lore: def.tape?.lore,
+          });
+        }
         break;
       }
       case 'worldevent': {
@@ -260,12 +279,11 @@ class Host {
         break;
       }
       case 'gameover': {
+        // pick №1 and the booth's call both belong to the postgame now: the
+        // crown lands as the CHAMPION card opens (same beat, same gong as
+        // every other pick) and the champion card carries the commentary, so
+        // nothing generic gets written over the hero lap. See startFinale.
         this.winner = { id: e.winnerId, allDead: e.allDead };
-        this.emitShow({
-          t: 'board-lock', simMs: this.game.simNow,
-          pick: 1, id: e.winnerId, icon: e.allDead ? '☠' : '👑',
-        });
-        this.director.event(this.evMeta('winner', boothTextFor(e)!.text));
         log(`RUN COMPLETE — ${MANAGERS[e.winnerId].name}${e.allDead ? ' fell last' : ' survives'}`);
         break;
       }
@@ -277,6 +295,80 @@ class Host {
     // the bookmaker watches everything: live triggers, poisoned windows,
     // resolutions, pre-event settlements, stash credits
     this.maker.onSimEvent(e);
+    // ...and the postgame board has to read a fully settled book, so it queues
+    // only once the bookmaker is done with the finale
+    if (e.t === 'gameover') this.startFinale(e);
+  }
+
+  // ---------- the postgame ----------
+
+  // Three takeover cards close the show: CHAMPION (after a slow-mo hero lap),
+  // THE BOOK OF THE NIGHT, THE ORDER IS SET. The champion's copy was written
+  // back at the last death and is normally warm by now; if it isn't, the cards
+  // simply queue a beat later — the runner polls its queue, nothing blocks.
+  private startFinale(e: Extract<SimEvent, { t: 'gameover' }>) {
+    const w = this.game.agents[e.winnerId];
+    const def = MANAGERS[e.winnerId];
+    const simSec = this.game.simNow / 1000 | 0;
+    const nb = this.maker.nightBoard();
+    const prep = this.champPrep ?? this.director.champion({
+      name: def.name, allDead: e.allDead, simSec,
+      zKills: w.zKills, kills: w.kills, weapon: w.weapon,
+      tag: def.tape?.tag, lore: def.tape?.lore,
+    });
+    this.champPrep = null;
+
+    // THE BOOK: everyone who put a brain down, richest first. The PA leads the
+    // card with the store's only on-air mention — no names, no counts.
+    const book = nb.rows.length ? {
+      rows: nb.rows.map((r, k) => ({ rank: k + 1, id: r.i, value: `${r.balance} 🧠`, delta: r.delta })),
+      notes: [
+        nb.bigWin && `BIGGEST CASH · ${MANAGERS[nb.bigWin.i].name} +${nb.bigWin.amt} · ${nb.bigWin.title}`,
+        nb.worstBeat && `WORST BEAT · ${MANAGERS[nb.worstBeat.i].name} −${nb.worstBeat.amt} · ${nb.worstBeat.title}`,
+      ].filter((s): s is string => !!s),
+      blocks: [
+        this.director.paFor('store').then(L => [L]),
+        this.director.bookBoard({
+          rows: nb.rows.map(r => ({ name: MANAGERS[r.i].name, balance: r.balance, delta: r.delta })),
+          bigWin: nb.bigWin ? `${MANAGERS[nb.bigWin.i].name} +${nb.bigWin.amt} on ${nb.bigWin.title}` : null,
+          worstBeat: nb.worstBeat
+            ? `${MANAGERS[nb.worstBeat.i].name} lost ${nb.worstBeat.amt} on ${nb.worstBeat.title}` : null,
+        }),
+      ],
+    } : null;
+    if (!book) log('postgame — nobody placed a bet, skipping the book board');
+
+    // THE ORDER: every lock the show made, plus the crown the champion card is
+    // about to strike (an allDead winner locked pick 1 in their own obituary)
+    const picks = new Map<number, BoardLock>();
+    for (const l of this.locks) if (!picks.has(l.pick)) picks.set(l.pick, l);
+    if (!picks.has(1)) picks.set(1, { pick: 1, id: e.winnerId, icon: e.allDead ? '☠' : '👑' });
+    const order = [...picks.values()].sort((a, b) => a.pick - b.pick);
+
+    // [R] during the postgame builds a whole new runner — a champion card
+    // resolving afterwards must not land in the fresh lobby
+    const runner = this.runner;
+    void prep.then(champ => runner === this.runner && runner.enqueueFinale({
+      champ: {
+        id: e.winnerId, allDead: e.allDead, simSec,
+        zKills: w.zKills, kills: w.kills, weapon: w.weapon,
+        quote: champ.quote, blocks: [Promise.resolve(champ.lines)],
+      },
+      book,
+      order: {
+        rows: order.map(l => ({ rank: l.pick, id: l.id, icon: l.icon })),
+        footer: 'OUTBREAK NIGHT ’26 · TOMS RIVER',
+        blocks: [
+          this.director.orderRoll({
+            winner: def.name, allDead: e.allDead,
+            picks: order.map(l => ({ pick: l.pick, name: MANAGERS[l.id].name })),
+          }),
+          this.director.paFor('signoff').then(L => [L]),
+        ],
+      },
+    }));
+    log(`postgame — champion ${def.name}${e.allDead ? ' (fell last)' : ''}, `
+      + `${nb.rows.length} on the book, ${nb.cleared} cleared the store gate`);
   }
 
   private emitShow(e: ShowEvent) {

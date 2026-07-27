@@ -15,7 +15,7 @@ import type { SimEvent } from '../src/sim/events.ts';
 import type {
   BankEntry, MarketOption, MarketState, ServerMsg, ShowEvent,
 } from '../src/sim/protocol.ts';
-import { Book, LIVE_BONUS, MIN_STAKE, STASH_BRAINS } from './book.ts';
+import { Book, LIVE_BONUS, MIN_STAKE, STASH_BRAINS, START_BRAINS } from './book.ts';
 
 const MARGIN = 0.85;                  // house edge on fair odds
 const GLOBAL_GAP_MS = 90_000;         // stream ms between live market opens
@@ -194,6 +194,43 @@ export class Bookmaker {
 
   findMarket(id: string): MarketState | null {
     return this.pre.find(m => m.id === id) ?? this.live.find(L => L.m.id === id)?.m ?? null;
+  }
+
+  // What the night did to the book — read by the postgame BOOK OF THE NIGHT
+  // card, so call it only after gameover has settled everything. "The night"
+  // is measured against the 100 brains everyone started with, the same number
+  // the store gate is drawn at, so the column on screen and the rule people
+  // were playing to are the same number. Only managers who actually put a
+  // brain down make the board (same rule as the companion's standings).
+  nightBoard(): {
+    rows: { i: number; balance: number; delta: number }[];
+    bigWin: { i: number; amt: number; title: string } | null;
+    worstBeat: { i: number; amt: number; title: string } | null;
+    cleared: number;
+  } {
+    const n = this.deps.mgrs.length;
+    const bal = this.deps.book.balances(n);
+    const played = this.deps.book.hasBet(n);
+    const rows = bal.map((b, i) => ({ i, balance: b, delta: b - START_BRAINS }))
+      .filter(r => played[r.i])
+      .sort((a, b) => b.balance - a.balance || a.i - b.i);
+    let bigWin: { i: number; amt: number; title: string } | null = null;
+    let worstBeat: { i: number; amt: number; title: string } | null = null;
+    for (const b of this.deps.book.allBets()) {
+      // findMarket only knows THIS match's live markets, so slips left in the
+      // book file by an earlier match drop out here on their own
+      const m = this.findMarket(b.mkt);
+      if (!m || m.status !== 'settled' || !m.outcome) continue;
+      if (b.opt === m.outcome) {
+        const amt = Math.round(b.stake * b.odds) - b.stake;      // profit, not return
+        if (!bigWin || amt > bigWin.amt) bigWin = { i: b.mgr, amt, title: m.title };
+      } else if (!worstBeat || b.stake > worstBeat.amt) {
+        worstBeat = { i: b.mgr, amt: b.stake, title: m.title };
+      }
+    }
+    // never goes on air (Matt, 2026-07-25: announce the store, no numbers) —
+    // this is the producer's own readout in the server log
+    return { rows, bigWin, worstBeat, cleared: this.deps.book.eligible(n).filter(Boolean).length };
   }
 
   // ---------- match lifecycle ----------

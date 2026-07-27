@@ -31,6 +31,19 @@ export interface EulogyReq {
   zKills: number; kills: number; weapon: string;
 }
 export interface Tape { name: string; lines: Line[] }
+export interface ChampReq {
+  name: string; allDead: boolean;
+  simSec: number; zKills: number; kills: number; weapon: string;
+  tag?: string; lore?: string;      // saga-card epithet + career line, for texture
+}
+export interface BookBoardReq {
+  rows: { name: string; balance: number; delta: number }[];
+  bigWin: string | null; worstBeat: string | null;
+}
+export interface OrderReq {
+  winner: string; allDead: boolean;
+  picks: { pick: number; name: string }[];
+}
 
 const BANTER_GAP_MS = 30000;      // min stream ms between play-by-play calls — dead air is a feature
 const MENTION_STALE_MS = 90000;   // unmentioned this long => fairness nudge
@@ -40,6 +53,12 @@ const CUT_STALE_MS = 6000;        // a "RIGHT NOW" call older than this is tape 
 const pick = <T,>(a: T[]): T => a[Math.random() * a.length | 0];
 // unambiguous duration for LLM prompts — "1:12" once got read as one HOUR twelve
 const mmss = (sec: number) => sec >= 60 ? `${sec / 60 | 0}m${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
+
+// the champion quote is PRINTED, never performed: drop any v3 audio tags the
+// model reaches for out of habit, and the wrapping quotes the card supplies
+const cleanQuote = (t: string) => t
+  .replace(/\[[^\]]{1,32}\]/g, '').replace(/\s{2,}/g, ' ').trim()
+  .replace(/^["“”']+|["“”']+$/g, '').trim().slice(0, 200);
 
 export const lineDur = (L: Line): number => L.a ? mp3DurMs(L.a) : estMs(L.t);
 
@@ -65,6 +84,15 @@ export const PA: Record<string, string[]> = {
   ],
   siren: [
     'This is the final siren. To those still standing: the Township of Toms River thanks you for your participation.',
+  ],
+  // postgame bookends. `store` is the ONLY on-air mention the whammy store
+  // gets: it points people at their phones and says nothing about who
+  // qualified or what anyone buys (Matt, 2026-07-23 / 2026-07-25).
+  store: [
+    'Attention. The Township ledger is now closed. Managers finishing in credit may consult their personal devices... redemption is available where applicable.',
+  ],
+  signoff: [
+    'This concludes the emergency broadcast. The Township of Toms River thanks the fourteen for their participation... and reminds you that the order is final.',
   ],
 };
 // shared by the live path and scripts/audio/pregen-broadcast.mjs
@@ -123,6 +151,28 @@ const CANNED_BANTER: Line[][] = [
   [{ s: 'brick', t: 'The night grinds on, folks, and the horde is only getting hungrier.' }],
   [{ s: 'howie', t: 'I’ve seen livelier drafts, Brick, and I once watched a man pick from an airport shuttle.' }],
   [{ s: 'brick', t: 'Every manager still breathing is one bad corner away from pick fourteen.' }],
+];
+// the postgame never goes silent either — mock mode and a dead LLM both land
+// here, and the show still gets an ending
+const CANNED_CHAMP: { quote: string; lines: Line[] }[] = [
+  { quote: 'I never doubted it. Not for one second. You can ask anybody.',
+    lines: [
+      { s: 'brick', t: 'NAME takes the whole thing, folks — last one standing in Toms River, and PICK NUMBER ONE is theirs.' },
+      { s: 'howie', t: 'They hid behind a dumpster for six minutes, Brick. Put THAT on the plaque.' },
+    ] },
+  { quote: 'Everybody in this league owes me an apology. I’ll collect at the draft.',
+    lines: [
+      { s: 'brick', t: 'It is over. NAME outlasted thirteen managers and a town full of the dead.' },
+      { s: 'howie', t: 'Thirteen people died so this one could draft first. Worth it? Ask the thirteen.' },
+    ] },
+];
+const CANNED_BOOK: Line[] = [
+  { s: 'howie', t: 'Somebody is going home rich tonight, Brick, and it is not the people who deserved it.' },
+  { s: 'brick', t: 'The book is closed, folks. Every brain accounted for.' },
+];
+const CANNED_ORDER: Line[] = [
+  { s: 'mort', t: 'Thirteen names. One order. Nothing about it can be appealed.' },
+  { s: 'brick', t: 'That is your draft board, folks. Somebody is picking fourteenth, and they have a whole year to think about it.' },
 ];
 const CANNED_OPEN: Line[][] = [
   [{ s: 'brick', t: 'And there it is, folks — fourteen managers stepping out of the treeline all around Toms River, with a long dark walk between them and the first medkit.' },
@@ -535,6 +585,97 @@ export class Director {
       return await voiceLines(lines, this.deps.log, true);
     } finally {
       this.eulogies--;
+    }
+  }
+
+  // ---- the postgame ----
+
+  // The champion beat. ONE generation produces both the press-conference quote
+  // (card chrome, in the winner's own voice) and the booth's call, so Howie can
+  // answer the quote instead of talking past it. The host kicks this off at the
+  // LAST death, not at gameover — the final memorial card is 20-40s of cover, so
+  // it's warm by the time the hero lap ends and the champion card opens.
+  async champion(req: ChampReq): Promise<{ quote: string; lines: Line[] }> {
+    const stats = [`survived ${mmss(req.simSec)}`, `${req.zKills} walker kills`, `${req.kills} PvP kills`,
+      req.weapon !== 'fists' ? `finished holding the ${req.weapon}` : 'finished empty-handed'].join(', ');
+    const user = `THE CHAMPION. The outbreak is over. ${req.name} `
+      + (req.allDead
+        ? `did NOT survive — nobody did — but they fell LAST, which takes pick №1 all the same.`
+        : `is the last one standing and takes pick №1.`)
+      + `\nStats: ${stats}.`
+      + (req.tag ? `\nTheir epithet: ${req.tag}.` : '')
+      + (req.lore ? `\nCareer line: ${req.lore}.` : '')
+      + `\n${this.stateBlock()}\n\n`
+      + `Output a JSON OBJECT (not an array) with exactly two keys:\n`
+      + `"quote" — the championship press-conference line, written as ${req.name} THEMSELVES, `
+      + `first person, into a bank of microphones. Insufferable, built on their real lore. `
+      + `Under 22 words. It is PRINTED on the card — no audio tags, no stage directions.\n`
+      + `"lines" — exactly 2 lines, in order: 1. brick — the call: they took the whole thing, `
+      + `pick №1 is theirs, cite a stat from tonight. 2. howie — the needle, answering the QUOTE `
+      + `above rather than re-describing the win. Lore is the ammunition.\n`
+      + `Shape: {"quote":"...","lines":[{"s":"brick","t":"..."},{"s":"howie","t":"..."}]}`;
+    this.busy++;
+    try {
+      const obj = extractJson(await complete(SYSTEM, user, 400, 25000)) as { quote?: unknown; lines?: unknown };
+      const quote = typeof obj.quote === 'string' ? cleanQuote(obj.quote) : '';
+      const lines = (Array.isArray(obj.lines) ? obj.lines as Line[] : [])
+        .filter(L => !!L && (L.s === 'brick' || L.s === 'howie') && typeof L.t === 'string')
+        .map(L => ({ s: L.s, t: L.t.slice(0, 260) }));
+      if (!quote || !lines.length) throw new Error('no quote or no lines');
+      this.noteMentions(lines);
+      return { quote, lines: await voiceLines(lines, this.deps.log, true) };
+    } catch (err) {
+      this.deps.log(`champion failed (${err}), using canned`);
+      const c = pick(CANNED_CHAMP);
+      const lines = c.lines.map(L => ({ ...L, t: L.t.replaceAll('NAME', req.name) }));
+      return { quote: c.quote, lines: await voiceLines(lines, this.deps.log, true) };
+    } finally {
+      this.busy--;
+    }
+  }
+
+  // THE BOOK OF THE NIGHT — the betting layer's payoff, called like a second
+  // scoreboard. The store's on-air mention is the scripted PA that leads this
+  // card; the booth is told to stay off the subject so it can't invent a
+  // qualification it has no way to know.
+  async bookBoard(req: BookBoardReq): Promise<Line[]> {
+    const board = req.rows.map((r, i) =>
+      `${i + 1}. ${r.name} — ${r.balance} brains (${r.delta >= 0 ? '+' : ''}${r.delta} on the night)`).join('\n');
+    const user = `THE BOOK OF THE NIGHT. The outbreak is over and every market has settled. `
+      + `The final board is on screen — everyone started the night with 100 brains:\n${board}\n`
+      + (req.bigWin ? `Biggest cash: ${req.bigWin}.\n` : '')
+      + (req.worstBeat ? `Worst beat: ${req.worstBeat}.\n` : '')
+      + `\nThe Township PA has already announced that the ledger is closed. Call the betting `
+      + `results like the night's other scoreboard: who cleaned up, who set money on fire. `
+      + `Name the worst beat. Say NOTHING about who qualified for anything, how many did, or `
+      + `what brains can be spent on — you do not have that information. `
+      + `Exactly 2 lines: howie leads, brick answers.`;
+    try {
+      return await voiceLines(await this.gen(user, 300), this.deps.log, true);
+    } catch (err) {
+      this.deps.log(`book board failed (${err}), using canned`);
+      return voiceLines(CANNED_BOOK.map(L => ({ ...L })), this.deps.log, true);
+    }
+  }
+
+  // THE ORDER IS SET — the last card of the night, and the only artifact of
+  // this whole broadcast the league actually keeps. Mort closes the book on the
+  // thirteen, Brick signs it off.
+  async orderRoll(req: OrderReq): Promise<Line[]> {
+    const board = req.picks.map(p => `pick ${p.pick}: ${p.name}`).join(', ');
+    const user = `THE ORDER IS SET. The finished draft board is on screen — this is what the `
+      + `entire night was for:\n${board}\n${req.winner} takes pick №1`
+      + (req.allDead ? ` (they fell last; nobody survived).` : ` (last one standing).`)
+      + `\n\nExactly 2 lines, in order:\n`
+      + `1. mort — the In Memoriam narrator closing the book on the thirteen. Funeral-solemn, `
+      + `one sentence, under 22 words. He is reading a list of names, not making a joke.\n`
+      + `2. brick — sign the broadcast off: the order is final, the draft is coming, and `
+      + `somebody has to live with picking last.`;
+    try {
+      return await voiceLines(await this.gen(user, 300, ['mort', 'brick']), this.deps.log, true);
+    } catch (err) {
+      this.deps.log(`order roll failed (${err}), using canned`);
+      return voiceLines(CANNED_ORDER.map(L => ({ ...L })), this.deps.log, true);
     }
   }
 
